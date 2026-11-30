@@ -2,8 +2,10 @@
 # Cross-repo compatibility checker.
 # Verifies: vendored supabase drift, production health endpoints, latest CI
 # conclusions across the Foodshareclub repos. Writes a markdown matrix to
-# $GITHUB_STEP_SUMMARY when available. Exits non-zero on failed or unverified checks unless
-# SOFT_FAIL=1.
+# $GITHUB_STEP_SUMMARY when available. Exits non-zero on failed or unverifiable
+# checks unless SOFT_FAIL=1. An unfinished (queued/in-progress) required
+# pipeline is reported as WARN but tolerated: CI not finished is not evidence
+# of breakage, and a web sync must not need an empty commit to rerun the gate.
 #
 # Env / args:
 #   WEB_DIR      path to foodshare-web checkout   (enables drift check)
@@ -77,6 +79,8 @@ fi
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export CHECK_REPOS
 export IGNORE_CI_FAIL="${IGNORE_CI_FAIL:-}"
+# Unfinished required pipelines are advisory (exit 0 with a WARN row);
+# failed or unverifiable ones still return non-zero here.
 if ci_rows="$(bun "$script_dir/compat-ci.ts")"; then
   ci_status=0
 else

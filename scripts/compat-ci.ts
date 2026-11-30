@@ -1,5 +1,11 @@
 type ObjectValue = Record<string, unknown>;
-export type CIResult = { repo: string; status: "PASS" | "WARN" | "FAIL"; detail: string; explicitException?: boolean };
+export type CIResult = {
+  repo: string;
+  status: "PASS" | "WARN" | "FAIL";
+  detail: string;
+  explicitException?: boolean;
+  pending?: boolean;
+};
 type ReadAPI = (path: string) => Promise<unknown>;
 
 const workflows: Record<string, string> = {
@@ -43,7 +49,14 @@ export async function checkRepositoryCI(repo: string, read: ReadAPI, ignoreFailu
       if (!["queued", "in_progress", "waiting", "pending", "requested"].includes(String(run.status))) {
         throw new Error("Invalid workflow state");
       }
-      return result("WARN", `${label}: ${run.status}; validation pending`);
+      // A run that exists for this exact commit but has not finished is not
+      // evidence of breakage. Report it, but do not make a web sync wait for
+      // a dependent repo's multi-hour pipeline (or force an empty commit to
+      // rerun the matrix after it finishes).
+      return {
+        ...result("WARN", `${label}: ${run.status}; validation pending (advisory)`),
+        pending: true,
+      };
     }
     if (run.conclusion === "success") return result("PASS", `${label}: success`);
     if (["cancelled", "skipped", "neutral"].includes(String(run.conclusion))) {
@@ -67,7 +80,10 @@ export async function checkRepositoryCI(repo: string, read: ReadAPI, ignoreFailu
 
 export function inspectionExitCode(rows: CIResult[]): number {
   if (rows.length === 0 || rows.some((row) => row.status === "FAIL")) return 1;
-  if (rows.some((row) => row.status !== "PASS" && !row.explicitException)) return 2;
+  // Pending rows are advisory: the required pipeline exists and is still
+  // running (or queued). Everything else that is not PASS is unverified and
+  // still fails the matrix, as do real failures above.
+  if (rows.some((row) => row.status !== "PASS" && !row.explicitException && !row.pending)) return 2;
   return 0;
 }
 

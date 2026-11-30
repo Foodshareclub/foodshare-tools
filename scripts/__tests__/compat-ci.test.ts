@@ -36,14 +36,16 @@ test("success is scoped to the exact current main commit", async () => {
   expect((await checkRepositoryCI(repo, fixture([completed], true).read)).status).toBe("WARN");
 });
 
-test("queued, cancelled and skipped checks never establish passing validation", async () => {
+test("unfinished, cancelled and skipped checks are never reported as passing", async () => {
   for (const status of ["queued", "in_progress", "waiting", "pending", "requested"]) {
-    expect((await checkRepositoryCI(repo, fixture([{ ...completed, status, conclusion: null }]).read)).status).toBe(
-      "WARN",
-    );
+    const row = await checkRepositoryCI(repo, fixture([{ ...completed, status, conclusion: null }]).read);
+    expect(row.status).toBe("WARN");
+    expect(row.pending).toBe(true);
   }
   for (const conclusion of ["cancelled", "skipped", "neutral"]) {
-    expect((await checkRepositoryCI(repo, fixture([{ ...completed, conclusion }]).read)).status).toBe("WARN");
+    const row = await checkRepositoryCI(repo, fixture([{ ...completed, conclusion }]).read);
+    expect(row.status).toBe("WARN");
+    expect(row.pending).toBeUndefined();
   }
 });
 
@@ -56,12 +58,42 @@ test("only an explicit exception demotes a real pipeline failure", async () => {
   expect(inspectionExitCode([ignored])).toBe(0);
 });
 
+test("an unfinished required pipeline is advisory, not a gate failure", async () => {
+  for (const status of ["queued", "in_progress", "waiting", "pending", "requested"]) {
+    const row = await checkRepositoryCI(repo, fixture([{ ...completed, status, conclusion: null }]).read);
+    expect(row.status).toBe("WARN");
+    expect(row.pending).toBe(true);
+    expect(row.detail).toContain("validation pending (advisory)");
+    expect(inspectionExitCode([row])).toBe(0);
+  }
+});
+
+test("cancelled, skipped and missing runs remain unverified", async () => {
+  for (const conclusion of ["cancelled", "skipped", "neutral"]) {
+    const row = await checkRepositoryCI(repo, fixture([{ ...completed, conclusion }]).read);
+    expect(row.status).toBe("WARN");
+    expect(inspectionExitCode([row])).toBe(2);
+  }
+  const missing = await checkRepositoryCI(repo, fixture([]).read);
+  expect(missing.status).toBe("WARN");
+  expect(inspectionExitCode([missing])).toBe(2);
+});
+
+test("a real failure still fails when another pipeline is unfinished", async () => {
+  const pending = await checkRepositoryCI(
+    repo,
+    fixture([{ ...completed, status: "in_progress", conclusion: null }]).read,
+  );
+  const failed = await checkRepositoryCI(repo, fixture([{ ...completed, conclusion: "failure" }]).read);
+  expect(inspectionExitCode([pending])).toBe(0);
+  expect(inspectionExitCode([failed])).toBe(1);
+  expect(inspectionExitCode([pending, failed])).toBe(1);
+});
+
 test("incomplete verification is distinct from a passing inspection", async () => {
   expect(inspectionExitCode([await checkRepositoryCI(repo, fixture([completed]).read)])).toBe(0);
   expect(
-    inspectionExitCode([
-      await checkRepositoryCI(repo, fixture([{ ...completed, status: "queued", conclusion: null }]).read),
-    ]),
+    inspectionExitCode([await checkRepositoryCI(repo, fixture([{ ...completed, conclusion: "cancelled" }]).read)]),
   ).toBe(2);
   expect(
     inspectionExitCode([await checkRepositoryCI(repo, fixture([{ ...completed, conclusion: "failure" }]).read)]),

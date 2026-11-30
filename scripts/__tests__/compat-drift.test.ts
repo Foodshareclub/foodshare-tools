@@ -3,7 +3,10 @@ import { tmpdir } from "bun:os";
 import { dirname, join } from "bun:path";
 import { expect, test } from "bun:test";
 
-async function inspect(change: "backend-only" | "vendored-code" | "missing-path") {
+async function inspect(
+  change: "backend-only" | "vendored-code" | "missing-path",
+  ciScript = 'console.log("| CI fixture | PASS | Fixture pipeline |");',
+) {
   const root = await mkdtemp(join(tmpdir(), "foodshare-compat-drift-"));
   const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch: () => new Response("healthy") });
   try {
@@ -12,7 +15,7 @@ async function inspect(change: "backend-only" | "vendored-code" | "missing-path"
     await Bun.write(join(scripts, "compat-check.sh"), Bun.file(new URL("../compat-check.sh", import.meta.url)));
     // CI selection is tested independently; this fixture isolates drift and
     // the shell report without network credentials or external API calls.
-    await Bun.write(join(scripts, "compat-ci.ts"), 'console.log("| CI fixture | PASS | Fixture pipeline |");');
+    await Bun.write(join(scripts, "compat-ci.ts"), ciScript);
     for (const repo of ["web", "backend"]) {
       const supabase = join(root, repo, "supabase");
       await mkdir(join(supabase, "functions"), { recursive: true });
@@ -62,6 +65,25 @@ test("backend-only harnesses and runtime dependencies do not create web snapshot
   const result = await inspect("backend-only");
   expect(result.code).toBe(0);
   expect(result.output).toContain("Vendored copy drift | PASS");
+});
+
+test("an unfinished CI row is advisory in the shell matrix", async () => {
+  const result = await inspect(
+    "backend-only",
+    'console.log("| CI: `Foodshareclub/foodshare-web` | WARN | web.yml at abc1234: in_progress; validation pending (advisory) |"); process.exit(0);',
+  );
+  expect(result.code).toBe(0);
+  expect(result.output).toContain("WARN");
+  expect(result.output).toContain("validation pending (advisory)");
+});
+
+test("an unverified CI row still fails the shell matrix", async () => {
+  const result = await inspect(
+    "backend-only",
+    'console.log("| CI: `Foodshareclub/foodshare-web` | WARN | no push run |"); process.exit(2);',
+  );
+  expect(result.code).toBe(1);
+  expect(result.output).toContain("Compatibility failed");
 });
 
 test("changed vendored function code still fails compatibility", async () => {
