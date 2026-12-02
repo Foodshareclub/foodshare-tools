@@ -22,6 +22,7 @@ This directory contains documentation for each crate in the workspace.
 - [wasm.md](./wasm.md) - WebAssembly builds for the published crates
 - [xccloud.md](./xccloud.md) - Xcode Cloud over the App Store Connect API
 - [ghsync.md](./ghsync.md) - ghsync GitHub seam: module layout and rules
+- [secrets.md](./secrets.md) - hooks secrets scanner: module layout and rules
 
 ## Published Libraries
 
