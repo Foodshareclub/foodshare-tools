@@ -6,6 +6,7 @@ This directory contains documentation for each crate in the workspace.
 
 - [app.md](./app.md) - Cross-platform app development tools (iOS + Android)
 - [web.md](./web.md) - Web development tools
+- [fs-app-cli.md](./fs-app-cli.md) - fs-app CLI: per-command module layout
 
 ## Core Libraries
 
