@@ -7,6 +7,43 @@ the state of the run as it goes. It is a **library**, not a service, so
 the same implementation can be driven from the command line, from a TUI,
 or from HTTP.
 
+## Module layout
+
+`crates/orchestrator/src/lib.rs` is the facade; the concerns live beside it:
+
+- `plan/` — the plan: the `Phase` shape (`phase.rs`), the `Plan` builders
+  (`builder.rs`), and the options and configuration file that shape them
+  (`config.rs`), behind the `plan.rs` facade.
+- `dispatch.rs` — running a plan: phases in order, each group's steps in
+  parallel, one task per step with its own retry policy and disk healing,
+  and the metric counters.
+- `tracking.rs` — what a run did: the shared state, the per-domain
+  counters, logs and errors, and the record written to the history.
+- `domain.rs` — the domains and steps, the shared currency of the plan and
+  the dispatch.
+- `runner/` — running a single step: the outcome types (`outcomes.rs`),
+  the step timeout (`timeout.rs`) and the spawn, stream and cancel
+  machinery (`exec.rs`), behind the `runner.rs` facade.
+- `state.rs` — the snapshot shape (status, counters, logs) the TUI and the
+  daemon render.
+- `history.rs` — the record of finished runs.
+- `verify/` — the full cross-repository verification: the stage and
+  report types (`types.rs`) and the `Verifier` with its stage helpers
+  (`verifier.rs`), behind the `verify.rs` facade.
+- `bin.rs`, `status.rs` — the binaries and the status response.
+- `lib.rs` — the facade: `Orchestrator` and its constructors and
+  accessors, the outcome types, and the re-exports that keep the public
+  paths stable.
+
+Two splits shaped this layout, neither with a behavior change. The
+facade came first, out of the original 677-line `lib.rs`: the three
+concerns are `plan` (existing), `dispatch` (new) and `tracking` (new).
+The three oversized concerns were split next, each into per-concern
+modules under the same module path behind a thin facade that re-exports
+the original surface: `plan.rs` (591 lines), `runner.rs` (506) and
+`verify.rs` (583). Every file in the crate is now at or below 400 lines;
+the largest is `dispatch.rs` at 344.
+
 ## Domains
 
 | Domain   | What it checks                                            |
