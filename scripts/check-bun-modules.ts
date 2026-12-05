@@ -3,7 +3,9 @@
 //
 // The guard in `scripts/check-no-node.ts` rewrites a Node builtin to its
 // `bun:` spelling: `node:fs` becomes `bun:fs`, and a bare `fs` becomes
-// `bun:fs` too. The declaration file has to declare that spelling, or
+// `bun:fs` too. (The tables live in `scripts/check-no-node/config.ts`;
+// the facade is `scripts/check-no-node.ts`.) The declaration file has to
+// declare that spelling, or
 // the type check fails with TS2307 on code that followed the guard's
 // own advice:
 //
@@ -25,24 +27,22 @@
 import { readFileSync } from "bun:fs";
 import { join } from "bun:path";
 
+import { BUN_MODULE_FOR } from "./check-no-node/config.ts";
+
 const ROOT = new URL("..", import.meta.url).pathname;
-const GUARD = join(ROOT, "scripts", "check-no-node.ts");
 const DECLARATIONS = join(ROOT, "types", "bun-modules.d.ts");
 
 /** The mappings the guard offers: `node:` builtin to `bun:` spelling. */
 function mappedModules(): Map<string, string> {
-  const source = readFileSync(GUARD, "utf8");
-  const table = source.match(/const BUN_MODULE_FOR[^=]*=\s*\{([^}]*)\}/)?.[1];
-  if (!table) {
+  // The guard is a module now, so its table is imported rather than
+  // parsed out of its source. If the guard's table changes and the
+  // check does not, the check fails — which is the point.
+  if (!BUN_MODULE_FOR) {
     console.error("❌ the guard has no BUN_MODULE_FOR table, so there is nothing to compare");
     process.exit(1);
   }
 
-  const mappings = new Map<string, string>();
-  for (const [, node, bun] of table.matchAll(/"([^"]+)":\s*"([^"]+)"/g)) {
-    mappings.set(node, bun);
-  }
-  return mappings;
+  return new Map(Object.entries(BUN_MODULE_FOR));
 }
 
 /**
