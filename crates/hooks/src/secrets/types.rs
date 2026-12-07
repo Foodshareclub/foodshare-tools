@@ -144,7 +144,12 @@ pub struct Finding {
 
 impl Finding {
     /// Generate a stable fingerprint for this finding.
-    pub(crate) fn generate_fingerprint(pattern_id: &str, file: &str, line: usize, matched: &str) -> String {
+    pub(crate) fn generate_fingerprint(
+        pattern_id: &str,
+        file: &str,
+        line: usize,
+        matched: &str,
+    ) -> String {
         use std::collections::hash_map::DefaultHasher;
         use std::hash::{Hash, Hasher};
 

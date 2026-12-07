@@ -2,8 +2,8 @@
 //! sensitivity to them.
 
 use super::super::*;
-use std::collections::HashSet;
 use regex::Regex;
+use std::collections::HashSet;
 
 #[test]
 fn test_pattern_version() {
@@ -156,8 +156,7 @@ fn test_database_url_no_password() {
 
 #[test]
 fn test_stripe_secret_key() {
-    let result =
-        SecretScanner::new().scan_str("sk_test_EXAMPLEKEYDONOTUSE12345678", "test.env");
+    let result = SecretScanner::new().scan_str("sk_test_EXAMPLEKEYDONOTUSE12345678", "test.env");
     assert!(result.has_secrets());
     assert_eq!(result.findings()[0].pattern_id, "stripe-secret-key");
     assert_eq!(result.findings()[0].severity, Severity::Critical);

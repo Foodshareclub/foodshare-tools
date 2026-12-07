@@ -165,8 +165,8 @@ fn test_scan_files_parallel() {
     writeln!(file1, "AKIAIOSFODNN7EXAMPLE").unwrap();
     writeln!(file2, "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx").unwrap();
 
-    let result = SecretScanner::new()
-        .scan_files(&[file1.path().to_path_buf(), file2.path().to_path_buf()]);
+    let result =
+        SecretScanner::new().scan_files(&[file1.path().to_path_buf(), file2.path().to_path_buf()]);
 
     assert_eq!(result.findings().len(), 2);
     assert_eq!(result.stats().files_scanned, 2);
@@ -273,4 +273,3 @@ fn test_mask_secret_boundary() {
     assert_eq!(mask_secret("12345678"), "********");
     assert_eq!(mask_secret("123456789"), "1234...6789");
 }
-

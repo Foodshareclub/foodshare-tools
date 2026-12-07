@@ -231,4 +231,3 @@ pub(crate) static COMPILED_PATTERNS: Lazy<Vec<CompiledPattern>> = Lazy::new(|| {
         })
         .collect()
 });
-
