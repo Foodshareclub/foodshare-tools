@@ -2,7 +2,6 @@
 
 use super::*;
 
-
 fn workspace() -> Workspace {
     Workspace::with_root("/tmp/ws")
 }
@@ -93,10 +92,12 @@ fn test_the_node_guard_covers_every_repository() {
 #[test]
 fn test_the_node_guard_can_be_left_out() {
     let verifier = Verifier::new(&workspace()).without_node_guard();
-    assert!(!verifier
-        .stages()
-        .iter()
-        .any(|s| matches!(s, Stage::NodeGuard { .. })));
+    assert!(
+        !verifier
+            .stages()
+            .iter()
+            .any(|s| matches!(s, Stage::NodeGuard { .. }))
+    );
     assert_eq!(verifier.stages().len(), 5);
 }
 
@@ -113,10 +114,12 @@ fn test_the_node_guard_can_be_run_on_its_own() {
 #[test]
 fn test_the_mobile_smoke_tests_can_be_left_out() {
     let verifier = Verifier::new(&workspace()).without_mobile();
-    assert!(!verifier
-        .stages()
-        .iter()
-        .any(|s| matches!(s, Stage::Command { label, .. } if *label == "Mobile smoke tests")));
+    assert!(
+        !verifier
+            .stages()
+            .iter()
+            .any(|s| matches!(s, Stage::Command { label, .. } if *label == "Mobile smoke tests"))
+    );
 }
 
 #[test]
@@ -160,19 +163,25 @@ fn test_a_configuration_file_can_leave_out_a_built_in_stage() {
         ..crate::plan::PlanConfig::default()
     };
     let verifier = Verifier::with_config(&workspace(), &config);
-    assert!(!verifier
-        .stages()
-        .iter()
-        .any(|s| matches!(s, Stage::NodeGuard { .. })));
-    assert!(!verifier
-        .stages()
-        .iter()
-        .any(|s| matches!(s, Stage::DiskHeal)));
+    assert!(
+        !verifier
+            .stages()
+            .iter()
+            .any(|s| matches!(s, Stage::NodeGuard { .. }))
+    );
+    assert!(
+        !verifier
+            .stages()
+            .iter()
+            .any(|s| matches!(s, Stage::DiskHeal))
+    );
     // The command stages are still there.
-    assert!(verifier
-        .stages()
-        .iter()
-        .any(|s| matches!(s, Stage::Command { .. })));
+    assert!(
+        verifier
+            .stages()
+            .iter()
+            .any(|s| matches!(s, Stage::Command { .. }))
+    );
 }
 
 #[test]
@@ -180,9 +189,10 @@ fn test_the_rust_stage_runs_the_workspace_tests() {
     let verifier = Verifier::new(&workspace());
     let Some(Stage::Command {
         program, args, cwd, ..
-    }) = verifier.stages().iter().find(
-        |s| matches!(s, Stage::Command { label, .. } if *label == "Rust workspace tests"),
-    )
+    }) = verifier
+        .stages()
+        .iter()
+        .find(|s| matches!(s, Stage::Command { label, .. } if *label == "Rust workspace tests"))
     else {
         panic!("the rust stage is there");
     };

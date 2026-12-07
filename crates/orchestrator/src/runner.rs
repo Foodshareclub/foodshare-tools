@@ -15,9 +15,9 @@
 //! unchanged.
 
 mod exec;
+mod outcomes;
 #[cfg(test)]
 mod tests;
-mod outcomes;
 mod timeout;
 
 pub use crate::state::{LogLine, Stream};

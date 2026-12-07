@@ -1,11 +1,11 @@
 //! The `supabase` command: secrets, deploy and logs. The auth-hook
 //! half of the command lives in `supabase_auth` and is dispatched from here.
 
+use crate::command::supabase_auth::run_supabase_auth_fix;
 use clap::Subcommand;
 use foodshare_cli::output::Status;
 use foodshare_core::error::exit_codes;
 use std::path::PathBuf;
-use crate::command::supabase_auth::run_supabase_auth_fix;
 
 #[derive(Subcommand)]
 pub enum SupabaseAction {
@@ -168,7 +168,12 @@ pub(crate) fn run_supabase_deploy(function: Option<&str>, backend_path: &PathBuf
     }
 }
 
-pub(crate) fn run_supabase_logs(function: &str, tail: bool, limit: usize, backend_path: &PathBuf) -> i32 {
+pub(crate) fn run_supabase_logs(
+    function: &str,
+    tail: bool,
+    limit: usize,
+    backend_path: &PathBuf,
+) -> i32 {
     if !has_supabase_cli() {
         Status::error("Supabase CLI not found");
         return exit_codes::FAILURE;

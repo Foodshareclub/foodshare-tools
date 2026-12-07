@@ -21,13 +21,13 @@
 
 mod android;
 mod builders;
+mod config;
 #[cfg(test)]
 mod tests;
-mod config;
 
 pub use android::{clean_artifacts, resolve_android_sdk, sync_android_native_modules};
 pub use builders::{
-    build_android, build_ios, build_swift_core, run_bridge_tests, run_kotlin_tests, run_swift_tests,
-    BRIDGES,
+    BRIDGES, build_android, build_ios, build_swift_core, run_bridge_tests, run_kotlin_tests,
+    run_swift_tests,
 };
 pub use config::{BuildOutcome, Configuration, Layout, PROJECT, SCHEME, Variant};

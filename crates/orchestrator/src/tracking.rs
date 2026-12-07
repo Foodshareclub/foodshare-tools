@@ -5,10 +5,10 @@
 //! the history. It is deliberately small — the state it writes is the
 //! state the TUI renders and the status endpoint serves.
 
+use crate::Orchestrator;
 use crate::domain::DomainKind;
 use crate::history::{self, RunPart, RunRecord};
 use crate::state::Status;
-use crate::Orchestrator;
 
 impl Orchestrator {
     pub(crate) fn begin_run(&self) {

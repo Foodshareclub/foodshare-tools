@@ -20,9 +20,9 @@ mod schema;
 
 pub use loader::ConfigError;
 pub use schema::{
+    CARD_FOOTER_PREFIX, CARD_LINK_PREFIX, Config, DEFAULT_FEED_CATEGORY, DISCUSSION_LINK_PREFIX,
+    GHSYNC_LABEL, IssueRef, IssueState, LinkKind, LinkedIssue, ProjConfig, RepoConfig, Status,
     card_link_comment, discussion_link_comment, issue_link_comment, issue_state_from_kanban,
     labels_for, parse_card_link, parse_issue_link, parse_link_ref, phase_from_card, repo_label,
-    status_from_kanban, Config, IssueRef, IssueState, LinkKind, LinkedIssue, ProjConfig,
-    RepoConfig, Status, CARD_FOOTER_PREFIX, CARD_LINK_PREFIX, DEFAULT_FEED_CATEGORY,
-    DISCUSSION_LINK_PREFIX, GHSYNC_LABEL,
+    status_from_kanban,
 };

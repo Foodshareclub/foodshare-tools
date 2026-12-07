@@ -94,4 +94,3 @@ async fn unknown_live_field_id_fails_loud_instead_of_creating_a_ghost() {
     assert_eq!(gh.milestones["foodshare-tools"].len(), 1);
     let _ = &cfg_path;
 }
-

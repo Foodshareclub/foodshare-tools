@@ -6,13 +6,14 @@ use std::sync::RwLock;
 use std::time::Instant;
 
 use prometheus::{
-    Histogram, HistogramOpts, HistogramVec, IntCounter, IntCounterVec, IntGauge, Opts, Registry, TextEncoder,
+    Histogram, HistogramOpts, HistogramVec, IntCounter, IntCounterVec, IntGauge, Opts, Registry,
+    TextEncoder,
 };
 
 use super::stats::{counter_help, gauge_help, histogram_help, histogram_stats, sanitize};
 use super::types::{
-    DURATION_BUCKETS_MS, Entry, HistogramStats, HTTP_DURATION_BUCKETS, HTTP_DURATION_METRIC,
-    HTTP_REQUESTS_METRIC, UPTIME_METRIC,
+    DURATION_BUCKETS_MS, Entry, HTTP_DURATION_BUCKETS, HTTP_DURATION_METRIC, HTTP_REQUESTS_METRIC,
+    HistogramStats, UPTIME_METRIC,
 };
 
 /// The metric registry.

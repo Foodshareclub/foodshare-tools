@@ -3,8 +3,8 @@
 
 use clap::Subcommand;
 use foodshare_cli::output::Status;
-use foodshare_core::error::exit_codes;
 use foodshare_core::config::Config;
+use foodshare_core::error::exit_codes;
 use std::path::PathBuf;
 
 #[derive(Subcommand)]

@@ -73,8 +73,8 @@ pub fn run(
                 if let Some((filter_w, filter_h)) = dimension_filter {
                     let (w, h) = img.dimensions();
                     // Allow both portrait and landscape orientations
-                    let matches = (w == filter_w && h == filter_h)
-                        || (w == filter_h && h == filter_w);
+                    let matches =
+                        (w == filter_w && h == filter_h) || (w == filter_h && h == filter_w);
                     if !matches {
                         return None;
                     }
@@ -126,39 +126,38 @@ pub fn run(
         output_format: None,
     };
 
-    let results: Vec<Result<PathBuf, (PathBuf, foodshare_image::ImageError)>> =
-        files_with_alpha
-            .par_iter()
-            .map(|file_path: &PathBuf| {
-                // Extract file name with fallback to full path for display
-                let file_name = file_path
-                    .file_name()
-                    .unwrap_or_else(|| file_path.as_os_str());
+    let results: Vec<Result<PathBuf, (PathBuf, foodshare_image::ImageError)>> = files_with_alpha
+        .par_iter()
+        .map(|file_path: &PathBuf| {
+            // Extract file name with fallback to full path for display
+            let file_name = file_path
+                .file_name()
+                .unwrap_or_else(|| file_path.as_os_str());
 
-                let output_path = if overwrite {
-                    file_path.clone()
-                } else if let Some(ref out_dir) = output {
-                    out_dir.join(file_name)
-                } else {
-                    unreachable!()
-                };
+            let output_path = if overwrite {
+                file_path.clone()
+            } else if let Some(ref out_dir) = output {
+                out_dir.join(file_name)
+            } else {
+                unreachable!()
+            };
 
-                let result = process_image_file(file_path, &output_path, &options);
-                pb.inc(1);
+            let result = process_image_file(file_path, &output_path, &options);
+            pb.inc(1);
 
-                let display_name = file_name.to_string_lossy();
-                match result {
-                    Ok(_) => {
-                        pb.set_message(format!("✓ {display_name}"));
-                        Ok(file_path.clone())
-                    }
-                    Err(e) => {
-                        pb.set_message(format!("✗ {display_name}"));
-                        Err((file_path.clone(), e))
-                    }
+            let display_name = file_name.to_string_lossy();
+            match result {
+                Ok(_) => {
+                    pb.set_message(format!("✓ {display_name}"));
+                    Ok(file_path.clone())
                 }
-            })
-            .collect();
+                Err(e) => {
+                    pb.set_message(format!("✗ {display_name}"));
+                    Err((file_path.clone(), e))
+                }
+            }
+        })
+        .collect();
 
     pb.finish_with_message("Done");
 

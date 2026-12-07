@@ -1,7 +1,7 @@
 //! Helpers: metric-name sanitizing, help strings and histogram statistics.
 
-use prometheus::core::Collector;
 use prometheus::Histogram;
+use prometheus::core::Collector;
 
 use super::types::HistogramStats;
 

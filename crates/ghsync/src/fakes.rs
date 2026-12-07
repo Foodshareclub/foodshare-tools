@@ -11,8 +11,8 @@
 //! unchanged.
 
 mod github;
-mod keys;
 mod kanban;
+mod keys;
 
 pub use github::FakeGitHub;
 pub use kanban::{CreatedCard, FakeKanban};

@@ -21,9 +21,9 @@
 
 mod builder;
 mod config;
+mod phase;
 #[cfg(test)]
 mod tests;
-mod phase;
 
 pub use builder::Plan;
 pub use config::{CONFIG_FILE, DomainConfig, Options, PlanConfig, StepConfig};

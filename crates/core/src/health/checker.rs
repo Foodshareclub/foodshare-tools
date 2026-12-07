@@ -3,9 +3,9 @@
 
 use std::time::Instant;
 
+use super::checks::HealthCheck;
 use super::checks::{CommandCheck, DiskSpaceCheck, EnvVarCheck, GitCheck};
 use super::types::HealthReport;
-use super::checks::HealthCheck;
 
 /// Health checker with configurable checks
 pub struct HealthChecker {

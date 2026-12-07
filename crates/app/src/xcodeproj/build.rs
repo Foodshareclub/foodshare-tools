@@ -1,7 +1,7 @@
 //! Write concerns: UUID generation, content-mutating helpers, and `save`.
 
-use super::types::{AddFileResult, FileType, PBXObject};
 use super::XcodeProject;
+use super::types::{AddFileResult, FileType, PBXObject};
 use foodshare_core::error::{Error, Result};
 use regex::Regex;
 use std::collections::HashMap;

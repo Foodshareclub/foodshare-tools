@@ -1,7 +1,7 @@
 //! Project-graph concerns: opening/parsing the project and group navigation.
 
-use super::types::{GroupReference, PBXObject};
 use super::XcodeProject;
+use super::types::{GroupReference, PBXObject};
 use foodshare_core::error::{Error, Result};
 use regex::Regex;
 use std::collections::HashMap;

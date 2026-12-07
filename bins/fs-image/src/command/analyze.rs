@@ -15,16 +15,19 @@ pub fn run(path: PathBuf, json: bool) -> anyhow::Result<()> {
         .collect();
 
     let pb = ProgressBar::new(entries.len() as u64);
-    pb.set_style(ProgressStyle::default_bar()
-        .template("{spinner:.green} [{elapsed_precise}] [{bar:40.cyan/blue}] {pos}/{len} ({eta})")?
-        .progress_chars("#>-"));
+    pb.set_style(
+        ProgressStyle::default_bar()
+            .template(
+                "{spinner:.green} [{elapsed_precise}] [{bar:40.cyan/blue}] {pos}/{len} ({eta})",
+            )?
+            .progress_chars("#>-"),
+    );
 
     for entry in entries {
         pb.inc(1);
         if let Ok(data) = std::fs::read(entry.path()) {
             if let Some(meta) = extract_metadata(&data) {
-                let target_width =
-                    calculate_target_width(meta.size_bytes, meta.width, meta.height);
+                let target_width = calculate_target_width(meta.size_bytes, meta.width, meta.height);
                 results.push(serde_json::json!({
                     "path": entry.path().to_string_lossy(),
                     "format": meta.format,

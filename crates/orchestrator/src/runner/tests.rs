@@ -84,8 +84,7 @@ async fn test_missing_program_is_a_command_not_found_error() {
 #[tokio::test]
 async fn test_env_is_applied() {
     let (tx, mut rx) = unbounded_channel();
-    let step =
-        step("sh", &["-c", "echo $FOODSHARE_TEST_VAR"]).with_env("FOODSHARE_TEST_VAR", "42");
+    let step = step("sh", &["-c", "echo $FOODSHARE_TEST_VAR"]).with_env("FOODSHARE_TEST_VAR", "42");
     run_step(&step, &tx, &not_cancelled())
         .await
         .expect("step runs");

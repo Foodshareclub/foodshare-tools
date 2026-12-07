@@ -1,10 +1,10 @@
 //! The `analyze` command: count TODOs, FIXMEs and force unwraps, and fail
 //! on the thresholds the configuration names.
 
+use crate::command::shared::paths_or_default;
 use foodshare_cli::output::Status;
-use foodshare_core::error::exit_codes;
 use foodshare_core::config::Config;
-use crate::command::shared::{paths_or_default};
+use foodshare_core::error::exit_codes;
 
 /// Count the markers, and check them against the thresholds.
 ///

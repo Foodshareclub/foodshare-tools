@@ -8,8 +8,8 @@ use std::path::PathBuf;
 
 use crate::command::deps::DepsAction;
 use crate::command::project::ProjectAction;
-use crate::command::swift::SwiftCoreAction;
 use crate::command::supabase::SupabaseAction;
+use crate::command::swift::SwiftCoreAction;
 
 #[derive(Parser)]
 #[command(name = "fs-app")]

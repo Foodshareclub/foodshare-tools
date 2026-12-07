@@ -57,8 +57,8 @@ mod rule;
 mod util;
 
 pub use detector::{
-    get_interactive_approval, verify_build, ApprovalDecision, BuildVerification, ChangeType,
-    FileChange,
+    ApprovalDecision, BuildVerification, ChangeType, FileChange, get_interactive_approval,
+    verify_build,
 };
 pub use guard::{
     CommitGuard, CommitSummary, CommitVerification, PendingCommit, PendingPush, PushGuard,

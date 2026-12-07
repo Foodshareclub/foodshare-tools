@@ -9,26 +9,43 @@
 //! The request surface is built from pure path builders, which are
 //! snapshot-tested here; the live wire format is exercised in the E2E.
 
-mod types;
-mod github_trait;
-mod paths;
-mod queries_project;
-mod queries_setup;
-mod queries_discussions;
 mod client;
-mod impl_issues;
+mod github_trait;
+mod impl_discussions;
 mod impl_github;
 mod impl_graphql;
+mod impl_issues;
 mod impl_rest_repo;
-mod impl_discussions;
+mod paths;
+mod queries_discussions;
+mod queries_project;
+mod queries_setup;
+mod types;
 
-pub use github_trait::GitHub;
 pub use client::RealGitHub;
-pub use types::{CheckRun, Comment, Discussion, DiscussionLabel, GitHubError, Issue, Milestone, Pull};
-pub use paths::{path_check_runs, path_graphql, path_issue, path_issue_comments, path_issues, path_issues_labeled, path_labels, path_milestones, path_pull, path_repo};
-pub use queries_project::{GHSYNC_ADD_ITEM_MUTATION, GHSYNC_FIELD_VALUE_QUERY, GHSYNC_ITEMS_QUERY, GHSYNC_SET_FIELD_MUTATION};
-pub use queries_setup::{GHSYNC_CREATE_KANBAN_VIEW_MUTATION, GHSYNC_CREATE_PHASES_VIEW_MUTATION, GHSYNC_CREATE_PROJECT_MUTATION, GHSYNC_CREATE_SINGLE_SELECT_MUTATION, GHSYNC_CREATE_TEXT_FIELD_MUTATION, GHSYNC_FIELDS_QUERY, GHSYNC_LIST_PROJECTS_QUERY, GHSYNC_SET_FIELD_OPTIONS_MUTATION, GHSYNC_VIEWS_QUERY};
-pub use queries_discussions::{GHSYNC_CREATE_DISCUSSION_MUTATION, GHSYNC_DISCUSSION_COMMENT_MUTATION, GHSYNC_DISCUSSION_LIST_QUERY, GHSYNC_DISCUSSIONS_QUERY, GHSYNC_REMOVE_DISCUSSION_LABEL_MUTATION};
+pub use github_trait::GitHub;
+pub use paths::{
+    path_check_runs, path_graphql, path_issue, path_issue_comments, path_issues,
+    path_issues_labeled, path_labels, path_milestones, path_pull, path_repo,
+};
+pub use queries_discussions::{
+    GHSYNC_CREATE_DISCUSSION_MUTATION, GHSYNC_DISCUSSION_COMMENT_MUTATION,
+    GHSYNC_DISCUSSION_LIST_QUERY, GHSYNC_DISCUSSIONS_QUERY,
+    GHSYNC_REMOVE_DISCUSSION_LABEL_MUTATION,
+};
+pub use queries_project::{
+    GHSYNC_ADD_ITEM_MUTATION, GHSYNC_FIELD_VALUE_QUERY, GHSYNC_ITEMS_QUERY,
+    GHSYNC_SET_FIELD_MUTATION,
+};
+pub use queries_setup::{
+    GHSYNC_CREATE_KANBAN_VIEW_MUTATION, GHSYNC_CREATE_PHASES_VIEW_MUTATION,
+    GHSYNC_CREATE_PROJECT_MUTATION, GHSYNC_CREATE_SINGLE_SELECT_MUTATION,
+    GHSYNC_CREATE_TEXT_FIELD_MUTATION, GHSYNC_FIELDS_QUERY, GHSYNC_LIST_PROJECTS_QUERY,
+    GHSYNC_SET_FIELD_OPTIONS_MUTATION, GHSYNC_VIEWS_QUERY,
+};
+pub use types::{
+    CheckRun, Comment, Discussion, DiscussionLabel, GitHubError, Issue, Milestone, Pull,
+};
 
 #[cfg(test)]
 mod tests {

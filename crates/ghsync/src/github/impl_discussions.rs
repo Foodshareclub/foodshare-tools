@@ -1,7 +1,11 @@
 use super::client::RealGitHub;
-use super::types::{Discussion, DiscussionLabel, GitHubError};
 use super::paths::{path_graphql, path_labels};
-use super::queries_discussions::{GHSYNC_CREATE_DISCUSSION_MUTATION, GHSYNC_DISCUSSION_COMMENT_MUTATION, GHSYNC_DISCUSSION_LIST_QUERY, GHSYNC_DISCUSSIONS_QUERY, GHSYNC_REMOVE_DISCUSSION_LABEL_MUTATION};
+use super::queries_discussions::{
+    GHSYNC_CREATE_DISCUSSION_MUTATION, GHSYNC_DISCUSSION_COMMENT_MUTATION,
+    GHSYNC_DISCUSSION_LIST_QUERY, GHSYNC_DISCUSSIONS_QUERY,
+    GHSYNC_REMOVE_DISCUSSION_LABEL_MUTATION,
+};
+use super::types::{Discussion, DiscussionLabel, GitHubError};
 
 impl RealGitHub {
     pub(crate) async fn list_discussions(
@@ -197,7 +201,10 @@ impl RealGitHub {
         Ok(())
     }
 
-    pub(crate) async fn discussion_labels_supported(&mut self, repo: &str) -> Result<bool, GitHubError> {
+    pub(crate) async fn discussion_labels_supported(
+        &mut self,
+        repo: &str,
+    ) -> Result<bool, GitHubError> {
         // Probed via the repo's LABELS route: the /discussions/labels REST
         // route does not exist — it 404s even on repos where
         // addLabelsToLabelable on a discussion demonstrably works

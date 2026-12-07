@@ -5,13 +5,12 @@ use std::collections::BTreeMap;
 use crate::config::Config;
 use crate::github::{
     GHSYNC_CREATE_KANBAN_VIEW_MUTATION, GHSYNC_CREATE_PHASES_VIEW_MUTATION,
-    GHSYNC_CREATE_PROJECT_MUTATION, GHSYNC_CREATE_TEXT_FIELD_MUTATION,
-    GHSYNC_DISCUSSIONS_QUERY, GHSYNC_FIELDS_QUERY, GHSYNC_LIST_PROJECTS_QUERY,
-    GHSYNC_VIEWS_QUERY, GitHub, GitHubError,
+    GHSYNC_CREATE_PROJECT_MUTATION, GHSYNC_CREATE_TEXT_FIELD_MUTATION, GHSYNC_DISCUSSIONS_QUERY,
+    GHSYNC_FIELDS_QUERY, GHSYNC_LIST_PROJECTS_QUERY, GHSYNC_VIEWS_QUERY, GitHub, GitHubError,
 };
 
 use super::helpers::{FieldIndex, ensure_single_select, option_ids_from, resolve_field};
-use super::types::{PROJECT_TITLE, VIEW_BOARD, VIEW_PHASES, SetupError, SetupReport};
+use super::types::{PROJECT_TITLE, SetupError, SetupReport, VIEW_BOARD, VIEW_PHASES};
 
 /// Label color (decorative).
 const LABEL_COLOR: &str = "0ea4a5";

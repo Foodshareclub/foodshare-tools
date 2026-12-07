@@ -30,15 +30,15 @@
 mod android;
 mod builders;
 mod entry;
-#[cfg(test)]
-mod tests;
 mod prerequisites;
 mod targets;
+#[cfg(test)]
+mod tests;
 mod types;
 
 pub use android::{copy_to_android_project, detect_android_project};
 pub use builders::{build_all, build_for_target, build_single};
 pub use entry::{build_android, print_setup_instructions};
-pub use prerequisites::{check_prerequisites, PrerequisiteStatus};
+pub use prerequisites::{PrerequisiteStatus, check_prerequisites};
 pub use targets::{DEFAULT_API_LEVEL, SwiftAndroidTarget};
 pub use types::{BuildConfig, BuildResult};

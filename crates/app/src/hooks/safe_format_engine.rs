@@ -1,8 +1,8 @@
 //! The safe-format engine: backup, snapshot, preview/execute, diff, audit.
 
-use crate::code_protection::{ProtectionConfig, SnapshotManager, SnapshotTrigger};
 use super::safe_format_types::{FileDiff, SafeFormatConfig, SafeFormatResult};
 use super::util::truncate;
+use crate::code_protection::{ProtectionConfig, SnapshotManager, SnapshotTrigger};
 use chrono::Local;
 use foodshare_core::error::Result;
 use foodshare_core::git::GitRepo;

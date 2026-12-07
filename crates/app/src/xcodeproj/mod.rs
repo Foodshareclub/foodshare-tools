@@ -29,7 +29,9 @@ mod targets;
 mod types;
 
 pub use status::ProjectStatus;
-pub use types::{AddFileResult, BuildFile, FileReference, FileType, GroupReference, PBXObject, Target};
+pub use types::{
+    AddFileResult, BuildFile, FileReference, FileType, GroupReference, PBXObject, Target,
+};
 
 /// Represents an Xcode project (.xcodeproj)
 #[derive(Debug)]

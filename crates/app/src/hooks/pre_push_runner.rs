@@ -1,6 +1,6 @@
 //! The pre-push check runner and summary printer.
 
-use super::pre_push_checks::{check_build, check_lint, check_tests, CheckOutcome};
+use super::pre_push_checks::{CheckOutcome, check_build, check_lint, check_tests};
 use super::pre_push_types::{PrePushCheckResult, PrePushConfig};
 use foodshare_core::error::exit_codes;
 use owo_colors::OwoColorize;

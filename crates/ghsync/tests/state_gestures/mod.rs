@@ -151,4 +151,3 @@ async fn unknown_repo_is_drift_not_error() {
     assert!(gh.issues.is_empty());
     assert!(report.created.is_empty());
 }
-

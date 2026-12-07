@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use super::schema::{Config, ProjConfig, RepoConfig, Status, DEFAULT_FEED_CATEGORY};
+use super::schema::{Config, DEFAULT_FEED_CATEGORY, ProjConfig, RepoConfig, Status};
 
 /// Failure loading the config file.
 #[derive(Debug, Error)]

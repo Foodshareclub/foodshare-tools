@@ -1,12 +1,18 @@
 //! The `run` and `simulator` commands: build, install, launch and manage
 //! the simulator.
 
+use crate::command::shared::{bundle_id_of, device_of, scheme_of};
 use foodshare_cli::output::Status;
-use foodshare_core::error::exit_codes;
 use foodshare_core::config::Config;
-use crate::command::shared::{scheme_of, device_of, bundle_id_of};
+use foodshare_core::error::exit_codes;
 
-pub(crate) fn run_app(clean: bool, logs: bool, release: bool, device: Option<&str>, config: &Config) -> i32 {
+pub(crate) fn run_app(
+    clean: bool,
+    logs: bool,
+    release: bool,
+    device: Option<&str>,
+    config: &Config,
+) -> i32 {
     use fs_app::{simulator, xcode};
 
     let device_name = device.map_or_else(|| device_of(config), str::to_string);

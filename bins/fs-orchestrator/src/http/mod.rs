@@ -28,9 +28,9 @@ mod tests;
 
 use std::time::{Duration, Instant};
 
+use axum::Router;
 use axum::http::StatusCode;
 use axum::routing::{get, post};
-use axum::Router;
 use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::request_id::{MakeRequestUuid, PropagateRequestIdLayer, SetRequestIdLayer};
 use tower_http::timeout::TimeoutLayer;
@@ -39,7 +39,7 @@ use tower_http::trace::TraceLayer;
 use foodshare_orchestrator::Orchestrator;
 
 use self::middleware::{observe_request, panic_response, require_token};
-use self::routes::{cancel, healthz, metrics, plan, readyz, runs, run_domain, status};
+use self::routes::{cancel, healthz, metrics, plan, readyz, run_domain, runs, status};
 
 /// The name this service reports itself as.
 pub const SERVICE_NAME: &str = "fs-orchestrator";

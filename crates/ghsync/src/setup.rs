@@ -23,4 +23,4 @@ mod types;
 
 pub use apply::apply_report_to_config;
 pub use run::run_setup;
-pub use types::{PROJECT_TITLE, VIEW_BOARD, VIEW_PHASES, SetupError, SetupReport};
+pub use types::{PROJECT_TITLE, SetupError, SetupReport, VIEW_BOARD, VIEW_PHASES};

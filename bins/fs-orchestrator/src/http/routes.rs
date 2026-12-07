@@ -2,10 +2,10 @@
 //!
 //! Split out of the original 595-line `http.rs` (no behavior change).
 
+use axum::Json;
 use axum::extract::{Path, Query, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::Json;
 use serde::Deserialize;
 
 use foodshare_core::health::HealthChecker;

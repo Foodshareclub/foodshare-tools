@@ -1,8 +1,8 @@
 //! Target concerns: file/target/build-file queries and health checks.
 
-use super::types::{BuildFile, FileReference, Target};
-use super::status::ProjectStatus;
 use super::XcodeProject;
+use super::status::ProjectStatus;
+use super::types::{BuildFile, FileReference, Target};
 use foodshare_core::error::Result;
 use regex::Regex;
 use std::collections::{HashMap, HashSet};

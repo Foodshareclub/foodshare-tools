@@ -1,11 +1,11 @@
 //! The auth-hook half of the `supabase` command: resolve and verify the
 //! auth hook configuration ("Hook requires authorization token").
 
+use crate::command::supabase::has_supabase_cli;
 use foodshare_cli::output::Status;
 use foodshare_core::error::exit_codes;
-use std::path::PathBuf;
 use owo_colors::OwoColorize;
-use crate::command::supabase::has_supabase_cli;
+use std::path::PathBuf;
 
 /// Fix auth hook configuration - resolves "Hook requires authorization token" error
 pub(crate) fn run_supabase_auth_fix(

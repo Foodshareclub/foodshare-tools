@@ -1,9 +1,9 @@
 //! The `build` and `test` commands.
 
+use crate::command::shared::{destination_of, scheme_of};
 use foodshare_cli::output::Status;
-use foodshare_core::error::exit_codes;
 use foodshare_core::config::Config;
-use crate::command::shared::{scheme_of, destination_of};
+use foodshare_core::error::exit_codes;
 
 pub(crate) fn run_build(
     configuration: &str,

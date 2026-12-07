@@ -200,7 +200,6 @@ pub async fn run_bridge_tests(layout: &Layout) -> Vec<BuildOutcome> {
     outcomes
 }
 
-
 /// Run a command, streaming its output to the terminal.
 async fn run(
     program: &str,

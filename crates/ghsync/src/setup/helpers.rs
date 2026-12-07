@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use crate::github::{
-    GitHub, GitHubError, GHSYNC_CREATE_SINGLE_SELECT_MUTATION, GHSYNC_SET_FIELD_OPTIONS_MUTATION,
+    GHSYNC_CREATE_SINGLE_SELECT_MUTATION, GHSYNC_SET_FIELD_OPTIONS_MUTATION, GitHub, GitHubError,
 };
 
 use super::types::SetupError;
@@ -134,7 +134,10 @@ fn option_color(name: &str) -> &'static str {
 /// Option label -> option id for one field, from a fields-read
 /// response. Matched by the field's ID: a ghost field is NAMED after a
 /// field id, so a name match would collect the ghost's options.
-pub(crate) fn option_ids_from(data: &serde_json::Value, field_id: &str) -> BTreeMap<String, String> {
+pub(crate) fn option_ids_from(
+    data: &serde_json::Value,
+    field_id: &str,
+) -> BTreeMap<String, String> {
     data.pointer("/node/fields/nodes")
         .and_then(|n| n.as_array())
         .map(|nodes| {

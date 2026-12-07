@@ -1,12 +1,12 @@
 //! The `format` command: safe formatting with backup and snapshots, and
 //! the legacy `--check` lint pass.
 
+use crate::command::shared::paths_or_default;
 use foodshare_cli::output::Status;
-use foodshare_core::error::exit_codes;
 use foodshare_core::config::Config;
-use std::path::PathBuf;
+use foodshare_core::error::exit_codes;
 use owo_colors::OwoColorize;
-use crate::command::shared::{paths_or_default};
+use std::path::PathBuf;
 
 pub(crate) fn run_format(
     files: &[PathBuf],

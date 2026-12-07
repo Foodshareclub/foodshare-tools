@@ -12,11 +12,11 @@ use std::path::Path;
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
+use super::report::{Drift, FieldWrite, ProjectReport};
 use crate::config::{Config, LinkKind, ProjConfig, Status, phase_from_card};
 use crate::github::GitHub;
 use crate::kanban::CardView;
 use crate::link::LinkMap;
-use super::report::{Drift, FieldWrite, ProjectReport};
 
 /// Last-written project field values, per issue. The only on-disk state
 /// ghsync keeps. A missing or corrupt file degrades to "first sight" for
@@ -282,7 +282,6 @@ pub async fn push_project_fields(
     }
     Ok(report)
 }
-
 
 /// A field value read back from the project, normalized to the cursor's
 /// vocabulary: single-select readbacks are option names (labels) and map

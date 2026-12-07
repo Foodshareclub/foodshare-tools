@@ -39,4 +39,3 @@ async fn missing_feed_category_fails_loud_and_stops_before_views() {
     // untouched.
     assert_eq!(gh.graphql_responses.len(), 3);
 }
-

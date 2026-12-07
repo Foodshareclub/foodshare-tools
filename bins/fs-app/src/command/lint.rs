@@ -1,10 +1,10 @@
 //! The `lint` command: swiftlint over files or directories.
 
+use crate::command::shared::paths_or_default;
 use foodshare_cli::output::Status;
-use foodshare_core::error::exit_codes;
 use foodshare_core::config::Config;
+use foodshare_core::error::exit_codes;
 use std::path::PathBuf;
-use crate::command::shared::{paths_or_default};
 
 pub(crate) fn run_lint(
     files: &[PathBuf],

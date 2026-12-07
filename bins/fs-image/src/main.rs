@@ -27,17 +27,15 @@ fn main() -> anyhow::Result<()> {
             recursive,
             dry_run,
             filter_dimensions,
-        } => {
-            command::remove_alpha::run(
-                path,
-                background,
-                overwrite,
-                output,
-                recursive,
-                dry_run,
-                filter_dimensions,
-            )?
-        }
+        } => command::remove_alpha::run(
+            path,
+            background,
+            overwrite,
+            output,
+            recursive,
+            dry_run,
+            filter_dimensions,
+        )?,
 
         Commands::Resize {
             path,
@@ -48,11 +46,9 @@ fn main() -> anyhow::Result<()> {
             recursive,
             quality,
             dry_run,
-        } => {
-            command::resize::run(
-                path, width, height, preset, output, recursive, quality, dry_run,
-            )?
-        }
+        } => command::resize::run(
+            path, width, height, preset, output, recursive, quality, dry_run,
+        )?,
     }
 
     Ok(())

@@ -12,8 +12,8 @@ use foodshare_core::config::Config;
 
 use crate::cli::{Cli, Commands};
 use crate::command::{
-    analyze, build, commit_msg, doctor, deps, emulator, format, lint, migrations, project, protect,
-    run, secrets, swift, supabase, verify,
+    analyze, build, commit_msg, deps, doctor, emulator, format, lint, migrations, project, protect,
+    run, secrets, supabase, swift, verify,
 };
 
 fn main() -> Result<()> {

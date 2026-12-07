@@ -3,8 +3,8 @@
 
 use clap::Subcommand;
 use foodshare_cli::output::Status;
-use foodshare_core::error::exit_codes;
 use foodshare_core::config::Config;
+use foodshare_core::error::exit_codes;
 use std::path::PathBuf;
 
 #[derive(Subcommand)]
@@ -67,7 +67,6 @@ pub enum ProjectAction {
         dry_run: bool,
     },
 }
-
 
 /// The Xcode project to work on, from the configuration.
 pub(crate) fn project_path_of(project: &Option<PathBuf>, config: &Config) -> PathBuf {

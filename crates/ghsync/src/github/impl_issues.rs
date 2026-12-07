@@ -1,6 +1,8 @@
 use super::client::RealGitHub;
+use super::paths::{
+    path_issue, path_issue_comments, path_issues, path_issues_labeled, path_milestones, path_repo,
+};
 use super::types::{Comment, GitHubError, Issue, Milestone};
-use super::paths::{path_issue, path_issue_comments, path_issues, path_issues_labeled, path_milestones, path_repo};
 
 impl RealGitHub {
     pub(crate) async fn create_issue(
@@ -29,7 +31,11 @@ impl RealGitHub {
         Ok(self.issue_from(repo, &v))
     }
 
-    pub(crate) async fn get_issue(&mut self, repo: &str, number: u32) -> Result<Issue, GitHubError> {
+    pub(crate) async fn get_issue(
+        &mut self,
+        repo: &str,
+        number: u32,
+    ) -> Result<Issue, GitHubError> {
         let resp = self
             .rest(
                 reqwest::Method::GET,
@@ -118,7 +124,10 @@ impl RealGitHub {
         })
     }
 
-    pub(crate) async fn list_milestones(&mut self, repo: &str) -> Result<Vec<Milestone>, GitHubError> {
+    pub(crate) async fn list_milestones(
+        &mut self,
+        repo: &str,
+    ) -> Result<Vec<Milestone>, GitHubError> {
         let resp = self
             .rest(
                 reqwest::Method::GET,
@@ -200,7 +209,11 @@ impl RealGitHub {
         Ok(())
     }
 
-    pub(crate) async fn issues_labeled(&mut self, repo: &str, label: &str) -> Result<Vec<Issue>, GitHubError> {
+    pub(crate) async fn issues_labeled(
+        &mut self,
+        repo: &str,
+        label: &str,
+    ) -> Result<Vec<Issue>, GitHubError> {
         let mut out = Vec::new();
         for page in 1..=10u32 {
             let resp = self
@@ -226,7 +239,12 @@ impl RealGitHub {
         Ok(out)
     }
 
-    pub(crate) async fn comment(&mut self, repo: &str, number: u32, body: &str) -> Result<(), GitHubError> {
+    pub(crate) async fn comment(
+        &mut self,
+        repo: &str,
+        number: u32,
+        body: &str,
+    ) -> Result<(), GitHubError> {
         self.rest(
             reqwest::Method::POST,
             &format!("{}{}", path_issue(&self.org, repo, number), "/comments"),

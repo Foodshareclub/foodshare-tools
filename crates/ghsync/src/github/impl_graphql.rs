@@ -1,7 +1,10 @@
 use super::client::RealGitHub;
-use super::types::GitHubError;
 use super::paths::path_graphql;
-use super::queries_project::{GHSYNC_ADD_ITEM_MUTATION, GHSYNC_FIELD_VALUE_QUERY, GHSYNC_ITEMS_QUERY, GHSYNC_SET_FIELD_MUTATION};
+use super::queries_project::{
+    GHSYNC_ADD_ITEM_MUTATION, GHSYNC_FIELD_VALUE_QUERY, GHSYNC_ITEMS_QUERY,
+    GHSYNC_SET_FIELD_MUTATION,
+};
+use super::types::GitHubError;
 
 impl RealGitHub {
     pub(crate) async fn graphql(

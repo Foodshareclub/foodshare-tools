@@ -8,8 +8,8 @@
 pub mod analyze;
 pub mod build;
 pub mod commit_msg;
-pub mod doctor;
 pub mod deps;
+pub mod doctor;
 pub mod emulator;
 pub mod format;
 pub mod lint;
@@ -19,7 +19,7 @@ pub mod protect;
 pub mod run;
 pub mod secrets;
 pub mod shared;
-pub mod swift;
 pub mod supabase;
 pub mod supabase_auth;
+pub mod swift;
 pub mod verify;

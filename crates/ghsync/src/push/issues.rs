@@ -18,13 +18,11 @@
 
 use anyhow::Result;
 
-use crate::config::{
-    Config, LinkKind, Status, card_link_comment, issue_link_comment, labels_for,
-};
+use super::report::{Drift, Gesture, PushReport};
+use crate::config::{Config, LinkKind, Status, card_link_comment, issue_link_comment, labels_for};
 use crate::github::{GitHub, Milestone};
 use crate::kanban::{CardView, Kanban};
 use crate::link::{LinkMap, card_repo};
-use super::report::{Drift, Gesture, PushReport};
 
 /// The exact reason push blocks a card when a human closes its issue.
 pub const CLOSED_REASON: &str = "issue closed on GitHub (ghsync)";

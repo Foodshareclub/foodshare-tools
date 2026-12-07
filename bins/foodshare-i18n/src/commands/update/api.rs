@@ -15,7 +15,10 @@ pub(crate) struct UpdateResponse {
 }
 
 /// Send translations to the API
-pub(crate) async fn update_locale(locale: &str, translations: &serde_json::Value) -> Result<UpdateResponse> {
+pub(crate) async fn update_locale(
+    locale: &str,
+    translations: &serde_json::Value,
+) -> Result<UpdateResponse> {
     let base_url =
         std::env::var("SUPABASE_URL").unwrap_or_else(|_| "https://api.foodshare.club".to_string());
 

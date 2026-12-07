@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use crossterm::event::KeyCode;
-use foodshare_orchestrator::{disk, DomainKind, Orchestrator, State, Workspace};
+use foodshare_orchestrator::{DomainKind, Orchestrator, State, Workspace, disk};
 
 use crate::daemon::DaemonClient;
 

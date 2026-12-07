@@ -25,4 +25,4 @@ mod tests;
 
 pub use code::ErrorCode;
 pub use error::Error;
-pub use report::{exit_code_of, ErrorReport, Result, ResultExt};
+pub use report::{ErrorReport, Result, ResultExt, exit_code_of};

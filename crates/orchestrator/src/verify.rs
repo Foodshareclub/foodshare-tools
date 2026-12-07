@@ -15,8 +15,8 @@
 //! single-module file exposed so `crate::verify::{...}` keeps working
 //! unchanged.
 
-mod verifier;
 mod types;
+mod verifier;
 
-pub use verifier::Verifier;
 pub use types::{Stage, StageOutcome, VerifyReport};
+pub use verifier::Verifier;

@@ -167,4 +167,3 @@ async fn fresh_org_setup_provisions_everything_and_records_ids() {
     assert!(reloaded.repos[0].discussions_enabled);
     assert!(reloaded.repos[0].discussion_labels_enabled);
 }
-

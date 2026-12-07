@@ -1,6 +1,6 @@
 use super::client::RealGitHub;
-use super::types::{CheckRun, GitHubError, Pull};
 use super::paths::{path_check_runs, path_labels, path_pull, path_repo};
+use super::types::{CheckRun, GitHubError, Pull};
 
 impl RealGitHub {
     pub(crate) async fn get_user(&mut self) -> Result<String, GitHubError> {
@@ -91,7 +91,11 @@ impl RealGitHub {
         })
     }
 
-    pub(crate) async fn check_runs(&mut self, repo: &str, sha: &str) -> Result<Vec<CheckRun>, GitHubError> {
+    pub(crate) async fn check_runs(
+        &mut self,
+        repo: &str,
+        sha: &str,
+    ) -> Result<Vec<CheckRun>, GitHubError> {
         let resp = self
             .rest(
                 reqwest::Method::GET,

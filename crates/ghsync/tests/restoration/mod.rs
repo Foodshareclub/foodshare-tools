@@ -77,4 +77,3 @@ async fn existing_milestone_is_reused_not_duplicated() {
         Some(1)
     );
 }
-

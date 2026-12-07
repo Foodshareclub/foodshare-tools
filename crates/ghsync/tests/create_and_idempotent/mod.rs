@@ -70,4 +70,3 @@ async fn second_push_is_idempotent() {
     assert_eq!(gh.bodies_set.len(), bodies_before);
     assert_eq!(gh.closed_calls.len(), closes_before);
 }
-
