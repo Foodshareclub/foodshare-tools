@@ -141,6 +141,50 @@ pub fn scan_files_with_stats(
     (matches, stats)
 }
 
+/// Scan files with the estate's fixture exclusions applied on top of the
+/// repository config. This is the hook path (`lefthook-rs security`).
+///
+/// It composes what the hook chain's shell fallback has always done,
+/// skip pattern-definition files, with the estate's fingerprint-only
+/// credential convention: a line that declares itself
+/// fake/dummy/example/placeholder/redacted is a fixture, not a leak.
+/// Fixture paths (the secret-scanner crate's own test files and
+/// pattern-definition modules, see [`super::fixtures`]) are skipped
+/// wholesale; every other file is scanned as before, minus fixture-marked
+/// lines.
+///
+/// The pure primitives above keep their semantics: they still report the
+/// canonical documentation example keys, which is what the library's own
+/// tests assert.
+pub fn scan_files_with_fixture_exclusions(
+    paths: &[PathBuf],
+    config: &SecretsConfig,
+) -> Vec<SecretMatch> {
+    let scanner = SecretScanner::new();
+    let mut scanner = scanner;
+
+    for pattern in &config.exclude_patterns {
+        scanner = scanner.exclude_pattern(pattern);
+    }
+    for file in &config.exclude_files {
+        scanner = scanner.exclude_file(file);
+    }
+    for pattern in &config.additional_patterns {
+        scanner = scanner.add_pattern_regex(format!("custom-{}", pattern.len()), pattern);
+    }
+
+    // Fixture exclusions (t_e8d89df3), both scopes narrow on purpose:
+    // content that is neither at a fixture path nor fixture-marked is
+    // scanned exactly as before.
+    for suffix in super::fixtures::FIXTURE_PATH_SUFFIXES {
+        scanner = scanner.exclude_file(*suffix);
+    }
+    scanner = scanner.exclude_fixture_lines();
+
+    let output = scanner.scan_files(paths);
+    output.findings.into_iter().map(SecretMatch::from).collect()
+}
+
 /// Legacy: Print scan results.
 pub fn print_results(matches: &[SecretMatch]) -> i32 {
     print_results_with_stats(matches, None)

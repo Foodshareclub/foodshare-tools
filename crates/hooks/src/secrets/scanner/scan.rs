@@ -37,6 +37,14 @@ impl SecretScanner {
                 continue;
             }
 
+            // Skip fixture-marked lines (opt-in; the marker scope of the
+            // hook's fixture exclusions). A line that declares itself
+            // fake/dummy/example/placeholder/redacted is a fixture by
+            // the estate's convention, not a leak.
+            if self.skip_fixture_lines && super::super::fixtures::is_fixture_line(line) {
+                continue;
+            }
+
             // Check built-in patterns
             for cp in COMPILED_PATTERNS.iter() {
                 if self.config.disabled_patterns.contains(&cp.def.id) || !cp.def.enabled {

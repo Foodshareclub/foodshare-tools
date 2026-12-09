@@ -130,7 +130,21 @@ fn run_security(files: &[String], config: &Config) -> i32 {
         files.iter().map(PathBuf::from).collect()
     };
 
-    let matches = secrets::scan_files(&paths, &config.schema.secrets);
+    // Fixture files are skipped by the scan (path scope, see
+    // secrets::fixtures). Say so: a skip the output does not mention is
+    // a skip nobody watched, and the estate's convention is that
+    // fixture content is reviewed by definition, not by the hook.
+    let fixture_count = paths
+        .iter()
+        .filter(|p| secrets::is_fixture_path(&p.to_string_lossy()))
+        .count();
+    if fixture_count > 0 {
+        Status::info(&format!(
+            "Skipping {fixture_count} fixture file(s) from the secret scan (secret-scanner tests and pattern definitions)"
+        ));
+    }
+
+    let matches = secrets::scan_files_with_fixture_exclusions(&paths, &config.schema.secrets);
     secrets::print_results(&matches)
 }
 

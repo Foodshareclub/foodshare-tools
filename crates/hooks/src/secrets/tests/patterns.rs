@@ -1,5 +1,9 @@
 //! Pattern-related tests: the built-in patterns and the scanner's
 //! sensitivity to them.
+//!
+//! Fixture note (t_e8d89df3): the secret-shaped strings below are
+//! scanner test inputs, not live keys. The hook's security scan skips
+//! this file by path (see `fixtures.rs`).
 
 use super::super::*;
 use regex::Regex;

@@ -1,13 +1,13 @@
 # foodshare-tools hook configuration (see docs/configuration.md).
 #
-# Self-scan paradox: crates/hooks/src/secrets.rs IS the secret-pattern
-# library — its doc-tests/unit tests contain canonical example secrets
-# (AWS docs example key, fake tokens). Exclude it from local scanning;
-# reviewers watch this file by definition.
+# Self-scan paradox: crates/hooks/src/secrets/ IS the secret-pattern
+# library, and its unit tests contain canonical example secrets (the AWS
+# docs example key, fake tokens). That exclusion is built into the hook
+# binary now (crates/hooks/src/secrets/fixtures.rs, t_e8d89df3): fixture
+# paths are skipped wholesale and fixture-marked lines are skipped
+# line-by-line. Reviewers watch this crate by definition.
 #
 # There is nothing else to exclude: this repository has no compose file
 # and no container build file, so the secrets are all in the source.
 [secrets]
-exclude_files = [
-  "crates/hooks/src/secrets.rs",
-]
+

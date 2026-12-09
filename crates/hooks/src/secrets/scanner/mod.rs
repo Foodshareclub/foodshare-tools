@@ -28,6 +28,8 @@ pub struct SecretScanner {
     config: ScannerConfig,
     custom_compiled: Vec<Arc<CompiledPattern>>,
     on_finding: Option<Arc<dyn Fn(&Finding) + Send + Sync>>,
+    /// Skip lines that declare fixture status; see `exclude_fixture_lines`.
+    skip_fixture_lines: bool,
 }
 
 impl Default for SecretScanner {
@@ -44,6 +46,7 @@ impl SecretScanner {
             config: ScannerConfig::default(),
             custom_compiled: Vec::new(),
             on_finding: None,
+            skip_fixture_lines: false,
         }
     }
 
@@ -67,6 +70,7 @@ impl SecretScanner {
             config,
             custom_compiled,
             on_finding: None,
+            skip_fixture_lines: false,
         }
     }
 
@@ -88,6 +92,24 @@ impl SecretScanner {
     #[must_use]
     pub fn exclude_file(mut self, pattern: impl Into<String>) -> Self {
         self.config.exclude_files.push(pattern.into());
+        self
+    }
+
+    /// Skip lines that carry an estate fixture marker (the marker scope
+    /// of the hook's fixture exclusions, t_e8d89df3).
+    ///
+    /// The markers are `fixtures::FIXTURE_LINE_MARKERS`: fake, dummy,
+    /// example, placeholder, redacted, matched case-insensitively. A
+    /// line that declares itself a fixture is a fixture by the estate's
+    /// fingerprint-only credential convention.
+    ///
+    /// Opt-in: the scan primitives keep their pure semantics by default,
+    /// so the library's own tests still see the canonical documentation
+    /// example keys they assert on. The hook path enables this via
+    /// `legacy::scan_files_with_fixture_exclusions`.
+    #[must_use]
+    pub fn exclude_fixture_lines(mut self) -> Self {
+        self.skip_fixture_lines = true;
         self
     }
 

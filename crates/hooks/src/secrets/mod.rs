@@ -47,6 +47,7 @@ mod config;
 mod constants;
 mod entropy;
 mod error;
+mod fixtures;
 mod legacy;
 mod patterns;
 mod scanner;
@@ -56,9 +57,11 @@ mod util;
 pub use config::ScannerConfig;
 pub use constants::{CONFIG_API_VERSION, PATTERN_VERSION};
 pub use error::{ScanError, ScanResult};
+pub use fixtures::{FIXTURE_LINE_MARKERS, FIXTURE_PATH_SUFFIXES, is_fixture_line, is_fixture_path};
 pub use legacy::{
     LegacyScanStats, SecretMatch, print_results, print_results_with_stats, scan_content,
-    scan_content_with_entropy, scan_file, scan_files, scan_files_with_stats,
+    scan_content_with_entropy, scan_file, scan_files, scan_files_with_fixture_exclusions,
+    scan_files_with_stats,
 };
 pub use patterns::builtin_patterns;
 pub use scanner::SecretScanner;
