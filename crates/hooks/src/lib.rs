@@ -47,5 +47,6 @@ pub use secrets::{
 // Legacy API exports (for backwards compatibility)
 pub use secrets::{
     ScanStats, SecretMatch, print_results, print_results_with_stats, scan_content,
-    scan_content_with_entropy, scan_file, scan_files, scan_files_with_stats,
+    scan_content_with_entropy, scan_file, scan_files, scan_files_with_fixture_exclusions,
+    scan_files_with_stats,
 };

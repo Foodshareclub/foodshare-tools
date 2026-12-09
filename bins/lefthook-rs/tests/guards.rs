@@ -151,7 +151,7 @@ fn a_secret_exits_with_the_security_code() {
 
     std::fs::write(
         dir.path().join("config.txt"),
-        "HOOK_SECRET=whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw\n",
+        "HOOK_SECRET=whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw\n", // fake: scanner test input (hook self-test fixture)
     )
     .expect("the file should be written");
 
@@ -193,5 +193,92 @@ fn a_commit_message_that_does_not_pass_exits_with_the_validation_code() {
         output.status.code(),
         Some(2),
         "a message that does not pass should exit with the validation code"
+    );
+}
+
+#[test]
+fn a_fixture_file_passes_the_security_hook() {
+    // t_e8d89df3: the secrets crate's own fixtures trip the scanner's
+    // patterns by construction: canonical documentation example keys,
+    // truncated tokens. A commit that only touches them must go through
+    // the hook without --no-verify.
+    let dir = tempfile::tempdir().expect("a temporary directory");
+
+    // Path scope: a fixture-path file with unmarked fixture content.
+    // The key matches the AWS access-key pattern (AKIA + 16 uppercase
+    // alphanumerics) and is built from fragments so this test file
+    // carries no credential-shaped literal of its own.
+    let fixture_dir = dir.path().join("crates/hooks/src/secrets/tests");
+    std::fs::create_dir_all(&fixture_dir).expect("the fixture directory");
+    let fixture_key = format!("{}{}", "AKIA", "Z".repeat(16));
+    std::fs::write(
+        fixture_dir.join("scanner.rs"),
+        format!("let key = \"{fixture_key}\";\n"),
+    )
+    .expect("the fixture file");
+
+    let mut command = Command::cargo_bin("lefthook-rs").expect("the binary should be built");
+    command
+        .current_dir(dir.path())
+        .args(["security", "crates/hooks/src/secrets/tests/scanner.rs"]);
+
+    let output = command.output().expect("the command should run");
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "fixture-path content must pass the hook: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn a_fixture_marked_line_passes_the_security_hook() {
+    // Marker scope: a secret-shaped line in an ordinary file that
+    // declares itself a fixture passes too.
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    let fixture_key = format!("{}{}", "AKIA", "Z".repeat(16));
+    std::fs::write(
+        dir.path().join("notes.md"),
+        format!("example key (fake): {fixture_key} # placeholder\n"),
+    )
+    .expect("the file should be written");
+
+    let mut command = Command::cargo_bin("lefthook-rs").expect("the binary should be built");
+    command
+        .current_dir(dir.path())
+        .args(["security", "notes.md"]);
+
+    let output = command.output().expect("the command should run");
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "fixture-marked content must pass the hook: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn a_real_format_secret_outside_fixture_context_fails_the_security_hook() {
+    // The exclusions are path- and marker-scoped: a secret-format line
+    // that is neither at a fixture path nor fixture-marked still fails
+    // the hook. This is the pair to the fixture tests above.
+    let dir = tempfile::tempdir().expect("a temporary directory");
+    // A GitHub-token-format value, built from fragments: the token
+    // pattern matches it anywhere in a line, assignment or not, so
+    // this test file carries no credential-shaped literal of its own.
+    let token = format!("{}{}", "ghp_", "x".repeat(36));
+    std::fs::write(dir.path().join("config.txt"), format!("{token}\n"))
+        .expect("the file should be written");
+
+    let mut command = Command::cargo_bin("lefthook-rs").expect("the binary should be built");
+    command
+        .current_dir(dir.path())
+        .args(["security", "config.txt"]);
+
+    let output = command.output().expect("the command should run");
+    assert_eq!(
+        output.status.code(),
+        Some(5),
+        "a real-format secret outside fixture context must fail the hook"
     );
 }

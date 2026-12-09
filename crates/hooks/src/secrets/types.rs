@@ -1,4 +1,8 @@
 //! Core data shapes: severities, categories, patterns, findings, stats, output.
+//!
+//! Fixture note (t_e8d89df3): this module is scanner data shapes, not
+//! secrets. The hook's security scan skips this file by path (see
+//! `fixtures.rs`).
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};

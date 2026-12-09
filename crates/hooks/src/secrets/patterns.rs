@@ -1,4 +1,8 @@
 //! Built-in pattern definitions and their compiled cache.
+//!
+//! Fixture note (t_e8d89df3): this module is pattern definitions, not
+//! secrets. The hook's security scan skips this file by path (see
+//! `fixtures.rs`).
 
 use once_cell::sync::Lazy;
 use regex::Regex;
