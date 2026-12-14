@@ -12,39 +12,1392 @@ installed.
 
 ## fs-app
 
-_The binary is not built. Run `cargo build --release` to see it._
+The cross-platform app tool: hooks, builds, simulators and emulators.
+
+```
+Git hooks and development tools for Foodshare iOS
+
+Usage: fs-app [OPTIONS] <COMMAND>
+
+Commands:
+  format       Format Swift code with enterprise-grade safety features
+  lint         Lint Swift code
+  analyze      Count the TODOs, the FIXMEs and the force unwraps
+  commit-msg   Validate commit message
+  secrets      Scan for secrets
+  migrations   Check migrations status
+  build        Build project
+  test         Run tests
+  run          Build, install, and run the app on simulator
+  simulator    List simulators
+  doctor       Diagnose environment
+  project      Xcode project management
+  verify       Verify setup
+  pre-push     Pre-push checks - validates build, lint, and tests before push
+  deps         Manage Swift package dependencies
+  protect      Code protection system - snapshots, recovery, and safety guards
+  emulator     Manage Android emulators
+  swift-build  Build Swift for Android
+  swift-java   Generate Swift-Java bindings
+  swift-core   Build FoodshareCore Swift library for Android
+  supabase     Supabase backend operations
+  help         Print this message or the help of the given subcommand(s)
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### fs-app format
+
+```
+Format Swift code with enterprise-grade safety features
+
+Usage: fs-app format [OPTIONS] [FILES]...
+
+Arguments:
+  [FILES]...  Files to format
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --check            Check only, don't modify (legacy flag, use --preview)
+      --staged           Format only staged files
+  -v, --verbose...       Increase output verbosity
+      --preview          Preview mode: show what would change without modifying files
+  -q, --quiet            Suppress non-error output
+      --lang <LANG>      Language: ios, android, both [default: ios]
+      --no-color         Disable colored output
+      --backup           Create a stash backup before formatting (default: true)
+      --no-backup        Disable backup (equivalent to --backup=false)
+      --show-diff        Show detailed diff of changes
+      --audit            Enable audit logging
+      --snapshot         Create a snapshot before formatting (Code Protection System, default: true)
+      --no-snapshot      Disable snapshot creation
+  -h, --help             Print help
+```
+
+### fs-app lint
+
+```
+Lint Swift code
+
+Usage: fs-app lint [OPTIONS] [FILES]...
+
+Arguments:
+  [FILES]...  Files to lint
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --lang <LANG>      Language: ios, android, both [default: ios]
+      --strict <STRICT>  Enable strict mode (defaults to the configuration) [possible values: true,
+                         false]
+  -v, --verbose...       Increase output verbosity
+      --fix              Auto-fix violations
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app analyze
+
+```
+Count the TODOs, the FIXMEs and the force unwraps
+
+Usage: fs-app analyze [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --paths <PATHS>    The paths to analyze (defaults to the configuration)
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app commit-msg
+
+```
+Validate commit message
+
+Usage: fs-app commit-msg [OPTIONS] <FILE>
+
+Arguments:
+  <FILE>  Path to commit message file
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app secrets
+
+```
+Scan for secrets
+
+Usage: fs-app secrets [OPTIONS]
+
+Options:
+      --all              Check all files
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app migrations
+
+```
+Check migrations status
+
+Usage: fs-app migrations [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --dir <DIR>        Migrations directory (defaults to the configuration)
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app build
+
+```
+Build project
+
+Usage: fs-app build [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>                Config file path
+      --configuration <CONFIGURATION>  Build configuration [default: debug]
+      --platform <PLATFORM>            Target platform: ios, android [default: ios]
+  -v, --verbose...                     Increase output verbosity
+      --bundle                         Build bundle (AAB) instead of APK (Android only)
+  -q, --quiet                          Suppress non-error output
+      --clean                          Clean before building
+      --no-color                       Disable colored output
+  -h, --help                           Print help
+```
+
+### fs-app test
+
+```
+Run tests
+
+Usage: fs-app test [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>      Config file path
+      --platform <PLATFORM>  Target platform: ios, android [default: ios]
+      --coverage             Enable coverage
+  -v, --verbose...           Increase output verbosity
+  -q, --quiet                Suppress non-error output
+      --no-color             Disable colored output
+  -h, --help                 Print help
+```
+
+### fs-app run
+
+```
+Build, install, and run the app on simulator
+
+Usage: fs-app run [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --clean            Clean before building
+      --logs             Stream app logs after launch
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --release          Use release configuration
+      --device <DEVICE>  Device name or UDID
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app simulator
+
+```
+List simulators
+
+Usage: fs-app simulator [OPTIONS] <ACTION>
+
+Arguments:
+  <ACTION>  Action: list, boot, shutdown
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --device <DEVICE>  Device name or UDID
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app doctor
+
+```
+Diagnose environment
+
+Usage: fs-app doctor [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --json             Output as JSON
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app project
+
+```
+Xcode project management
+
+Usage: fs-app project [OPTIONS] <COMMAND>
+
+Commands:
+  status      Show project status (missing files, broken refs, duplicates)
+  missing     Find missing files (on disk but not in build phase)
+  broken      Find broken references (in project but file doesn't exist)
+  duplicates  Find duplicate build file references
+  add         Add files to the Xcode project
+  help        Print this message or the help of the given subcommand(s)
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app verify
+
+```
+Verify setup
+
+Usage: fs-app verify [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app pre-push
+
+```
+Pre-push checks - validates build, lint, and tests before push
+
+Usage: fs-app pre-push [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>        Config file path
+      --fail-fast <FAIL_FAST>  Fail fast on first error (defaults to the configuration) [possible
+                               values: true, false]
+      --release <RELEASE>      Use release build for validation (defaults to the configuration)
+                               [possible values: true, false]
+  -v, --verbose...             Increase output verbosity
+  -q, --quiet                  Suppress non-error output
+      --quick                  Quick mode: skip optional checks (tests)
+      --no-color               Disable colored output
+      --skip <SKIP>            Skip specific checks (comma-separated: lint,build,test)
+      --detailed               Show detailed output for pre-push checks
+  -h, --help                   Print help
+```
+
+### fs-app deps
+
+```
+Manage Swift package dependencies
+
+Usage: fs-app deps [OPTIONS] <COMMAND>
+
+Commands:
+  resolve  Resolve package dependencies
+  update   Update package dependencies to latest versions
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app protect
+
+```
+Code protection system - snapshots, recovery, and safety guards
+
+Usage: fs-app protect [OPTIONS] <COMMAND>
+
+Commands:
+  list          List all code snapshots
+  snapshot      Create a manual snapshot of current state
+  restore       Restore files from a snapshot
+  commit-guard  Show what would be committed (Commit Guard)
+  push-guard    Show what would be pushed (Push Guard)
+  verify-build  Verify build after changes (Build Verification)
+  history       Show operation history
+  status        Show protection status and configuration
+  help          Print this message or the help of the given subcommand(s)
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app emulator
+
+```
+Manage Android emulators
+
+Usage: fs-app emulator [OPTIONS] <ACTION>
+
+Arguments:
+  <ACTION>  Action: list, boot, shutdown
+
+Options:
+  -c, --config <CONFIG>  Config file path
+      --name <NAME>      AVD name
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app swift-build
+
+```
+Build Swift for Android
+
+Usage: fs-app swift-build [OPTIONS]
+
+Options:
+  -c, --config <CONFIG>                Config file path
+      --target <TARGET>                Target: arm64, x86_64, all [default: arm64]
+      --configuration <CONFIGURATION>  Configuration: debug, release [default: debug]
+  -v, --verbose...                     Increase output verbosity
+  -q, --quiet                          Suppress non-error output
+      --no-color                       Disable colored output
+  -h, --help                           Print help
+```
+
+### fs-app swift-java
+
+```
+Generate Swift-Java bindings
+
+Usage: fs-app swift-java [OPTIONS] <ACTION>
+
+Arguments:
+  <ACTION>  Action: generate, verify
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app swift-core
+
+```
+Build FoodshareCore Swift library for Android
+
+Usage: fs-app swift-core [OPTIONS] <COMMAND>
+
+Commands:
+  check  Check prerequisites for building Swift for Android
+  build  Build FoodshareCore for Android
+  copy   Copy built libraries to Android project
+  setup  Print setup instructions
+  help   Print this message or the help of the given subcommand(s)
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app supabase
+
+```
+Supabase backend operations
+
+Usage: fs-app supabase [OPTIONS] <COMMAND>
+
+Commands:
+  secrets  Check Supabase secrets status
+  deploy   Deploy Edge Functions
+  logs     View Edge Function logs
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+  -c, --config <CONFIG>  Config file path
+  -v, --verbose...       Increase output verbosity
+  -q, --quiet            Suppress non-error output
+      --no-color         Disable colored output
+  -h, --help             Print help
+```
+
+### fs-app help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: fs-app [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+```
 
 ## lefthook-rs
 
-_The binary is not built. Run `cargo build --release` to see it._
+The git hook tool: secrets, commit messages, bundle size and accessibility.
+
+```
+Fast git hooks for Foodshare web
+
+Usage: lefthook-rs [OPTIONS] <COMMAND>
+
+Commands:
+  security             Security checks (secrets, credentials, debug statements)
+  conventional-commit  Validate conventional commit message format
+  protected-branch     Check for protected branch push
+  large-files          Check for large files in staging
+  nextjs-security      Next.js/React/Vercel security vulnerabilities check
+  accessibility        Check accessibility in JSX/TSX files
+  bundle-size          Analyze bundle size
+  pre-commit           Run all pre-commit checks
+  help                 Print this message or the help of the given subcommand(s)
+
+Options:
+  -v, --verbose  Enable verbose output
+  -h, --help     Print help
+  -V, --version  Print version
+```
+
+### lefthook-rs security
+
+```
+Security checks (secrets, credentials, debug statements)
+
+Usage: lefthook-rs security [OPTIONS] [FILES]...
+
+Arguments:
+  [FILES]...  Files to check
+
+Options:
+  -v, --verbose  Enable verbose output
+  -h, --help     Print help
+```
+
+### lefthook-rs conventional-commit
+
+```
+Validate conventional commit message format
+
+Usage: lefthook-rs conventional-commit [OPTIONS] <MESSAGE_FILE>
+
+Arguments:
+  <MESSAGE_FILE>  Path to commit message file
+
+Options:
+  -v, --verbose  Enable verbose output
+  -h, --help     Print help
+```
+
+### lefthook-rs protected-branch
+
+```
+Check for protected branch push
+
+Usage: lefthook-rs protected-branch [OPTIONS]
+
+Options:
+  -v, --verbose  Enable verbose output
+  -h, --help     Print help
+```
+
+### lefthook-rs large-files
+
+```
+Check for large files in staging
+
+Usage: lefthook-rs large-files [OPTIONS]
+
+Options:
+  -m, --max-size <MAX_SIZE>  Maximum file size in KB [default: 500]
+  -v, --verbose              Enable verbose output
+  -h, --help                 Print help
+```
+
+### lefthook-rs nextjs-security
+
+```
+Next.js/React/Vercel security vulnerabilities check
+
+Usage: lefthook-rs nextjs-security [OPTIONS] [FILES]...
+
+Arguments:
+  [FILES]...  Files to check
+
+Options:
+  -v, --verbose  Enable verbose output
+  -h, --help     Print help
+```
+
+### lefthook-rs accessibility
+
+```
+Check accessibility in JSX/TSX files
+
+Usage: lefthook-rs accessibility [OPTIONS] [FILES]...
+
+Arguments:
+  [FILES]...  Files to check
+
+Options:
+  -v, --verbose  Enable verbose output
+  -h, --help     Print help
+```
+
+### lefthook-rs bundle-size
+
+```
+Analyze bundle size
+
+Usage: lefthook-rs bundle-size [OPTIONS]
+
+Options:
+      --threshold <THRESHOLD>  Threshold in KB
+  -v, --verbose                Enable verbose output
+  -h, --help                   Print help
+```
+
+### lefthook-rs pre-commit
+
+```
+Run all pre-commit checks
+
+Usage: lefthook-rs pre-commit [OPTIONS] [FILES]...
+
+Arguments:
+  [FILES]...  Files to check
+
+Options:
+  -m, --max-size <MAX_SIZE>  Maximum file size in KB [default: 500]
+  -v, --verbose              Enable verbose output
+  -h, --help                 Print help
+```
+
+### lefthook-rs help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: lefthook-rs [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+```
 
 ## foodshare-i18n
 
-_The binary is not built. Run `cargo build --release` to see it._
+The translation tool: health, audits, translations and deployment.
+
+```
+Enterprise-grade translation management CLI for Foodshare
+
+Usage: foodshare-i18n [OPTIONS] <COMMAND>
+
+Commands:
+  health              Check system health and status
+  test                Test translation system
+  audit               Audit translation coverage
+  translate           Auto-translate missing keys
+  bench               Benchmark translation endpoints
+  locales             List supported locales
+  deploy              Deploy translation system
+  update              Update translations
+  backfill            Backfill translations for existing posts
+  generate-infoplist  Generate localized InfoPlist.strings files for iOS
+  help                Print this message or the help of the given subcommand(s)
+
+Options:
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n health
+
+```
+Check system health and status
+
+Usage: foodshare-i18n health [OPTIONS]
+
+Options:
+  -d, --detailed         Include response times and detailed metrics
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n test
+
+```
+Test translation system
+
+Usage: foodshare-i18n test [OPTIONS] <COMMAND>
+
+Commands:
+  fetch  Test translation fetch for a locale
+  llm    Test LLM translation endpoint
+  posts  Test post translation system end-to-end
+  help   Print this message or the help of the given subcommand(s)
+
+Options:
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n audit
+
+```
+Audit translation coverage
+
+Usage: foodshare-i18n audit [OPTIONS] [LOCALE]
+
+Arguments:
+  [LOCALE]  Specific locale to audit (audits all if not specified)
+
+Options:
+  -m, --missing          Show missing keys
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -l, --limit <LIMIT>    Limit number of missing keys to show [default: 10]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n translate
+
+```
+Auto-translate missing keys
+
+Usage: foodshare-i18n translate [OPTIONS] <LOCALE>
+
+Arguments:
+  <LOCALE>  Target locale (or "all" to sync all locales)
+
+Options:
+  -a, --apply            Apply translations (dry-run if not specified)
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -l, --limit <LIMIT>    Maximum keys to translate per locale [default: 50]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n bench
+
+```
+Benchmark translation endpoints
+
+Usage: foodshare-i18n bench [OPTIONS]
+
+Options:
+  -c, --count <COUNT>    Number of requests [default: 10]
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -l, --locale <LOCALE>  Locale to benchmark [default: en]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n locales
+
+```
+List supported locales
+
+Usage: foodshare-i18n locales [OPTIONS]
+
+Options:
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n deploy
+
+```
+Deploy translation system
+
+Usage: foodshare-i18n deploy [OPTIONS]
+
+Options:
+      --no-migrations    Skip database migrations
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+      --no-functions     Skip deploying edge functions
+      --no-test          Skip endpoint testing after deployment
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n update
+
+```
+Update translations
+
+Usage: foodshare-i18n update [OPTIONS] <LOCALE>
+
+Arguments:
+  <LOCALE>  Target locale
+
+Options:
+      --file <FILE>      Path to JSON file with translations (if not specified, uses preset
+                         translations)
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n backfill
+
+```
+Backfill translations for existing posts
+
+Usage: foodshare-i18n backfill [OPTIONS]
+
+Options:
+  -b, --batch-size <BATCH_SIZE>  Number of posts to process per batch [default: 10]
+  -v, --verbose                  Enable verbose output
+  -d, --delay <DELAY>            Delay between batches in milliseconds [default: 2000]
+  -f, --format <FORMAT>          Output format (text, json) [default: text]
+  -l, --limit <LIMIT>            Maximum number of posts to process
+      --dry-run                  Dry run (don't actually send translation requests)
+  -h, --help                     Print help
+  -V, --version                  Print version
+```
+
+### foodshare-i18n generate-infoplist
+
+```
+Generate localized InfoPlist.strings files for iOS
+
+Usage: foodshare-i18n generate-infoplist [OPTIONS]
+
+Options:
+      --dry-run          Dry run (preview translations without writing files)
+  -v, --verbose          Enable verbose output
+  -f, --format <FORMAT>  Output format (text, json) [default: text]
+      --skip-cache       Skip cache and force re-translation
+      --file <FILE>      Path to JSON file with custom strings (defaults to built-in permissions)
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### foodshare-i18n help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: foodshare-i18n [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+```
 
 ## foodshare-swift
 
-_The binary is not built. Run `cargo build --release` to see it._
+The Swift toolchain tool: detect, verify, configure and migrate.
+
+```
+Swift toolchain version management for Foodshare
+
+Usage: foodshare-swift [OPTIONS] <COMMAND>
+
+Commands:
+  detect     Detect installed Swift version and toolchains
+  verify     Verify Swift version consistency across the project
+  configure  Configure environment for Swift version
+  migrate    Migrate project to new Swift version
+  use        Use specific Swift version (configure environment)
+  list       List available Swift toolchains
+  help       Print this message or the help of the given subcommand(s)
+
+Options:
+  -p, --project-root <PROJECT_ROOT>  Project root directory [default: .]
+  -f, --format <FORMAT>              Output format (text, json) [default: text]
+  -v, --verbose...                   Increase output verbosity
+  -h, --help                         Print help
+  -V, --version                      Print version
+```
+
+### foodshare-swift detect
+
+```
+Detect installed Swift version and toolchains
+
+Usage: foodshare-swift detect [OPTIONS]
+
+Options:
+      --all   List all available toolchains
+  -h, --help  Print help
+```
+
+### foodshare-swift verify
+
+```
+Verify Swift version consistency across the project
+
+Usage: foodshare-swift verify [OPTIONS]
+
+Options:
+  -r, --required <REQUIRED>  Required Swift version (default: 6.3)
+  -h, --help                 Print help
+```
+
+### foodshare-swift configure
+
+```
+Configure environment for Swift version
+
+Usage: foodshare-swift configure [OPTIONS] <VERSION>
+
+Arguments:
+  <VERSION>  Swift version to configure
+
+Options:
+      --export  Generate shell export commands
+  -h, --help    Print help
+```
+
+### foodshare-swift migrate
+
+```
+Migrate project to new Swift version
+
+Usage: foodshare-swift migrate [OPTIONS] --from <FROM> --to <TO>
+
+Options:
+  -f, --from <FROM>  Source Swift version
+  -t, --to <TO>      Target Swift version
+      --dry-run      Dry run - don't modify files
+  -h, --help         Print help
+```
+
+### foodshare-swift use
+
+```
+Use specific Swift version (configure environment)
+
+Usage: foodshare-swift use <VERSION>
+
+Arguments:
+  <VERSION>  Swift version or toolchain name
+
+Options:
+  -h, --help  Print help
+```
+
+### foodshare-swift list
+
+```
+List available Swift toolchains
+
+Usage: foodshare-swift list
+
+Options:
+  -h, --help  Print help
+```
+
+### foodshare-swift help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: foodshare-swift [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+```
 
 ## fs-image
 
-_The binary is not built. Run `cargo build --release` to see it._
+The image tool: detect, analyse, resize and strip alpha.
+
+```
+Image processing and optimization CLI
+
+Usage: fs-image <COMMAND>
+
+Commands:
+  detect        Detect image format from file
+  metadata      Extract metadata from image
+  analyze       Analyze images in a directory
+  recommend     Calculate recommended resize for image
+  remove-alpha  Remove alpha channel from images
+  resize        Resize images to specific dimensions
+  help          Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+```
+
+### fs-image detect
+
+```
+Detect image format from file
+
+Usage: fs-image detect <PATH>
+
+Arguments:
+  <PATH>  Path to image file
+
+Options:
+  -h, --help  Print help
+```
+
+### fs-image metadata
+
+```
+Extract metadata from image
+
+Usage: fs-image metadata [OPTIONS] <PATH>
+
+Arguments:
+  <PATH>  Path to image file
+
+Options:
+      --json  Output as JSON
+  -h, --help  Print help
+```
+
+### fs-image analyze
+
+```
+Analyze images in a directory
+
+Usage: fs-image analyze [OPTIONS] <PATH>
+
+Arguments:
+  <PATH>  Directory to analyze
+
+Options:
+      --json  Output as JSON
+  -h, --help  Print help
+```
+
+### fs-image recommend
+
+```
+Calculate recommended resize for image
+
+Usage: fs-image recommend <PATH>
+
+Arguments:
+  <PATH>  Path to image file
+
+Options:
+  -h, --help  Print help
+```
+
+### fs-image remove-alpha
+
+```
+Remove alpha channel from images
+
+Usage: fs-image remove-alpha [OPTIONS] <PATH>
+
+Arguments:
+  <PATH>  Path to image file or directory
+
+Options:
+      --background <BACKGROUND>
+          Background color in hex format (e.g., ffffff for white) [default: ffffff]
+      --overwrite
+          Overwrite original files
+  -o, --output <OUTPUT>
+          Output directory (if not overwriting)
+  -r, --recursive
+          Process directory recursively
+      --dry-run
+          Dry run - show what would be processed without making changes
+      --filter-dimensions <FILTER_DIMENSIONS>
+          Only process images with specific dimensions (e.g., "1284x2778" for iPhone 6.9")
+  -h, --help
+          Print help
+```
+
+### fs-image resize
+
+```
+Resize images to specific dimensions
+
+Usage: fs-image resize [OPTIONS] --output <OUTPUT> <PATH>
+
+Arguments:
+  <PATH>  Path to image file or directory
+
+Options:
+  -w, --width <WIDTH>      Target width in pixels
+  -h, --height <HEIGHT>    Target height in pixels
+  -p, --preset <PRESET>    Preset dimensions (e.g., "iphone-6.5-portrait" for 1242x2688)
+  -o, --output <OUTPUT>    Output directory (required)
+  -r, --recursive          Process directory recursively
+      --quality <QUALITY>  JPEG quality (1-100) [default: 90]
+      --dry-run            Dry run - show what would be processed without making changes
+  -h, --help               Print help
+```
+
+### fs-image help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: fs-image <COMMAND>
+
+For more information, try '--help'.
+```
 
 ## fs-auto
 
-_The binary is not built. Run `cargo build --release` to see it._
+The headless orchestrator: run until green, build, clean.
+
+```
+FoodShare auto — run until green, build, close & clean
+
+Usage: fs-auto [OPTIONS]
+
+Options:
+      --keep           Keep the build artefacts after a successful run
+      --retry <RETRY>  How many times a failing step is retried [default: 2]
+      --clean          Clean the build artefacts before the run
+      --quick          Skip the WASM build, on the assumption the artefacts are cached
+      --sequential     Run the web and backend domains one after another
+      --state <STATE>  Where the run history is kept. Defaults to the state directory
+  -h, --help           Print help
+  -V, --version        Print version
+```
 
 ## fs-tui
 
-_The binary is not built. Run `cargo build --release` to see it._
+The live monitor over the same plan.
+
+```
+FoodShare live build/test TUI
+
+Usage: fs-tui [OPTIONS] [COMMAND]
+
+Commands:
+  verify   Run full verify (Rust→WASM→Web→Backend→Mobile)
+  rust     Run Rust workspace tests
+  wasm     Run WASM build
+  web      Run Web checks
+  backend  Run Backend Deno tests
+  mobile   Run Mobile Maestro syntax + Gradle
+  help     Print this message or the help of the given subcommand(s)
+
+Options:
+      --daemon <DAEMON>  Watch a daemon that is already running, rather than starting an
+                         orchestrator of its own. Also read from `FOODSHARE_ORCHESTRATOR_URL` [env:
+                         FOODSHARE_ORCHESTRATOR_URL=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### fs-tui verify
+
+```
+Run full verify (Rust→WASM→Web→Backend→Mobile)
+
+Usage: fs-tui verify [OPTIONS]
+
+Options:
+      --daemon <DAEMON>  Watch a daemon that is already running, rather than starting an
+                         orchestrator of its own. Also read from `FOODSHARE_ORCHESTRATOR_URL` [env:
+                         FOODSHARE_ORCHESTRATOR_URL=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+```
+
+### fs-tui rust
+
+```
+Run Rust workspace tests
+
+Usage: fs-tui rust [OPTIONS]
+
+Options:
+      --daemon <DAEMON>  Watch a daemon that is already running, rather than starting an
+                         orchestrator of its own. Also read from `FOODSHARE_ORCHESTRATOR_URL` [env:
+                         FOODSHARE_ORCHESTRATOR_URL=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+```
+
+### fs-tui wasm
+
+```
+Run WASM build
+
+Usage: fs-tui wasm [OPTIONS]
+
+Options:
+      --daemon <DAEMON>  Watch a daemon that is already running, rather than starting an
+                         orchestrator of its own. Also read from `FOODSHARE_ORCHESTRATOR_URL` [env:
+                         FOODSHARE_ORCHESTRATOR_URL=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+```
+
+### fs-tui web
+
+```
+Run Web checks
+
+Usage: fs-tui web [OPTIONS]
+
+Options:
+      --daemon <DAEMON>  Watch a daemon that is already running, rather than starting an
+                         orchestrator of its own. Also read from `FOODSHARE_ORCHESTRATOR_URL` [env:
+                         FOODSHARE_ORCHESTRATOR_URL=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+```
+
+### fs-tui backend
+
+```
+Run Backend Deno tests
+
+Usage: fs-tui backend [OPTIONS]
+
+Options:
+      --daemon <DAEMON>  Watch a daemon that is already running, rather than starting an
+                         orchestrator of its own. Also read from `FOODSHARE_ORCHESTRATOR_URL` [env:
+                         FOODSHARE_ORCHESTRATOR_URL=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+```
+
+### fs-tui mobile
+
+```
+Run Mobile Maestro syntax + Gradle
+
+Usage: fs-tui mobile [OPTIONS]
+
+Options:
+      --daemon <DAEMON>  Watch a daemon that is already running, rather than starting an
+                         orchestrator of its own. Also read from `FOODSHARE_ORCHESTRATOR_URL` [env:
+                         FOODSHARE_ORCHESTRATOR_URL=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+```
+
+### fs-tui help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: fs-tui [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+```
 
 ## fs-orchestrator
 
-_The binary is not built. Run `cargo build --release` to see it._
+The HTTP daemon over the same plan.
+
+```
+Foodshare workspace orchestrator
+
+Usage: fs-orchestrator [OPTIONS] [COMMAND]
+
+Commands:
+  serve   Serve the HTTP API
+  run     Run the verification plan without serving anything
+  status  Print the current status as JSON
+  disk    Prune the caches and report the free space
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --addr <ADDR>    The address the daemon listens on [default: 127.0.0.1:7878]
+      --root <ROOT>    The workspace root. Defaults to the directory that holds `foodshare-app`
+      --token <TOKEN>  The token that guards the control routes. Also read from
+                       `FOODSHARE_ORCHESTRATOR_TOKEN` [env: FOODSHARE_ORCHESTRATOR_TOKEN=]
+      --state <STATE>  Where the run history is kept. Defaults to the state directory
+  -h, --help           Print help
+  -V, --version        Print version
+```
+
+### fs-orchestrator serve
+
+```
+Serve the HTTP API
+
+Usage: fs-orchestrator serve [OPTIONS]
+
+Options:
+      --addr <ADDR>    The address the daemon listens on [default: 127.0.0.1:7878]
+      --root <ROOT>    The workspace root. Defaults to the directory that holds `foodshare-app`
+      --token <TOKEN>  The token that guards the control routes. Also read from
+                       `FOODSHARE_ORCHESTRATOR_TOKEN` [env: FOODSHARE_ORCHESTRATOR_TOKEN=]
+      --state <STATE>  Where the run history is kept. Defaults to the state directory
+  -h, --help           Print help
+```
+
+### fs-orchestrator run
+
+```
+Run the verification plan without serving anything
+
+Usage: fs-orchestrator run [OPTIONS]
+
+Options:
+      --domain <DOMAIN>  The domain to run: rust, wasm, web, backend, mobile, or all [default: all]
+      --quick            Skip the WASM build
+      --sequential       Run the web and backend domains one after another
+      --addr <ADDR>      The address the daemon listens on [default: 127.0.0.1:7878]
+      --root <ROOT>      The workspace root. Defaults to the directory that holds `foodshare-app`
+      --token <TOKEN>    The token that guards the control routes. Also read from
+                         `FOODSHARE_ORCHESTRATOR_TOKEN` [env: FOODSHARE_ORCHESTRATOR_TOKEN=]
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+```
+
+### fs-orchestrator status
+
+```
+Print the current status as JSON
+
+Usage: fs-orchestrator status [OPTIONS]
+
+Options:
+      --addr <ADDR>    The address the daemon listens on [default: 127.0.0.1:7878]
+      --root <ROOT>    The workspace root. Defaults to the directory that holds `foodshare-app`
+      --token <TOKEN>  The token that guards the control routes. Also read from
+                       `FOODSHARE_ORCHESTRATOR_TOKEN` [env: FOODSHARE_ORCHESTRATOR_TOKEN=]
+      --state <STATE>  Where the run history is kept. Defaults to the state directory
+  -h, --help           Print help
+```
+
+### fs-orchestrator disk
+
+```
+Prune the caches and report the free space
+
+Usage: fs-orchestrator disk [OPTIONS]
+
+Options:
+      --force                      Prune even when there is enough room
+      --min-free-gb <MIN_FREE_GB>  The free space to aim for, in gigabytes [default: 4]
+      --addr <ADDR>                The address the daemon listens on [default: 127.0.0.1:7878]
+      --root <ROOT>                The workspace root. Defaults to the directory that holds
+                                   `foodshare-app`
+      --token <TOKEN>              The token that guards the control routes. Also read from
+                                   `FOODSHARE_ORCHESTRATOR_TOKEN` [env:
+                                   FOODSHARE_ORCHESTRATOR_TOKEN=]
+      --state <STATE>              Where the run history is kept. Defaults to the state directory
+  -h, --help                       Print help
+```
+
+### fs-orchestrator help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: fs-orchestrator [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+```
 
 ## fs-verify
 
-_The binary is not built. Run `cargo build --release` to see it._
+The full cross-repository verification.
+
+```
+FoodShare full workspace verification
+
+Usage: fs-verify [OPTIONS] [COMMAND]
+
+Commands:
+  verify      The full verification
+  node-check  The toolchain policy check, in every repository
+  help        Print this message or the help of the given subcommand(s)
+
+Options:
+      --root <ROOT>      The workspace root. Defaults to the directory that holds `foodshare-app`
+      --skip-mobile      Leave out the mobile smoke tests. They need a booted simulator
+      --skip-node-guard  Leave out the toolchain policy check
+      --json             Print the results as JSON
+      --state <STATE>    Where the run history is kept. Defaults to the state directory
+  -h, --help             Print help
+  -V, --version          Print version
+```
+
+### fs-verify verify
+
+```
+The full verification
+
+Usage: fs-verify verify [OPTIONS]
+
+Options:
+      --root <ROOT>  The workspace root. Defaults to the directory that holds `foodshare-app`
+  -h, --help         Print help
+```
+
+### fs-verify node-check
+
+```
+The toolchain policy check, in every repository
+
+Usage: fs-verify node-check [OPTIONS]
+
+Options:
+      --root <ROOT>  The workspace root. Defaults to the directory that holds `foodshare-app`
+  -h, --help         Print help
+```
+
+### fs-verify help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: fs-verify [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+```
 
 ## fs-maestro
 
@@ -240,21 +1593,283 @@ For more information, try '--help'.
 
 ## fs-wasm
 
-_The binary is not built. Run `cargo build --release` to see it._
+The WebAssembly build engine.
+
+```
+FoodShare WebAssembly build engine
+
+Usage: fs-wasm [OPTIONS]
+
+Options:
+      --tools-dir <TOOLS_DIR>  The Rust workspace that holds the crates
+      --web-dir <WEB_DIR>      The web repository the generated modules go into
+      --only <ONLY>            Build only this crate
+      --json                   Print the results as JSON
+  -h, --help                   Print help
+  -V, --version                Print version
+```
 
 ## fs-build
 
-_The binary is not built. Run `cargo build --release` to see it._
+The cross-platform build engine.
+
+```
+FoodShare cross-platform build engine
+
+Usage: fs-build [OPTIONS] [COMMAND]
+
+Commands:
+  swift   The Swift unit tests
+  kotlin  The Kotlin unit tests
+  bridge  The Skip cross-platform bridge tests
+  test    Every test suite
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+      --android            Build the Android app
+      --ios                Build the iOS app
+      --all                Build both platforms. This is the default
+      --swift              Build the Swift package core
+      --release            Build the Release configuration instead of Debug
+      --clean              Clean the build artefacts before building
+      --test               Run every test suite
+  -h, --help               Print help
+  -V, --version            Print version
+```
+
+### fs-build swift
+
+```
+The Swift unit tests
+
+Usage: fs-build swift [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-build kotlin
+
+```
+The Kotlin unit tests
+
+Usage: fs-build kotlin [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-build bridge
+
+```
+The Skip cross-platform bridge tests
+
+Usage: fs-build bridge [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-build test
+
+```
+Every test suite
+
+Usage: fs-build test [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-build help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: fs-build [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+```
 
 ## fs-sim
 
-_The binary is not built. Run `cargo build --release` to see it._
+The simulator runner.
+
+```
+FoodShare simulator runner
+
+Usage: fs-sim [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+      --device <DEVICE>    The simulator to use
+      --clean              Clean the build artefacts first
+      --smoke              Run the flows tagged `smoke`
+      --test               Run the whole Maestro suite
+      --no-build           Reuse the existing app bundle instead of rebuilding
+  -h, --help               Print help
+  -V, --version            Print version
+```
 
 ## fs-xccloud
 
-_The binary is not built. Run `cargo build --release` to see it._
+The Xcode Cloud builds, logs and diagnostics.
+
+```
+FoodShare Xcode Cloud log streamer
+
+Usage: fs-xccloud [OPTIONS] [COMMAND]
+
+Commands:
+  status       The recent build runs
+  list         The recent build runs
+  start        Queue a build run, and watch it
+  watch        Watch a build run until it finishes
+  logs         The actions, issues and artefacts of a build run
+  jwt          Print a signed token
+  local        The local build summaries
+  diagnostics  The local build summaries
+  help         Print this message or the help of the given subcommand(s)
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+  -V, --version            Print version
+```
+
+### fs-xccloud status
+
+```
+The recent build runs
+
+Usage: fs-xccloud status [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud list
+
+```
+The recent build runs
+
+Usage: fs-xccloud list [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud start
+
+```
+Queue a build run, and watch it
+
+Usage: fs-xccloud start [OPTIONS] [WORKFLOW_ID]
+
+Arguments:
+  [WORKFLOW_ID]  The workflow to run. Defaults to the product's first workflow
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud watch
+
+```
+Watch a build run until it finishes
+
+Usage: fs-xccloud watch [OPTIONS] [BUILD_ID]
+
+Arguments:
+  [BUILD_ID]  The build run. Defaults to the most recent one
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud logs
+
+```
+The actions, issues and artefacts of a build run
+
+Usage: fs-xccloud logs [OPTIONS] [BUILD_ID]
+
+Arguments:
+  [BUILD_ID]  The build run. Defaults to the most recent one
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud jwt
+
+```
+Print a signed token
+
+Usage: fs-xccloud jwt [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud local
+
+```
+The local build summaries
+
+Usage: fs-xccloud local [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud diagnostics
+
+```
+The local build summaries
+
+Usage: fs-xccloud diagnostics [OPTIONS]
+
+Options:
+      --app-dir <APP_DIR>  The app repository. Defaults to the directory that holds `foodshare-app`
+  -h, --help               Print help
+```
+
+### fs-xccloud help
+
+```
+error: unrecognized subcommand '--help'
+
+Usage: fs-xccloud [OPTIONS] [COMMAND]
+
+For more information, try '--help'.
+```
 
 ## foodshare-quadlet
 
-_The binary is not built. Run `cargo build --release` to see it._
+The Quadlet validator for Podman units.
+
+```
+Quadlet validation and hygiene for Podman GitHub runners
+
+Usage: foodshare-quadlet [FILE]...
+
+Arguments:
+  [FILE]...  Check specific .container files or directories
+
+Options:
+  -h, --help  Print help
+```
 
