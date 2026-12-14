@@ -1,7 +1,5 @@
-//! The `supabase` command: secrets, deploy and logs. The auth-hook
-//! half of the command lives in `supabase_auth` and is dispatched from here.
+//! The `supabase` command: secrets, deploy and logs.
 
-use crate::command::supabase_auth::run_supabase_auth_fix;
 use clap::Subcommand;
 use foodshare_cli::output::Status;
 use foodshare_core::error::exit_codes;
@@ -9,23 +7,6 @@ use std::path::PathBuf;
 
 #[derive(Subcommand)]
 pub enum SupabaseAction {
-    /// Fix auth hook configuration (resolves "Hook requires authorization token" error)
-    #[command(name = "auth-fix")]
-    AuthFix {
-        /// Webhook secret from Supabase Dashboard (starts with v1,whsec_)
-        #[arg(long)]
-        secret: Option<String>,
-        /// Skip confirmation prompts
-        #[arg(long)]
-        yes: bool,
-        /// Only verify current configuration without making changes
-        #[arg(long)]
-        check: bool,
-        /// Backend directory path
-        #[arg(long, default_value = "../foodshare-backend/supabase")]
-        backend_path: PathBuf,
-    },
-
     /// Check Supabase secrets status
     #[command(name = "secrets")]
     Secrets {
@@ -70,12 +51,6 @@ pub enum SupabaseAction {
 
 pub(crate) fn run_supabase(action: SupabaseAction) -> i32 {
     match action {
-        SupabaseAction::AuthFix {
-            secret,
-            yes,
-            check,
-            backend_path,
-        } => run_supabase_auth_fix(secret, yes, check, &backend_path),
         SupabaseAction::Secrets { list, backend_path } => run_supabase_secrets(list, &backend_path),
         SupabaseAction::Deploy {
             function,

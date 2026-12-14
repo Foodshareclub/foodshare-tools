@@ -448,7 +448,6 @@ Supabase backend operations
 Usage: fs-app supabase [OPTIONS] <COMMAND>
 
 Commands:
-  auth-fix  Fix auth hook configuration (resolves "Hook requires authorization token" error)
   secrets   Check Supabase secrets status
   deploy    Deploy Edge Functions
   logs      View Edge Function logs

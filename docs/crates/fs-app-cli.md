@@ -32,8 +32,7 @@ handlers. Splitting along those seams keeps every file under 400 lines
 | `command/deps.rs` | `deps` command: resolve and update Swift packages | 92 |
 | `command/project.rs` | `project` command: Xcode project status and maintenance | 307 |
 | `command/protect.rs` | `protect` command: snapshots, restore and guards | 348 |
-| `command/supabase.rs` | `supabase` command: secrets, deploy, logs (+ `SupabaseAction`) | 224 |
-| `command/supabase_auth.rs` | The auth-hook half of `supabase` (`auth-fix` check/fix) | 251 |
+| `command/supabase.rs` | `supabase` command: secrets, deploy, logs (+ `SupabaseAction`) | 180 |
 | `command/emulator.rs` | `emulator` command: Android emulator management | 52 |
 | `command/swift.rs` | `swift-build`, `swift-java`, `swift-core` commands | 285 |
 
@@ -43,11 +42,8 @@ handlers. Splitting along those seams keeps every file under 400 lines
   exception is `ProtectAction`, which lives in `cli.rs` because the
   `protect` handler plus enum would exceed 400 lines; the enum stays as
   small a type as possible there.
-- The `supabase` command is deliberately split in two: `supabase.rs`
-  holds the dispatch and the secrets/deploy/logs handlers, while
-  `supabase_auth.rs` holds the auth-hook handlers (`auth-fix`, which
-  also calls `auth-check`). `supabase.rs` dispatches to the auth half
-  via `crate::command::supabase_auth::run_supabase_auth_fix`.
+- The `supabase` command keeps its action enum and all handlers in
+  `supabase.rs`.
 - `main.rs` is the crate root and keeps no command logic: it parses,
   loads config and dispatches. Everything else lives under `command/`.
 - `shared.rs` owns the configuration helpers. Handlers import exactly
