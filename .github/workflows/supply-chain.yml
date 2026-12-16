@@ -108,4 +108,4 @@ jobs:
           path: |
             provenance.json
             osv-report.json
-          retention-days: 90
+          retention-days: 7
