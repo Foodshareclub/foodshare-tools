@@ -39,9 +39,11 @@ jobs:
         run: |
           set -euo pipefail
           base="https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}"
-          curl -sSL --retry 3 -o osv-scanner "${base}/osv-scanner_linux_amd64"
+          asset="osv-scanner_linux_amd64"
+          curl -sSL --retry 3 -o "${asset}" "${base}/${asset}"
           curl -sSL --retry 3 -o osv-scanner_SHA256SUMS "${base}/osv-scanner_SHA256SUMS"
-          grep " osv-scanner_linux_amd64$" osv-scanner_SHA256SUMS | sha256sum -c -
+          grep " ${asset}$" osv-scanner_SHA256SUMS | sha256sum -c -
+          mv "${asset}" osv-scanner
           ./osv-scanner --version | grep -q "${OSV_SCANNER_VERSION}"
           chmod +x osv-scanner
 
