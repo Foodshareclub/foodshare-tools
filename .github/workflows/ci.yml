@@ -152,7 +152,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cargo install cargo-audit
+      # Pinned + locked: the gate's own toolchain must not float (t_7e327812,
+      # baseline doc F4 — an unpinned audit tool is a supply-chain surface).
+      - run: cargo install cargo-audit --locked --version 0.23.0
       - run: cargo audit
 
   test:
