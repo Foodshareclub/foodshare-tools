@@ -44,8 +44,8 @@ jobs:
           curl -sSL --retry 3 -o osv-scanner_SHA256SUMS "${base}/osv-scanner_SHA256SUMS"
           grep " ${asset}$" osv-scanner_SHA256SUMS | sha256sum -c -
           mv "${asset}" osv-scanner
-          ./osv-scanner --version | grep -q "${OSV_SCANNER_VERSION}"
           chmod +x osv-scanner
+          ./osv-scanner --version | grep -q "${OSV_SCANNER_VERSION}"
 
       - name: OSV scan (fail-closed, policy-gated)
         run: |
