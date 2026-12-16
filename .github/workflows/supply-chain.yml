@@ -45,7 +45,10 @@ jobs:
           grep " ${asset}$" osv-scanner_SHA256SUMS | sha256sum -c -
           mv "${asset}" osv-scanner
           chmod +x osv-scanner
-          ./osv-scanner --version | grep -q "${OSV_SCANNER_VERSION}"
+          # No pipe here: `grep -q` closing the pipe early makes the binary
+          # die of SIGPIPE (exit 141) under pipefail — a scheduler race.
+          ver="$(./osv-scanner --version)"
+          case "$ver" in *"${OSV_SCANNER_VERSION}"*) ;; *) echo "unexpected osv-scanner version: $ver" >&2; exit 1;; esac
 
       - name: OSV scan (fail-closed, policy-gated)
         run: |
