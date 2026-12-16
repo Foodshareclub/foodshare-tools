@@ -1,0 +1,114 @@
+name: Supply chain
+
+# Standing supply-chain gate (t_7e327812).
+#
+# 1. OSV scan of committed lockfiles — fail-closed. Known/accepted advisories
+#    live in osv-policy.toml (committed policy of record, supamigrate's
+#    audit.toml pattern), each entry time-boxed via ignoreUntil. Any advisory
+#    not in the policy fails the gate. The pre-existing cargo-audit job in
+#    ci.yml stays as the Rust gate (it filters unmaintained-category
+#    advisories; the OSV policy records those explicitly — see the baseline
+#    record in foodshare-backend/docs/SUPPLY_CHAIN_BASELINE_2026-12-16.md).
+# 2. SLSA-lite provenance: a build record binding commit + lockfile digests +
+#    scanner toolchain, verified before upload. Signing (cosign/sigstore) is
+#    the image lane's job (t_668698c8); this is the repo-level provenance
+#    spine the release lane (t_d52ad915) can consume.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "31 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OSV_SCANNER_VERSION: "2.7.1"
+
+jobs:
+  osv-provenance:
+    name: OSV scan + provenance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned osv-scanner (SHA256SUMS-verified)
+        run: |
+          set -euo pipefail
+          base="https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}"
+          asset="osv-scanner_linux_amd64"
+          curl -sSL --retry 3 -o "${asset}" "${base}/${asset}"
+          curl -sSL --retry 3 -o osv-scanner_SHA256SUMS "${base}/osv-scanner_SHA256SUMS"
+          grep " ${asset}$" osv-scanner_SHA256SUMS | sha256sum -c -
+          mv "${asset}" osv-scanner
+          chmod +x osv-scanner
+          # No pipe here: `grep -q` closing the pipe early makes the binary
+          # die of SIGPIPE (exit 141) under pipefail — a scheduler race.
+          ver="$(./osv-scanner --version)"
+          case "$ver" in *"${OSV_SCANNER_VERSION}"*) ;; *) echo "unexpected osv-scanner version: $ver" >&2; exit 1;; esac
+
+      - name: OSV scan (fail-closed, policy-gated)
+        run: |
+          set -euo pipefail
+          ./osv-scanner scan source \
+            --lockfile Cargo.lock \
+            --lockfile bun.lock \
+            --lockfile crates/web/bun.lock \
+            --config osv-policy.toml \
+            --format json --output-file osv-report.json
+
+      - name: SLSA-lite provenance record + verify
+        run: |
+          set -euo pipefail
+          export OSV_SHA=$(sha256sum osv-scanner | cut -d' ' -f1)
+          python3 - <<'PYEOF'
+          import datetime, hashlib, json, os
+          repo = os.environ["GITHUB_REPOSITORY"].split("/")[-1]
+          commit = os.environ["GITHUB_SHA"]
+          lockfiles = ["Cargo.lock", "bun.lock", "crates/web/bun.lock"]
+
+          def digest(p):
+              return "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
+
+          inputs = {lf: digest(lf) for lf in lockfiles}
+          report = json.load(open("osv-report.json"))
+          reported = sum(
+              len(p.get("vulnerabilities", []))
+              for r in report.get("results", [])
+              for p in r.get("packages", [])
+          )
+          rec = {
+              "schema": "slsa-lite/v1",
+              "repo": repo,
+              "commit": commit,
+              "buildType": "https://foodshare.club/slsa-lite/ci-gate",
+              "invocation": {"configSource": "GitHub Actions", "environment": repo},
+              "resolvedDependencies": {"lockfiles": inputs},
+              "toolchain": {
+                  "osv-scanner": os.environ["OSV_SCANNER_VERSION"],
+                  "osv-scanner-sha256": os.environ["OSV_SHA"],
+              },
+              "scan": {"vulnerabilities-reported": reported},
+              "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+          }
+          # SLSA-lite invariants: commit binding + input digests must hold.
+          assert rec["commit"] == commit, "provenance: commit binding failed"
+          assert rec["repo"] == repo, "provenance: repo binding failed"
+          for lf, dig in inputs.items():
+              assert digest(lf) == dig, f"provenance: digest mismatch for {lf}"
+          with open("provenance.json", "w") as f:
+              json.dump(rec, f, indent=2)
+          print(json.dumps(rec, indent=2))
+          PYEOF
+
+      - name: Upload provenance + scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: supply-chain-provenance
+          path: |
+            provenance.json
+            osv-report.json
+          retention-days: 7

@@ -1,0 +1,117 @@
+# osv-policy.toml — committed advisory-acceptance policy for foodshare-tools.
+#
+# Pattern of record: supamigrate/audit.toml (policy file + fail-closed gate).
+# The supply-chain.yml gate runs osv-scanner with this config; any advisory
+# NOT listed here fails the gate. Entries are the OSV baseline as of
+# 2026-12-16 (task t_7e327812, osv-scanner 2.7.1), each with a review
+# deadline: an ignore whose ignoreUntil passes re-surfaces the advisory and
+# the gate goes red until the lockfile bump removes the entry.
+#
+# Rules for entries (same as supamigrate/audit.toml, tightened for OSV):
+#   * ID-scoped: the ignore covers the advisory id across all versions in
+#     the scanned lockfiles; the comment records what the baseline covered.
+#   * Every entry carries ignoreUntil — time-boxed debt, no silent permanents.
+#   * The same change that bumps the lockfile past an advisory MUST delete
+#     its entry (a stale entry is dead weight; the deadline catches it anyway).
+#   * Advisory ids appear ONLY inside id = "..." lines.
+#
+# Baseline source: OSV scan of Cargo.lock + bun.lock + crates/web/bun.lock,
+# 2026-12-16, osv-scanner 2.7.1 (sha256 b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3
+# for darwin_arm64; CI pins the same version with SHA256SUMS verification).
+
+
+[[IgnoredVulns]]
+id = "GHSA-333x-w4r6-6crp"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: fast-uri@3.1.7 (LOW) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-3g3m-2fjr-6pw4"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: glob@13.0.6 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-68fv-2mgg-jv7q"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: source-map-js@1.2.1 (HIGH) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-6j4f-fj2g-mc7p"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: brace-expansion@5.0.9 (HIGH) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-6jpm-p5cq-9q44"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: terser@5.51.2 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: glob@13.0.6 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: minimatch@10.2.6 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: minimatch@10.2.6 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-hrr3-gc8f-f4qj"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: fast-uri@3.1.7 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-q2hr-2g5m-vwhr"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: brace-expansion@5.0.9 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-qhr7-859c-m2p7"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: brace-expansion@5.0.9 (HIGH) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: glob@13.0.6 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-rfgr-cjwv-66j6"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: semver@6.3.1, semver@7.8.5 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-w74x-v6f9-j3xg"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: fast-uri@3.1.7 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-wjr9-j795-jxcr"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: fast-uri@3.1.7 (MODERATE) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-wq5f-xc86-pv6w"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: sharp@0.35.4 (HIGH) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "GHSA-xhq7-xmqj-769h"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: fast-uri@3.1.7 (LOW) in crates/web/bun.lock — fixable upstream — lockfile bump lane must take the fix and delete this entry
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2025-0119"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: number_prefix@0.4.0 (?) in Cargo.lock — unmaintained crate, no fixed release (same category supamigrate accepts in audit.toml)
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-01-16
+# baseline 2026-12-16: chrono@0.4.45 (?) in Cargo.lock — unmaintained crate, no fixed release (same category supamigrate accepts in audit.toml)
+
