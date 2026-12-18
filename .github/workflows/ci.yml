@@ -152,6 +152,40 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history: the secret gate below scans every commit, not just
+          # the tip (a shallow clone would hide history-only findings).
+          fetch-depth: 0
+      # Secret scan runs FIRST and independently of the vulnerability audit:
+      # a red cargo-audit must not leave the commit with no secret scan at
+      # all (the backend gate's 2026-12 lesson, backend.yml security job).
+      # Pinned to gitleaks 8.28.0 with checksum verification, the same as
+      # foodshare-web and foodshare-backend.
+      - name: Gitleaks secret scan
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            aarch64|arm64) architecture=arm64 ;;
+            x86_64) architecture=x64 ;;
+            *) echo "Unsupported Gitleaks architecture" >&2; exit 1 ;;
+          esac
+          destination="$RUNNER_TEMP/foodshare-gitleaks"
+          mkdir -p "$destination"
+          asset="gitleaks_8.28.0_linux_${architecture}.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v8.28.0"
+          # Runner egress intermittently refuses release downloads (backend
+          # 2026-12-01: HTTP 618). Retry covers a refusal window; the
+          # version pin and checksum verification are unchanged.
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --retry-max-time 600 "$base/$asset" -o "$destination/$asset"
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors --retry-max-time 600 "$base/gitleaks_8.28.0_checksums.txt" -o "$destination/checksums.txt"
+          (
+            cd "$destination"
+            awk -v file="$asset" '$2 == file { print }' checksums.txt > selected-checksum.txt
+            test -s selected-checksum.txt
+            sha256sum --check selected-checksum.txt
+            tar -xzf "$asset" gitleaks
+          )
+          "$destination/gitleaks" detect --source . --redact --verbose --config .gitleaks.toml
       # Pinned + locked: the gate's own toolchain must not float (t_7e327812,
       # baseline doc F4 — an unpinned audit tool is a supply-chain surface).
       - run: cargo install cargo-audit --locked --version 0.23.0
