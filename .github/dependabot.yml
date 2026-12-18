@@ -1,0 +1,53 @@
+version: 2
+updates:
+  # Root tooling is Bun-managed (package.json + bun.lock, no package-lock.json);
+  # the bun ecosystem is what Dependabot requires for a bun.lock project.
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "bun"
+    # Patch bumps are routine and low risk: group them into one PR + one CI
+    # run per week. Minor and major stay separate (a 0.x minor is breaking),
+    # so a breaking change cannot hide inside a group. Dependabot never
+    # auto-merges, so security-sensitive bumps require review by default.
+    groups:
+      bun-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+
+  # Rust workspace (root Cargo.toml + crates/*).
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "cargo"
+    # Same rule as bun: patch bumps move together, minor and major stay alone
+    # so a breaking crypto upgrade cannot hide inside a group.
+    groups:
+      cargo-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+
+  # Keep GitHub Actions current (workflow files live in .github/workflows).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "github-actions"
