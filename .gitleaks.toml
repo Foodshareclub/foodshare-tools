@@ -1,0 +1,95 @@
+title = "Foodshare foodshare-tools Gitleaks configuration"
+
+[extend]
+useDefault = true
+# Detection = the gitleaks built-in default rules + the estate's mirrored team
+# rules (aws-secret-access-key, twilio-account-sid — must not diverge from the
+# foodshare-web / foodshare-backend configs) + the backend's assignment rule.
+# Rule blocks below are byte-copied from foodshare-backend/.gitleaks.toml.
+#
+# PIN STANDARD (t_48be973b, 2026-12-18): every allowlist entry is an
+# (commit, path) pin with condition = "AND". Verified on gitleaks 8.28.0 this
+# date: an AND pin suppresses ONLY findings at the pinned commit — a new secret
+# in the same file at a new commit is still reported (probe: scratch andtest,
+# exit 1, 1 leak). Path-only entries remain forbidden (the F1 bypass,
+# t_0c920f78 / t_a1f9aacb). All 8 pins below are fixture-class findings in the
+# secret-scanner crate's own tests/benches (sk_test_ shape, docs-example values,
+# inline test content) — triaged commit-by-commit on 2026-12-18; no sk_live_,
+# no real credential shape anywhere in tools history.
+#
+# Reporting: the CI step runs --redact (verified: console and JSON reports carry
+# no secret material; findings are identified by fingerprint) — fingerprint-only
+# reporting per docs/SECRET_SCANNING_POLICY_2026-12-18.md (foodshare-backend).
+
+[[rules]]
+id = "aws-secret-access-key"
+description = "AWS secret access key (quoted or unquoted NAME=value)"
+regex = '''(?i)aws[_-]?secret[_-]?(?:access[_-]?)?key\s*[:=]\s*['"]?([A-Za-z0-9/+=]{40})(?:['",;)\s]|$)'''
+secretGroup = 1
+keywords = ["aws", "secret"]
+# The default aws rules miss an unquoted NAME=value secret (the 2026-11 web-history leak:
+# restore-secrets.sh `AWS_SECRET_ACCESS_KEY=<40 chars>`, no quotes). Card t_0425fd07.
+[[rules]]
+id = "aws-secret-access-key-assignment"
+description = "AWS secret access key assigned to a variable (quoted or unquoted)"
+regex = '''(?i)\b(?:aws_secret_access_key|aws_ses_secret_access_key|aws_secret_access_key_alt|secret_access_key)\b\s*[:=]\s*["']?([A-Za-z0-9/+]{40})(?:["'\s]|$)'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["secret_access_key"]
+# AWS's own documentation/test-vector keys (e.g. the SigV4 suite in fs-core sigv4.rs).
+[[rules]]
+id = "twilio-account-sid"
+description = "Twilio Account SID (AC + 32 hex chars)"
+regex = '''AC[0-9a-f]{32}'''
+keywords = ["twilio"]
+
+# The default aws rules miss an unquoted NAME=value secret (the 2026-11 web-history leak:
+# restore-secrets.sh `AWS_SECRET_ACCESS_KEY=<40 chars>`, no quotes). Card t_0425fd07.
+
+[[allowlists]]
+description = "fixture-class aws-secret-access-key(+assignment), gcp-api-key, stripe-access-token, generic-api-key @ 44117865:crates/hooks/benches/secrets_bench.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "441178656d756c315bb70d64f875dbbb62619936" ]
+paths = [ "^crates/hooks/benches/secrets_bench[.]rs$" ]
+
+[[allowlists]]
+description = "fixture-class aws-secret-access-key(+assignment), stripe-access-token, generic-api-key @ 44117865:crates/hooks/src/secrets.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "441178656d756c315bb70d64f875dbbb62619936" ]
+paths = [ "^crates/hooks/src/secrets[.]rs$" ]
+
+[[allowlists]]
+description = "fixture-class stripe-access-token @ 6851b332:crates/hooks/src/secrets.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "6851b332f7bfe40d57aa4543728f739ea4128688" ]
+paths = [ "^crates/hooks/src/secrets[.]rs$" ]
+
+[[allowlists]]
+description = "fixture-class stripe-access-token @ 8d16bc5e:crates/hooks/src/secrets/tests/patterns.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "8d16bc5e8d2c550c9c2b670c7fbbfab33471f9c1" ]
+paths = [ "^crates/hooks/src/secrets/tests/patterns[.]rs$" ]
+
+[[allowlists]]
+description = "fixture-class generic-api-key @ a2627ba8:bins/lefthook-rs/tests/guards.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "a2627ba854e19f8211d4d0aa4b4c22553aed1aa5" ]
+paths = [ "^bins/lefthook-rs/tests/guards[.]rs$" ]
+
+[[allowlists]]
+description = "fixture-class generic-api-key @ db240b1d:bins/lefthook-rs/tests/guards.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "db240b1d7221302b3f436f01a1b59d31f28b872f" ]
+paths = [ "^bins/lefthook-rs/tests/guards[.]rs$" ]
+
+[[allowlists]]
+description = "fixture-class aws-secret-access-key(+assignment), stripe-access-token @ de2da285:crates/hooks/src/secrets/tests/patterns.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "de2da28547f6daec811cce5aa5de7b3afb007f95" ]
+paths = [ "^crates/hooks/src/secrets/tests/patterns[.]rs$" ]
+
+[[allowlists]]
+description = "fixture-class generic-api-key @ de2da285:crates/hooks/src/secrets/tests/scanner.rs (t_48be973b triage)"
+condition = "AND"
+commits = [ "de2da28547f6daec811cce5aa5de7b3afb007f95" ]
+paths = [ "^crates/hooks/src/secrets/tests/scanner[.]rs$" ]
