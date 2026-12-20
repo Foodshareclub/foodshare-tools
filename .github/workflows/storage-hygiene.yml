@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out the calling repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           persist-credentials: false
 
@@ -40,7 +40,7 @@ jobs:
         # Public repository, so the default token can read it. Only the one
         # script is fetched: this job has no business with the rest of the
         # tree.
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: Foodshareclub/foodshare-tools
           path: .storage-guard
