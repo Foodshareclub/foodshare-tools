@@ -32,10 +32,13 @@ export interface ClassifierOutput {
 }
 
 export interface WorkspaceEdges {
-  /** workspace member names */
+  /** workspace member package names */
   members: string[];
   /** member → member dependencies (A depends on B) */
   deps: Record<string, string[]>;
+  /** crates/<dir> directory name → package name (they differ: dirs are bare,
+   *  cargo package names carry the foodshare- prefix) */
+  byDir: Record<string, string>;
 }
 
 function isCrateFile(file: string): string | null {
@@ -92,23 +95,33 @@ export function classify(files: string[], edges: WorkspaceEdges): ClassifierOutp
       };
     }
   }
-  const changedCrates = new Set<string>();
+  const changedDirs = new Set<string>();
   for (const f of files) {
     const c = isCrateFile(f);
-    if (c !== null) changedCrates.add(c);
+    if (c !== null) changedDirs.add(c);
   }
-  if (changedCrates.size === 0) {
+  if (changedDirs.size === 0) {
     // No crate files and no root-level patterns (docs-only etc.) → skip.
     return { mode: "skip", crates: [], testCommand: "" };
   }
-  const crates = affectedClosure([...changedCrates], edges);
+  // Map directory names → package names; an unmapped dir means the workspace
+  // metadata does not know the crate → fail safe to FULL.
+  const changedCrates: string[] = [];
+  for (const d of changedDirs) {
+    const name = edges.byDir[d];
+    if (name === undefined) {
+      return { mode: "full", crates: [], testCommand: "cargo test --workspace" };
+    }
+    changedCrates.push(name);
+  }
+  const crates = affectedClosure(changedCrates, edges);
   if (crates.length === 0) {
     return { mode: "full", crates: [], testCommand: "cargo test --workspace" };
   }
   return {
     mode: "scoped",
     crates,
-    testCommand: crates.map((c) => `cargo test -p ${c}`).join(" && "),
+    testCommand: `cargo test ${crates.map((c) => `-p ${c}`).join(" ")}`,
   };
 }
 
@@ -124,6 +137,14 @@ export function parseMetadata(raw: string): WorkspaceEdges {
   const memberSet = new Set<string>(members);
   const deps: Record<string, string[]> = {};
   for (const m of members) deps[m] = [];
+  const byDir: Record<string, string> = {};
+  for (const p of meta.workspace_members ?? []) {
+    const pkg = (meta.packages ?? []).find((x: { id: string }) => x.id === p);
+    if (pkg?.name) {
+      const m = /\/crates\/([^/]+)\/[^/]+$/.exec(pkg.manifest_path ?? "");
+      if (m) byDir[m[1] as string] = pkg.name;
+    }
+  }
   for (const pkg of meta.packages ?? []) {
     if (!memberSet.has(pkg.name)) continue;
     for (const d of pkg.dependencies ?? []) {
@@ -132,7 +153,7 @@ export function parseMetadata(raw: string): WorkspaceEdges {
       }
     }
   }
-  return { members, deps };
+  return { members, deps, byDir };
 }
 
 function fullOutput(): ClassifierOutput {

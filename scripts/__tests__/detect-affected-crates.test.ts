@@ -8,6 +8,8 @@ import { describe, expect, test } from "bun:test";
 import { affectedClosure, classify, parseMetadata, type WorkspaceEdges } from "../detect-affected-crates";
 
 // Fixture graph: core ← crypto ← api-client; core ← geo; wasm ← core.
+// byDir is identity here (dirs == package names); the real workspace maps
+// bare dirs to foodshare-* package names (covered by its own fixture).
 const EDGES: WorkspaceEdges = {
   members: ["core", "crypto", "api-client", "geo", "wasm"],
   deps: {
@@ -17,6 +19,13 @@ const EDGES: WorkspaceEdges = {
     geo: ["core"],
     wasm: ["core"],
   },
+  byDir: {
+    core: "core",
+    crypto: "crypto",
+    "api-client": "api-client",
+    geo: "geo",
+    wasm: "wasm",
+  },
 };
 
 describe("affected-crate classifier", () => {
@@ -25,8 +34,8 @@ describe("affected-crate classifier", () => {
     expect(out.mode).toBe("scoped");
     // core changed → everything transitively depending on core.
     expect(out.crates).toEqual(["api-client", "core", "crypto", "geo", "wasm"]);
-    expect(out.testCommand).toContain("cargo test -p core");
-    expect(out.testCommand).toContain("cargo test -p api-client");
+    expect(out.testCommand).toContain("-p core");
+    expect(out.testCommand).toContain("-p api-client");
   });
 
   test("dependent-crate change does not pull the other direction", () => {
@@ -84,13 +93,40 @@ describe("affected-crate classifier", () => {
     const raw = JSON.stringify({
       workspace_members: ["pkg://a", "pkg://b"],
       packages: [
-        { id: "pkg://a", name: "a", dependencies: [] },
-        { id: "pkg://b", name: "b", dependencies: [{ name: "a" }, { name: "serde" }] },
-        { id: "pkg://c", name: "c", dependencies: [{ name: "a" }] }, // not a member
+        { id: "pkg://a", name: "a", manifest_path: "/repo/crates/a/Cargo.toml", dependencies: [] },
+        {
+          id: "pkg://b",
+          name: "b",
+          manifest_path: "/repo/crates/b/Cargo.toml",
+          dependencies: [{ name: "a" }, { name: "serde" }],
+        },
+        { id: "pkg://c", name: "c", manifest_path: "/repo/crates/c/Cargo.toml", dependencies: [{ name: "a" }] }, // not a member
       ],
     });
     const edges = parseMetadata(raw);
     expect(edges.members).toEqual(["a", "b"]);
     expect(edges.deps["b"]).toEqual(["a"]);
+    expect(edges.byDir).toEqual({ a: "a", b: "b" });
+  });
+
+  test("dir→package name mapping (real workspace: bare dir, foodshare-* package)", () => {
+    const raw = JSON.stringify({
+      workspace_members: ["pkg://fc"],
+      packages: [
+        { id: "pkg://fc", name: "foodshare-core", manifest_path: "/repo/crates/core/Cargo.toml", dependencies: [] },
+      ],
+    });
+    const edges = parseMetadata(raw);
+    expect(edges.byDir["core"]).toBe("foodshare-core");
+    const out = classify(["crates/core/src/lib.rs"], edges);
+    expect(out.mode).toBe("scoped");
+    expect(out.crates).toEqual(["foodshare-core"]);
+    expect(out.testCommand).toBe("cargo test -p foodshare-core");
+  });
+
+  test("unmapped crate dir fails safe to FULL", () => {
+    const out = classify(["crates/brand-new/src/lib.rs"], EDGES);
+    expect(out.mode).toBe("full");
+    expect(out.testCommand).toBe("cargo test --workspace");
   });
 });
