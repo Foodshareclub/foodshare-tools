@@ -63,7 +63,7 @@ clap = { version = "4.4", features = ["derive", "env", "wrap_help", "string"] }
 owo-colors = { version = "4.0", features = ["supports-colors"] }
 colored = "2.1"
 indicatif = { version = "0.17", features = ["rayon"] }
-console = "0.15"
+console = "0.16"
 
 # Parallelism
 rayon = "1.8"
