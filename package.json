@@ -34,6 +34,7 @@
     "check:no-node": "bun scripts/check-no-node.ts",
     "check:bun-modules": "bun scripts/check-bun-modules.ts",
     "check:yaml": "bun scripts/check-yaml.ts .github/workflows/*.yml",
+    "check:actions-pinned": "bun scripts/check-actions-pinned.ts",
     "check:json": "bun scripts/check-json.ts",
     "report:storage": "bun scripts/storage-report/index.ts",
     "check:workflows": "bun scripts/check-workflow-storage.ts .github/workflows .github/actions",

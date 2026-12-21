@@ -55,6 +55,11 @@ const RELEASE_ARTIFACTS: ReadonlyArray<{ pattern: RegExp; maxRetentionDays: numb
     maxRetentionDays: 7,
     reason: "release archives published by the release job",
   },
+  {
+    pattern: /^supply-chain-provenance$/,
+    maxRetentionDays: 90,
+    reason: "SLSA-lite provenance record kept for audit",
+  },
 ];
 
 /** Values that are unique per commit, run or attempt, and so never restored. */

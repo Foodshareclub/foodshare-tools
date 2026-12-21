@@ -1,0 +1,80 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Wait 7 days after a release before proposing an update.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "github-actions"
+    # Patch commits move together; minor and major bumps stay separate so a
+    # breaking change cannot hide inside a group.
+    groups:
+      actions-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Wait 7 days after a release before proposing an update.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "cargo"
+    groups:
+      cargo-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Wait 7 days after a release before proposing an update.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "bun"
+    groups:
+      bun-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"
+
+  # The Next.js app under crates/web has its own package.json and bun.lock.
+  - package-ecosystem: "bun"
+    directory: "/crates/web"
+    schedule:
+      interval: "weekly"
+    # Wait 7 days after a release before proposing an update.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(deps)"
+    labels:
+      - "dependencies"
+      - "bun"
+    groups:
+      web-bun-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "patch"

@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out the calling repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
@@ -40,7 +40,7 @@ jobs:
         # Public repository, so the default token can read it. Only the one
         # script is fetched: this job has no business with the rest of the
         # tree.
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Foodshareclub/foodshare-tools
           path: .storage-guard
@@ -48,7 +48,7 @@ jobs:
           sparse-checkout: scripts
           persist-credentials: false
 
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           # Keep aligned with BUN_VERSION in this repository's ci.yml.
           bun-version: "1.4.4"
