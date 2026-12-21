@@ -135,7 +135,7 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 # The Prometheus registry, not the `metrics` facade: the backend's
 # `foodshare-backend/services` already standardises on this crate, and one
 # registry means one exposition format across the workspace.
-prometheus = { version = "0.13", default-features = false }
+prometheus = { version = "0.14", default-features = false }
 
 # HTTP server (orchestrator daemon)
 # axum 0.8 matches `foodshare-backend/services`, so the two services share
