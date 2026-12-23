@@ -1,0 +1,50 @@
+name: Central storage cleanup
+
+# Runs in the public tools repo (free minutes) so it is not disabled by the
+# org's private-repo spending limit. Purges Actions caches and old artifacts
+# for every repository in the estate. Complements the per-repo storage-cleanup
+# workflows, which can be disabled on private repos.
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: central-storage-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Purge caches and old artifacts (all repos)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Delete caches and old artifacts for every repo
+        env:
+          GH_TOKEN: ${{ secrets.ORG_ACTIONS_TOKEN }}
+        run: |
+          set -euo pipefail
+          repos="foodshare-web foodshare-backend foodshare-tools foodshare-app foodshare-supamigrate"
+          for repo in $repos; do
+            full="Foodshareclub/$repo"
+            echo "=== $full ==="
+            cache_ids="$(gh api --paginate "repos/$full/actions/caches?per_page=100" --jq '.actions_caches[].id' 2>/dev/null || true)"
+            n=0
+            while IFS= read -r id; do
+              [ -n "$id" ] || continue
+              gh api -X DELETE "repos/$full/actions/caches/$id" >/dev/null 2>&1 || true
+              n=$((n + 1))
+            done <<< "$cache_ids"
+            artifact_ids="$(gh api --paginate "repos/$full/actions/artifacts?per_page=100" --jq '.artifacts[] | select((.created_at | fromdateiso8601) < (now - 10800)) | .id' 2>/dev/null || true)"
+            m=0
+            while IFS= read -r id; do
+              [ -n "$id" ] || continue
+              gh api -X DELETE "repos/$full/actions/artifacts/$id" >/dev/null 2>&1 || true
+              m=$((m + 1))
+            done <<< "$artifact_ids"
+            echo "caches deleted: $n; artifacts deleted: $m"
+          done
