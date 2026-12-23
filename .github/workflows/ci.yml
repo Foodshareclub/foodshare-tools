@@ -155,9 +155,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D clippy::correctness -D clippy::suspicious
         # TODO(debt): crates/core enables clippy::pedantic but ~150
@@ -225,9 +222,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo test --workspace
 
   coverage:
@@ -242,9 +236,6 @@ jobs:
         with:
           components: llvm-tools-preview
       - uses: taiki-e/install-action@5b998cbb89ec98c8b452ad57cba5db9c368e4f55 # cargo-llvm-cov
-      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo llvm-cov --workspace --lcov --output-path lcov.info
       - uses: codecov/codecov-action@b9fd7d16f6d7d1b5d2bec1a2887e65ceed900238 # v4
         with:
@@ -275,10 +266,6 @@ jobs:
       - name: Install cross-compilation tools
         if: matrix.target == 'aarch64-unknown-linux-gnu'
         run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
-
-      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Build
         run: |
@@ -350,27 +337,6 @@ jobs:
           ./dist/foodshare-cli --help > /dev/null
           echo "ok"
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: binaries-${{ matrix.target }}
-          retention-days: 3
-          path: |
-            target/${{ matrix.target }}/release/fs-app
-            target/${{ matrix.target }}/release/lefthook-rs
-            target/${{ matrix.target }}/release/fs-image
-            target/${{ matrix.target }}/release/foodshare-i18n
-            target/${{ matrix.target }}/release/foodshare-swift
-            target/${{ matrix.target }}/release/foodshare-quadlet
-            target/${{ matrix.target }}/release/fs-auto
-            target/${{ matrix.target }}/release/fs-tui
-            target/${{ matrix.target }}/release/fs-maestro
-            target/${{ matrix.target }}/release/fs-wasm
-            target/${{ matrix.target }}/release/fs-build
-            target/${{ matrix.target }}/release/fs-sim
-            target/${{ matrix.target }}/release/fs-xccloud
-            target/${{ matrix.target }}/release/fs-verify
-            target/${{ matrix.target }}/release-service/fs-orchestrator
-
   docs:
     name: Documentation
     runs-on: ubuntu-latest
@@ -379,9 +345,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: cargo doc --workspace --no-deps
 
       # The CLI reference is generated from the binaries' own help, so it
