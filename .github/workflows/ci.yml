@@ -48,6 +48,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
+          no-cache: true
           bun-version: ${{ env.BUN_VERSION }}
       - name: Verify the pinned stable Bun runtime
         run: |
@@ -117,6 +118,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
+          no-cache: true
           bun-version: ${{ env.BUN_VERSION }}
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -323,6 +325,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         if: matrix.target != 'aarch64-unknown-linux-gnu'
         with:
+          no-cache: true
           bun-version: ${{ env.BUN_VERSION }}
       - name: Install dependencies
         if: matrix.target != 'aarch64-unknown-linux-gnu'
@@ -352,6 +355,7 @@ jobs:
       # has fallen behind the code.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
+          no-cache: true
           bun-version: ${{ env.BUN_VERSION }}
       - name: Install dependencies
         run: bun install --frozen-lockfile
