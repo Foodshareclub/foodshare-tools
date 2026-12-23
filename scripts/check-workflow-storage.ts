@@ -12,6 +12,8 @@
 //   2. A cache `key` containing a per-run value such as `github.sha` or
 //      `github.run_id`. That key is unique every time, so every run saves a
 //      brand new cache and no run ever restores one.
+//   3. `oven-sh/setup-bun` without `no-cache: true`. It saves about 50 MB to
+//      Actions storage per ref by default; the 0.5 GB org quota fills fast.
 //
 // Retention is tiered rather than one flat number:
 //
@@ -243,6 +245,23 @@ function checkStep(file: string, jobId: string, index: number, step: Mapping, do
         });
         break;
       }
+    }
+  }
+
+  // oven-sh/setup-bun caches ~/.bun/install/cache by default. One entry is
+  // about 50 MB and every pull request adds a second copy on its merge ref,
+  // so the 0.5 GB org storage quota fills after a few runs. Require no-cache.
+  if (uses.startsWith("oven-sh/setup-bun")) {
+    const noCache = settings["no-cache"];
+    const disabled =
+      noCache === true || (typeof noCache === "string" && noCache.trim() === "true");
+    if (!disabled) {
+      found.push({
+        file,
+        step: stepName,
+        message:
+          "setup-bun caches ~/.bun/install/cache by default — set no-cache: true so no Actions cache is written",
+      });
     }
   }
 

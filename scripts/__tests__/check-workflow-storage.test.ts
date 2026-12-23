@@ -235,3 +235,31 @@ test("a repository without composite actions still passes", async () => {
   expect(err).toBe("");
   expect(code).toBe(0);
 });
+
+test("setup-bun without no-cache fails", async () => {
+  const { code, err } = await run(`${HEADER}      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.4"
+`);
+  expect(code).toBe(1);
+  expect(err).toContain("no-cache: true");
+});
+
+test("setup-bun with no-cache: true passes", async () => {
+  const { code, err } = await run(`${HEADER}      - uses: oven-sh/setup-bun@v2
+        with:
+          no-cache: true
+          bun-version: "1.4.4"
+`);
+  expect(err).toBe("");
+  expect(code).toBe(0);
+});
+
+test("setup-bun with a dynamic no-cache expression fails", async () => {
+  const { code, err } = await run(`${HEADER}      - uses: oven-sh/setup-bun@v2
+        with:
+          no-cache: \${{ startsWith(github.ref, 'refs/tags/') }}
+`);
+  expect(code).toBe(1);
+  expect(err).toContain("no-cache: true");
+});
