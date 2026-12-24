@@ -178,7 +178,7 @@ fi
 echo "## 🤖 AI $MODE ($(date -u +%Y-%m-%d))" > "$summary_file"
 if [ -n "$DEGRADED_NOTE" ]; then
   echo "" >> "$summary_file"
-  echo "_ℹ️ $DEGRADED_NOTE_" >> "$summary_file"
+  echo "_ℹ️ ${DEGRADED_NOTE}_" >> "$summary_file"
 fi
 
 OUTPUT=""
