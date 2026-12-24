@@ -23,7 +23,7 @@
     "@sentry/feedback": "10.75.2",
     "@sentry/nextjs": "11.27.0",
     "@sentry/react": "10.75.2",
-    "@sentry/replay": "10.75.2",
+    "@sentry/replay": "11.27.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "date-fns": "4.1.0",
