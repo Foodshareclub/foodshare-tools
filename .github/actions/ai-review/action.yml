@@ -46,7 +46,18 @@ runs:
         GROQ_MODEL: ${{ inputs.groq-model }}
         ZAI_MODEL: ${{ inputs.zai-model }}
         PR_NUMBER: ${{ inputs.pr-number }}
+        FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
       shell: bash
       run: bash "$GITHUB_ACTION_PATH/review.sh"
+    - name: Upload AI gap status
+      # t_d267ae1b: machine-readable run status on EVERY run (ok /
+      # inconclusive / config_error). Absence of the artifact then means the
+      # job died before the action ran.
+      if: always()
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: ai-gap-status
+        path: ${{ runner.temp }}/ai-gap-status.json
+        retention-days: 7
