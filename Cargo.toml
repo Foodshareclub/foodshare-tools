@@ -62,7 +62,7 @@ clap = { version = "4.4", features = ["derive", "env", "wrap_help", "string"] }
 # Terminal Output
 owo-colors = { version = "4.0", features = ["supports-colors"] }
 colored = "2.1"
-indicatif = { version = "0.17", features = ["rayon"] }
+indicatif = { version = "0.18", features = ["rayon"] }
 console = "0.16"
 
 # Parallelism
