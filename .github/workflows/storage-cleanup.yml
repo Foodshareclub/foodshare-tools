@@ -35,7 +35,7 @@ jobs:
             [ -n "$id" ] || continue
             gh api -X DELETE "repos/$REPO/actions/caches/$id" >/dev/null
           done <<< "$cache_ids"
-          artifact_ids="$(gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" --jq '.artifacts[] | select((.created_at | fromdateiso8601) < (now - 10800)) | .id')"
+          artifact_ids="$(gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" --jq '.artifacts[] | select((.name != "supply-chain-provenance") and (.name != "scorecard-results") and ((.created_at | fromdateiso8601) < (now - 10800))) | .id')"
           while IFS= read -r id; do
             [ -n "$id" ] || continue
             gh api -X DELETE "repos/$REPO/actions/artifacts/$id" >/dev/null
