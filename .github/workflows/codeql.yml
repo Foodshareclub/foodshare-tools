@@ -22,6 +22,11 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # Serialize overlapping runs; never cancel a run that is mid-maintenance.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   analyze:
     name: Analyze (${{ matrix.language }})

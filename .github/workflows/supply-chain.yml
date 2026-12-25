@@ -28,6 +28,11 @@ permissions:
 env:
   OSV_SCANNER_VERSION: "2.7.1"
 
+concurrency:
+  # Idempotent probe/scan: a newer run supersedes an older one still in flight.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   osv-provenance:
     name: OSV scan + provenance
