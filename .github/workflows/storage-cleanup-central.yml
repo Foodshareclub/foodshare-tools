@@ -7,7 +7,8 @@ name: Central storage cleanup
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    # Staggered 30 minutes from storage-cleanup.yml (:23) to avoid racing on foodshare-tools.
+    - cron: "53 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,23 +29,48 @@ jobs:
           GH_TOKEN: ${{ secrets.ORG_ACTIONS_TOKEN }}
         run: |
           set -euo pipefail
-          repos="foodshare-web foodshare-backend foodshare-tools foodshare-app foodshare-supamigrate"
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::ORG_ACTIONS_TOKEN is not configured or empty"
+            exit 1
+          fi
+          repos="foodshare-web foodshare-backend foodshare-tools foodshare-app supamigrate"
+          failed=0
           for repo in $repos; do
             full="Foodshareclub/$repo"
             echo "=== $full ==="
-            cache_ids="$(gh api --paginate "repos/$full/actions/caches?per_page=100" --jq '.actions_caches[].id' 2>/dev/null || true)"
+            if ! cache_ids="$(gh api --paginate "repos/$full/actions/caches?per_page=100" --jq '.actions_caches[].id')"; then
+              echo "::error::Failed to list caches for $full"
+              failed=1
+              continue
+            fi
             n=0
             while IFS= read -r id; do
               [ -n "$id" ] || continue
-              gh api -X DELETE "repos/$full/actions/caches/$id" >/dev/null 2>&1 || true
-              n=$((n + 1))
+              if ! gh api -X DELETE "repos/$full/actions/caches/$id" >/dev/null; then
+                echo "::warning::Failed to delete cache $id in $full"
+                failed=1
+              else
+                n=$((n + 1))
+              fi
             done <<< "$cache_ids"
-            artifact_ids="$(gh api --paginate "repos/$full/actions/artifacts?per_page=100" --jq '.artifacts[] | select((.created_at | fromdateiso8601) < (now - 10800)) | .id' 2>/dev/null || true)"
+            if ! artifact_ids="$(gh api --paginate "repos/$full/actions/artifacts?per_page=100" --jq '.artifacts[] | select((.name != "supply-chain-provenance") and (.name != "scorecard-results") and ((.created_at | fromdateiso8601) < (now - 10800))) | .id')"; then
+              echo "::error::Failed to list artifacts for $full"
+              failed=1
+              continue
+            fi
             m=0
             while IFS= read -r id; do
               [ -n "$id" ] || continue
-              gh api -X DELETE "repos/$full/actions/artifacts/$id" >/dev/null 2>&1 || true
-              m=$((m + 1))
+              if ! gh api -X DELETE "repos/$full/actions/artifacts/$id" >/dev/null; then
+                echo "::warning::Failed to delete artifact $id in $full"
+                failed=1
+              else
+                m=$((m + 1))
+              fi
             done <<< "$artifact_ids"
             echo "caches deleted: $n; artifacts deleted: $m"
           done
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::One or more repositories failed storage cleanup"
+            exit 1
+          fi
