@@ -6,10 +6,15 @@
 //! - Configure environment for specific Swift versions
 //! - Migrate between Swift versions
 
+/// Configuration loading and defaults.
 pub mod config;
+/// Swift toolchain detection.
 pub mod detect;
+/// Error types for the Swift toolchain crate.
 pub mod error;
+/// Package and project migration between Swift versions.
 pub mod migrate;
+/// Version verification for package and Xcode files.
 pub mod verify;
 
 pub use config::SwiftConfig;

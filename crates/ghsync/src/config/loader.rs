@@ -14,12 +14,16 @@ use super::schema::{Config, DEFAULT_FEED_CATEGORY, ProjConfig, RepoConfig, Statu
 #[derive(Debug, Error)]
 pub enum ConfigError {
     #[error("config not found at {0}; copy ghsync.example.toml there and fill in the token")]
+    /// The target does not exist.
     NotFound(PathBuf),
     #[error("config parse error: {0}")]
+    /// The file could not be parsed.
     Parse(String),
     #[error("no token configured; set `token` or `token_command` in the config")]
+    /// No GitHub token was configured.
     NoToken,
     #[error("token_command failed: {0}")]
+    /// The token command failed to produce a token.
     TokenCommand(String),
 }
 

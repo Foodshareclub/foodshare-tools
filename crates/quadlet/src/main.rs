@@ -11,14 +11,23 @@ use std::path::{Path, PathBuf};
 /// Error codes for Quadlet validation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ErrorCode {
+    /// The file could not be read.
     FileReadError,
+    /// The file does not exist.
     FileNotFound,
+    /// The unit failed validation.
     ValidationError,
+    /// A volume points at `/Users` absolutely.
     AbsoluteUsersVolume,
+    /// The unit leaks transcript data.
     TranscriptLeakage,
+    /// The unit contains unexpanded template tokens.
     UnexpandedTokens,
+    /// The unit embeds a secret.
     BakedSecrets,
+    /// The unit is missing required keys.
     MissingRequiredKeys,
+    /// An operational error occurred.
     OperationalError,
 }
 
@@ -41,13 +50,17 @@ impl std::fmt::Display for ErrorCode {
 /// Enterprise error with code, message, and recovery suggestion.
 #[derive(Debug, Clone)]
 pub struct Error {
+    /// Data structure.
     pub code: ErrorCode,
+    /// Data structure.
     pub message: String,
+    /// Data structure.
     pub suggestion: String,
 }
 
 impl Error {
     #[must_use]
+    /// Create a new instance.
     pub fn new(code: ErrorCode, message: String, suggestion: String) -> Self {
         Error {
             code,

@@ -6,6 +6,7 @@ use thiserror::Error;
 
 use crate::github::GitHubError;
 
+/// Title used when creating the project.
 pub const PROJECT_TITLE: &str = "Foodshare Board";
 /// The grid view covering the whole board, grouped by Status.
 pub const VIEW_BOARD: &str = "Board";
@@ -19,7 +20,13 @@ pub enum SetupError {
     #[error(
         "ghsync: token rejected by GitHub (HTTP {status}): {message} — check the PAT in the config"
     )]
-    Auth { status: u16, message: String },
+    /// Data structure.
+    Auth {
+        /// HTTP status returned by the API.
+        status: u16,
+        /// Error message returned by the API.
+        message: String,
+    },
     /// The configured feed category does not exist among the repo's
     /// pre-existing discussion categories (categories cannot be created
     /// via API — live-verified).
@@ -27,14 +34,18 @@ pub enum SetupError {
         "ghsync: repo {repo}: discussion category {wanted:?} not found — available: {available:?} (set `feed_category` on this repo's [[repos]] entry to one of them)"
     )]
     FeedCategory {
+        /// Data structure.
         repo: String,
+        /// Data structure.
         wanted: String,
+        /// Data structure.
         available: Vec<String>,
     },
     /// A required config section is missing.
     #[error("ghsync: {0}")]
     Config(String),
     #[error(transparent)]
+    /// The GitHub call failed.
     GitHub(#[from] GitHubError),
 }
 

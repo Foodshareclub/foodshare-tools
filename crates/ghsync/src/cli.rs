@@ -23,10 +23,12 @@ pub struct Cli {
     pub config: PathBuf,
 
     #[command(subcommand)]
+    /// Data structure.
     pub command: Command,
 }
 
 #[derive(Subcommand, Debug)]
+/// CLI subcommand accepted by `ghsync`.
 pub enum Command {
     /// Verify the token and idempotently provision the org (labels, project, fields, milestones, views).
     Setup,

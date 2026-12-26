@@ -21,9 +21,13 @@ use crate::config::{LinkKind, Status, issue_link_comment, parse_link_ref, phase_
 /// kind of reference (`ghsync …` issue / `ghsyncd …` discussion).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct LinkedIssue {
+    /// Data structure.
     pub owner: String,
+    /// Data structure.
     pub repo: String,
+    /// Data structure.
     pub number: u32,
+    /// Data structure.
     pub kind: LinkKind,
 }
 
@@ -35,6 +39,7 @@ impl LinkedIssue {
     }
 
     #[must_use]
+    /// Stable link key for this reference.
     pub fn key(&self) -> String {
         format!("{}/{}#{}", self.owner, self.repo, self.number)
     }
@@ -43,15 +48,23 @@ impl LinkedIssue {
 /// A kanban card as ghsync needs it.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Card {
+    /// Data structure.
     pub id: String,
+    /// Data structure.
     pub title: String,
+    /// Data structure.
     pub body: String,
+    /// Data structure.
     pub assignee: Option<String>,
+    /// Data structure.
     pub status: String,
+    /// Data structure.
     pub priority: i64,
+    /// Data structure.
     pub completion_contract: Option<String>,
     /// Issues this card is linked to (from its link comments).
     pub links: Vec<LinkedIssue>,
+    /// Data structure.
     pub labels: Vec<String>,
 }
 
@@ -90,9 +103,13 @@ pub fn links_from_comments(comments: &[String]) -> Vec<LinkedIssue> {
 /// A card plus its comments (from `show`).
 #[derive(Debug, Clone, Default)]
 pub struct CardView {
+    /// Data structure.
     pub card: Card,
+    /// Data structure.
     pub comments: Vec<String>,
+    /// Data structure.
     pub children: Vec<String>,
+    /// Data structure.
     pub latest_summary: Option<String>,
 }
 
@@ -134,17 +151,34 @@ pub enum KanbanError {
         "ghsync: the hermes kanban CLI is fenced in this context (delegate_task child); \
          run ghsync from a plain terminal or cron. {detail}"
     )]
-    Fenced { detail: String },
+    /// Data structure.
+    /// The kanban CLI refused the mutation.
+    Fenced {
+        /// Detail reported by the CLI.
+        detail: String,
+    },
     #[error("no card with id {0} on board {1}")]
+    /// The target does not exist.
     NotFound(String, String),
     #[error("hermes kanban {cmd} failed (exit {code}): {stderr}")]
+    /// The kanban CLI command failed.
     Command {
+        /// Data structure.
         cmd: String,
+        /// Data structure.
         code: i32,
+        /// Data structure.
         stderr: String,
     },
     #[error("hermes kanban {cmd} returned invalid JSON: {detail}")]
-    BadJson { cmd: String, detail: String },
+    /// Data structure.
+    /// The kanban CLI returned invalid JSON.
+    BadJson {
+        /// The subcommand whose output failed to parse.
+        cmd: String,
+        /// Parser error detail.
+        detail: String,
+    },
 }
 
 /// Whether the marker value means board access is fenced for this process.
@@ -160,6 +194,7 @@ pub fn is_fenced(marker: Option<&str>) -> bool {
 pub struct RealKanban {
     /// The `hermes` executable.
     pub bin: PathBuf,
+    /// Data structure.
     pub board: String,
     /// The `HERMES_DELEGATED_CHILD_CONTEXT` marker at construction time.
     fenced: bool,

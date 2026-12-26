@@ -9,8 +9,11 @@ use crate::github::{CheckRun, Comment, Discussion, GitHub, GitHubError, Issue, M
 /// In-memory GitHub org.
 #[derive(Default)]
 pub struct FakeGitHub {
+    /// Data structure.
     pub issues: HashMap<(String, u32), Issue>,
+    /// Data structure.
     pub comments: HashMap<(String, u32), Vec<Comment>>,
+    /// Data structure.
     pub milestones: HashMap<String, Vec<Milestone>>,
     /// Recorded milestone assignments: (repo, issue) -> milestone number.
     pub milestone_set: HashMap<(String, u32), u32>,

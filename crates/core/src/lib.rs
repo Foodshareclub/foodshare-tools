@@ -28,7 +28,6 @@
 //! let staged = repo.staged_files().expect("Failed to get staged files");
 //! ```
 
-#![warn(missing_docs)]
 #![allow(clippy::module_name_repetitions)]
 
 pub mod config;

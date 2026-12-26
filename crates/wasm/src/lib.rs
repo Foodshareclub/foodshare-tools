@@ -23,8 +23,6 @@
 //! # }
 //! ```
 
-#![warn(missing_docs)]
-
 pub mod build;
 pub mod loader;
 

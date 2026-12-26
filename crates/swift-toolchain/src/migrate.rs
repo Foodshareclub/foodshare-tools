@@ -3,6 +3,7 @@ use colored::Colorize;
 use std::path::Path;
 use walkdir::WalkDir;
 
+/// Migrates a project from one Swift version to another.
 pub struct SwiftMigrator {
     from_version: String,
     to_version: String,
@@ -11,6 +12,7 @@ pub struct SwiftMigrator {
 
 impl SwiftMigrator {
     #[must_use]
+    /// Create a new instance.
     pub fn new(from_version: String, to_version: String, dry_run: bool) -> Self {
         Self {
             from_version,

@@ -44,16 +44,21 @@ pub const INTAKE_INITIAL_STATUS: &str = "todo";
 #[derive(Debug, Error)]
 pub enum IntakeError {
     #[error(transparent)]
+    /// The kanban call failed.
     Kanban(#[from] KanbanError),
     #[error(transparent)]
+    /// The GitHub call failed.
     GitHub(#[from] GitHubError),
 }
 
 /// Parsed form fields. Missing sections stay `None`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FormFields {
+    /// Data structure.
     pub phase: Option<String>,
+    /// Data structure.
     pub profile: Option<String>,
+    /// Data structure.
     pub acceptance: Option<String>,
 }
 

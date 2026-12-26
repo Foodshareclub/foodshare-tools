@@ -43,6 +43,9 @@ members = [
     "bins/fs-verify",
 ]
 
+[workspace.lints.rust]
+missing_docs = "warn"
+
 [workspace.lints.clippy]
 # Pedantic lints are warnings everywhere; CI turns warnings into errors, so
 # new crates inherit the same bar as the rest of the workspace.

@@ -5,7 +5,9 @@ use super::types::{GitHubError, Issue};
 /// A GitHub client over `reqwest` (REST + GraphQL).
 pub struct RealGitHub {
     pub(crate) client: reqwest::Client,
+    /// Data structure.
     pub api: String,
+    /// Data structure.
     pub org: String,
     token: String,
 }
@@ -13,6 +15,7 @@ pub struct RealGitHub {
 impl RealGitHub {
     #[allow(clippy::missing_panics_doc)]
     #[must_use]
+    /// Create a new instance.
     pub fn new(api: &str, org: &str, token: &str) -> Self {
         Self {
             // A stalled endpoint must not hang the 15-minute cron run

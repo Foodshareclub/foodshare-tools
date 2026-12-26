@@ -1,3 +1,4 @@
+//! Benchmarks for this crate.
 use criterion::{Criterion, criterion_group, criterion_main};
 use foodshare_crypto::{
     DEFAULT_DIGITS, DEFAULT_TIME_STEP, constant_time_compare, generate_totp, hmac_sha256,

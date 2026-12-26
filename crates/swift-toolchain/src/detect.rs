@@ -5,10 +5,15 @@ use std::process::Command;
 /// Represents a Swift version
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SwiftVersion {
+    /// Data structure.
     pub major: u32,
+    /// Data structure.
     pub minor: u32,
+    /// Data structure.
     pub patch: Option<u32>,
+    /// Data structure.
     pub is_dev: bool,
+    /// Data structure.
     pub raw: String,
 }
 
@@ -77,8 +82,11 @@ impl SwiftVersion {
 /// Represents a Swift toolchain installation
 #[derive(Debug, Clone)]
 pub struct SwiftToolchain {
+    /// Data structure.
     pub version: SwiftVersion,
+    /// Data structure.
     pub path: PathBuf,
+    /// Data structure.
     pub is_xcode: bool,
 }
 

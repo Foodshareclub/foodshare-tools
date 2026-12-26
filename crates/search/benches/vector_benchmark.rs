@@ -1,3 +1,4 @@
+//! Benchmarks for this crate.
 // Display and statistic code converts small counts and byte sizes to
 // floating point for human-readable output; the precision limits of f64
 // do not matter at these sizes.

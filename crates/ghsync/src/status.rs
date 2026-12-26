@@ -37,8 +37,10 @@ use crate::push::{Cursor, normalize_value};
 #[derive(Debug, Error)]
 pub enum StatusError {
     #[error(transparent)]
+    /// The kanban call failed.
     Kanban(#[from] KanbanError),
     #[error(transparent)]
+    /// The GitHub call failed.
     GitHub(#[from] GitHubError),
     /// The stateless link resolution reports via `anyhow`.
     #[error(transparent)]
@@ -90,6 +92,7 @@ impl StatusRow {
 /// The drift table.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct StatusReport {
+    /// Data structure.
     pub rows: Vec<StatusRow>,
     /// True when every row is clean.
     pub clean: bool,

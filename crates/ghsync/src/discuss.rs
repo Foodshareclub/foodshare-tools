@@ -160,8 +160,10 @@ pub async fn post_feed(
 #[derive(Debug, Error)]
 pub enum DiscussError {
     #[error(transparent)]
+    /// The kanban call failed.
     Kanban(#[from] KanbanError),
     #[error(transparent)]
+    /// The GitHub call failed.
     GitHub(#[from] GitHubError),
 }
 

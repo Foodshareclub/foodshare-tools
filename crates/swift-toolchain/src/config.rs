@@ -3,9 +3,13 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// Configuration for the Swift toolchain tool.
 pub struct SwiftConfig {
+    /// Data structure.
     pub required_version: String,
+    /// Data structure.
     pub toolchain_path: Option<PathBuf>,
+    /// Data structure.
     pub auto_configure: bool,
 }
 

@@ -1,3 +1,4 @@
+//! Benchmarks for this crate.
 use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use foodshare_hooks::{PatternCategory, PatternDef, SecretScanner, Severity};
 use std::hint::black_box;

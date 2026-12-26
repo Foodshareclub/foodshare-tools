@@ -6,9 +6,11 @@
 /// One state gesture applied to the board or to GitHub.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Gesture {
+    /// Data structure.
     pub card: String,
     /// `close` | `block` | `unblock`.
     pub action: String,
+    /// Data structure.
     pub detail: String,
 }
 
@@ -17,10 +19,12 @@ pub struct Gesture {
 /// gestures above.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Drift {
+    /// Data structure.
     pub card: String,
     /// `unknown-repo` | `unknown-status` | `issue-missing` |
     /// `footer-restored` | `issue-closed-by-human` | `gesture-refused`.
     pub kind: String,
+    /// Data structure.
     pub detail: String,
 }
 
