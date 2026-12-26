@@ -14,7 +14,7 @@ pub struct BffApi {
 
 impl BffApi {
     /// Create a new BFF API interface
-    pub(crate) fn new(client: FoodshareClient) -> Self {
+    pub(crate) const fn new(client: FoodshareClient) -> Self {
         Self { client }
     }
 

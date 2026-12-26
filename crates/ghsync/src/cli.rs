@@ -23,10 +23,12 @@ pub struct Cli {
     pub config: PathBuf,
 
     #[command(subcommand)]
+    /// Data structure.
     pub command: Command,
 }
 
 #[derive(Subcommand, Debug)]
+/// CLI subcommand accepted by `ghsync`.
 pub enum Command {
     /// Verify the token and idempotently provision the org (labels, project, fields, milestones, views).
     Setup,
@@ -74,6 +76,10 @@ pub fn expand_tilde(path: &Path) -> PathBuf {
 ///
 /// `--help` and `--version` are successful invocations: they print and
 /// exit 0, not an error.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub fn parse(args: &[String]) -> Result<Cli> {
     Cli::try_parse_from(args).map_err(|e| {
         if matches!(
@@ -87,7 +93,12 @@ pub fn parse(args: &[String]) -> Result<Cli> {
     })
 }
 
+#[allow(clippy::too_many_lines)]
 /// Run the parsed command to completion.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn run(args: Vec<String>) -> Result<()> {
     let cli = parse(&args)?;
     match cli.command {
@@ -311,7 +322,7 @@ mod tests {
     use super::*;
 
     fn argv(parts: &[&str]) -> Vec<String> {
-        parts.iter().map(std::string::ToString::to_string).collect()
+        parts.iter().map(ToString::to_string).collect()
     }
 
     #[test]

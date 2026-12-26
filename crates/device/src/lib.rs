@@ -75,12 +75,20 @@ pub struct Emulator {
 }
 
 /// The simulators on this machine.
+///
+/// # Errors
+///
+/// Returns an error when the device command fails or the device list cannot be read.
 pub fn simulators() -> Result<Vec<Simulator>> {
     let output = run_command("xcrun", &["simctl", "list", "devices", "-j"])?;
     parse_simulators(&output.stdout)
 }
 
 /// The simulators that are running.
+///
+/// # Errors
+///
+/// Returns an error when the device command fails or the device list cannot be read.
 pub fn booted_simulators() -> Result<Vec<Simulator>> {
     Ok(simulators()?
         .into_iter()
@@ -89,6 +97,10 @@ pub fn booted_simulators() -> Result<Vec<Simulator>> {
 }
 
 /// The connected Android devices.
+///
+/// # Errors
+///
+/// Returns an error when the device command fails or the device list cannot be read.
 pub fn emulators() -> Result<Vec<Emulator>> {
     let output = run_command("adb", &["devices", "-l"])?;
     Ok(parse_emulators(&output.stdout))

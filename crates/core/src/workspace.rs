@@ -31,7 +31,7 @@ pub enum Repo {
 impl Repo {
     /// The directory name of the repository inside the workspace.
     #[must_use]
-    pub fn dir_name(self) -> &'static str {
+    pub const fn dir_name(self) -> &'static str {
         match self {
             Self::Tools => "foodshare-tools",
             Self::App => "foodshare-app",

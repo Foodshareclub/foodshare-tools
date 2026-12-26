@@ -3,6 +3,7 @@
 use foodshare_image::extract_metadata;
 use std::path::PathBuf;
 
+#[allow(clippy::needless_pass_by_value)]
 /// Run the metadata command.
 pub fn run(path: PathBuf, json: bool) -> anyhow::Result<()> {
     let data = std::fs::read(&path)?;

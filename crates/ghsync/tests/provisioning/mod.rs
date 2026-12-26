@@ -2,6 +2,7 @@
 
 use super::*;
 
+#[allow(clippy::too_many_lines)]
 #[tokio::test]
 async fn fresh_org_setup_provisions_everything_and_records_ids() {
     let dir = tempfile::tempdir().unwrap();

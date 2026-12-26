@@ -15,7 +15,12 @@ use super::types::{PROJECT_TITLE, SetupError, SetupReport, VIEW_BOARD, VIEW_PHAS
 /// Label color (decorative).
 const LABEL_COLOR: &str = "0ea4a5";
 
+#[allow(clippy::too_many_lines)]
 /// Run every provisioning step against `gh` for `cfg`.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn run_setup(gh: &mut impl GitHub, cfg: &Config) -> Result<SetupReport, SetupError> {
     let mut report = SetupReport::default();
 

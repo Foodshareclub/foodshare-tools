@@ -76,7 +76,7 @@ pub enum Status {
 impl Status {
     /// The label shown in the TUI.
     #[must_use]
-    pub fn label(self) -> &'static str {
+    pub const fn label(self) -> &'static str {
         match self {
             Self::Idle => "IDLE",
             Self::Running => "RUN",
@@ -110,7 +110,7 @@ pub struct DomainState {
 impl DomainState {
     /// A fresh, idle domain.
     #[must_use]
-    pub fn new(kind: DomainKind) -> Self {
+    pub const fn new(kind: DomainKind) -> Self {
         Self {
             kind,
             status: Status::Idle,

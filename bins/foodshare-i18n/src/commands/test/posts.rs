@@ -14,7 +14,9 @@ use std::time::Duration;
 #[derive(Debug, Deserialize)]
 struct Post {
     id: i64,
+    #[allow(clippy::struct_field_names)]
     post_name: String,
+    #[allow(clippy::struct_field_names)]
     post_description: Option<String>,
 }
 

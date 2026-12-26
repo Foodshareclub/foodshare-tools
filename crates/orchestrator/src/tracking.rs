@@ -21,7 +21,7 @@ impl Orchestrator {
         state.started_at_ms = Some(
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .map_or(0, |d| d.as_millis() as u64),
+                .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX)),
         );
         for domain in &mut state.domains {
             domain.reset();
@@ -39,7 +39,7 @@ impl Orchestrator {
         state.started_at_ms = Some(
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .map_or(0, |d| d.as_millis() as u64),
+                .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX)),
         );
         if let Some(domain) = state.domains.iter_mut().find(|d| d.kind == kind) {
             domain.reset();

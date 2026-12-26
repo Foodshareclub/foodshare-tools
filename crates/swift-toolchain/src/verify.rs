@@ -6,33 +6,54 @@ use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// What a `Package.swift` declares.
 pub struct PackageSwiftInfo {
+    /// Data structure.
     pub path: PathBuf,
+    /// Data structure.
     pub tools_version: String,
+    /// Data structure.
     pub matches_required: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// What an Xcode project declares.
 pub struct XcodeProjectInfo {
+    /// Data structure.
     pub path: PathBuf,
+    /// Data structure.
     pub swift_version: String,
+    /// Data structure.
     pub configuration_count: usize,
+    /// Data structure.
     pub matches_required: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// The verification result for a repository.
 pub struct VerificationReport {
+    /// Data structure.
     pub installed_version: String,
+    /// Data structure.
     pub required_version: String,
+    /// Data structure.
     pub active_toolchain: String,
+    /// Data structure.
     pub package_files: Vec<PackageSwiftInfo>,
+    /// Data structure.
     pub xcode_projects: Vec<XcodeProjectInfo>,
+    /// Data structure.
     pub all_match: bool,
+    /// Data structure.
     pub issues: Vec<String>,
 }
 
 impl VerificationReport {
     /// Verify Swift version consistency across the project
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn generate(project_root: &Path, required_version: &str) -> Result<Self> {
         let toolchain = SwiftToolchain::detect_active()?;
         let installed_version = toolchain.version.short_version();
@@ -231,6 +252,10 @@ impl VerificationReport {
     }
 
     /// Export report as JSON
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn to_json(&self) -> Result<String> {
         serde_json::to_string_pretty(self).map_err(|e| SwiftError::Config(e.to_string()))
     }

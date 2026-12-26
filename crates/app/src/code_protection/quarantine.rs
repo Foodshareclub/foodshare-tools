@@ -33,7 +33,7 @@ pub struct Snapshot {
 }
 
 /// What triggered a snapshot
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum SnapshotTrigger {
     /// Snapshot before source formatting
     PreFormat,
@@ -84,6 +84,10 @@ pub struct SnapshotManager {
 
 impl SnapshotManager {
     /// Create a new snapshot manager
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn new(config: ProtectionConfig) -> Result<Self> {
         let repo = GitRepo::open_current()?;
         let data_dir = repo.workdir().join(&config.data_dir);
@@ -123,6 +127,10 @@ impl SnapshotManager {
     }
 
     /// Create a snapshot of the given files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn create_snapshot(
         &self,
         files: &[PathBuf],
@@ -240,6 +248,10 @@ impl SnapshotManager {
     }
 
     /// List all snapshots
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn list_snapshots(&self) -> Result<Vec<SnapshotIndexEntry>> {
         let mut index = self.load_index()?;
         index.sort_by_key(|entry| std::cmp::Reverse(entry.timestamp)); // Newest first
@@ -247,6 +259,10 @@ impl SnapshotManager {
     }
 
     /// Get a specific snapshot
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn get_snapshot(&self, id: &str) -> Result<Option<Snapshot>> {
         let snapshot_file = self.snapshots_dir.join(format!("{id}.json"));
         if snapshot_file.exists() {
@@ -258,6 +274,10 @@ impl SnapshotManager {
     }
 
     /// Get the latest snapshot
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn get_latest_snapshot(&self) -> Result<Option<Snapshot>> {
         let index = self.list_snapshots()?;
         if let Some(entry) = index.first() {
@@ -268,6 +288,10 @@ impl SnapshotManager {
     }
 
     /// Restore files from a snapshot
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn restore_snapshot(
         &self,
         snapshot: &Snapshot,
@@ -333,6 +357,10 @@ impl SnapshotManager {
     }
 
     /// Get content for a file from a snapshot
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn get_file_content(&self, snapshot: &Snapshot, path: &Path) -> Result<Option<String>> {
         for file_snap in &snapshot.files {
             if file_snap.path == path {

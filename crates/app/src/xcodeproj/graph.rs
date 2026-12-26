@@ -51,6 +51,10 @@ static OBJECT_ID_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([A-F0-9]{2
 
 impl XcodeProject {
     /// Open an Xcode project
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Xcode project cannot be read, parsed or written.
     pub fn open(path: &Path) -> Result<Self> {
         let pbxproj_path = path.join("project.pbxproj");
         if !pbxproj_path.exists() {
@@ -66,17 +70,17 @@ impl XcodeProject {
         let mut project = Self {
             path: path.to_path_buf(),
             project_dir,
-            content: content.clone(),
+            content,
             objects: HashMap::new(),
             root_object_id: String::new(),
         };
 
-        project.parse()?;
+        project.parse();
         Ok(project)
     }
 
     /// Parse the project file
-    fn parse(&mut self) -> Result<()> {
+    fn parse(&mut self) {
         // Extract rootObject
         if let Some(cap) = ROOT_OBJECT_RE.captures(&self.content) {
             self.root_object_id = cap[1].to_string();
@@ -191,8 +195,6 @@ impl XcodeProject {
                 },
             );
         }
-
-        Ok(())
     }
 
     /// Parse all `PBXGroup` entries from the project file

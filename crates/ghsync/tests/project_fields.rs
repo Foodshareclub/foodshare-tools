@@ -175,7 +175,7 @@ async fn status_change_between_pushes_is_exactly_one_write() {
     assert!(r1.writes.is_empty(), "writes: {:?}", r1.writes);
     assert_eq!(
         gh.project_field_writes,
-        [] as [(std::string::String, std::string::String, serde_json::Value); 0]
+        [] as [(String, String, serde_json::Value); 0]
     );
     assert_eq!(
         cursor.written(&issue_key(), "Status"),
@@ -224,7 +224,7 @@ async fn steady_state_costs_zero_graphql_reads_and_writes() {
 
     let r = run_fields(&mut kb, &mut gh, &cfg, &mut cursor, false).await;
 
-    assert_eq!(r.writes, [] as [ghsync::push::FieldWrite; 0]);
+    assert_eq!(r.writes, [] as [FieldWrite; 0]);
     assert_eq!(gh.project_field_reads.len(), reads_before);
     assert_eq!(gh.project_field_writes.len(), writes_before);
     let _ = &card_id;
@@ -329,8 +329,8 @@ async fn issue_missing_from_project_is_added_once() {
 
     // Second push: the item is there, the cursor is warm — no add, no write.
     let r2 = run_fields(&mut kb, &mut gh, &cfg, &mut cursor, false).await;
-    assert_eq!(r2.items_added, [] as [std::string::String; 0]);
-    assert_eq!(r2.writes, [] as [ghsync::push::FieldWrite; 0]);
+    assert_eq!(r2.items_added, [] as [String; 0]);
+    assert_eq!(r2.writes, [] as [FieldWrite; 0]);
     let _ = &card_id;
 }
 
@@ -354,11 +354,11 @@ async fn dry_run_reports_transitions_without_writing_or_cursoring() {
         "would_write: {:?}",
         r.would_write
     );
-    assert_eq!(r.writes, [] as [ghsync::push::FieldWrite; 0]);
-    assert_eq!(r.items_added, [] as [std::string::String; 0]);
+    assert_eq!(r.writes, [] as [FieldWrite; 0]);
+    assert_eq!(r.items_added, [] as [String; 0]);
     assert_eq!(
         gh.project_field_writes,
-        [] as [(std::string::String, std::string::String, serde_json::Value); 0]
+        [] as [(String, String, serde_json::Value); 0]
     );
     assert!(gh.project_items.is_empty());
     assert!(
@@ -393,16 +393,13 @@ async fn discussion_linked_card_is_skipped_without_project_calls() {
             "discussion link (issues-scoped API)".to_string()
         )]
     );
-    assert_eq!(report.writes, [] as [ghsync::push::FieldWrite; 0]);
-    assert_eq!(report.would_write, [] as [ghsync::push::FieldWrite; 0]);
-    assert_eq!(report.items_added, [] as [std::string::String; 0]);
-    assert_eq!(
-        gh.project_field_reads,
-        [] as [(std::string::String, std::string::String); 0]
-    );
+    assert_eq!(report.writes, [] as [FieldWrite; 0]);
+    assert_eq!(report.would_write, [] as [FieldWrite; 0]);
+    assert_eq!(report.items_added, [] as [String; 0]);
+    assert_eq!(gh.project_field_reads, [] as [(String, String); 0]);
     assert_eq!(
         gh.project_field_writes,
-        [] as [(std::string::String, std::string::String, serde_json::Value); 0]
+        [] as [(String, String, serde_json::Value); 0]
     );
     assert!(gh.project_items.is_empty());
     assert!(cursor.fields.is_empty());

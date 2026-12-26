@@ -28,3 +28,6 @@ criterion.workspace = true
 [[bench]]
 name = "secrets_bench"
 harness = false
+
+[lints]
+workspace = true

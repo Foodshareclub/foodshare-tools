@@ -50,7 +50,7 @@ pub enum OwaspCategory {
 impl OwaspCategory {
     /// Get the OWASP category code (e.g., "A01:2021")
     #[must_use]
-    pub fn code(&self) -> &'static str {
+    pub const fn code(&self) -> &'static str {
         match self {
             Self::A01BrokenAccessControl => "A01:2021",
             Self::A02CryptographicFailures => "A02:2021",
@@ -121,6 +121,10 @@ static PATTERNS: std::sync::LazyLock<Vec<SecurityPattern>> = std::sync::LazyLock
 });
 
 /// Scan a file for security issues
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read or parsed.
 pub fn scan_file(path: &Path) -> anyhow::Result<Vec<SecurityFinding>> {
     let content = std::fs::read_to_string(path)?;
     let file_str = path.to_string_lossy().to_string();
@@ -146,6 +150,10 @@ pub fn scan_file(path: &Path) -> anyhow::Result<Vec<SecurityFinding>> {
 }
 
 /// Scan multiple files
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read or parsed.
 pub fn scan_files(paths: &[std::path::PathBuf]) -> anyhow::Result<Vec<SecurityFinding>> {
     let mut all_findings = Vec::new();
 

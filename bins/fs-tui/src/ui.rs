@@ -19,6 +19,7 @@ fn status_style(status: Status) -> Style {
     Style::default().fg(color)
 }
 
+#[allow(clippy::too_many_lines)]
 pub fn ui(f: &mut Frame, app: &App) {
     let chunks = Layout::default()
         .direction(Direction::Vertical)

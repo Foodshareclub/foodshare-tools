@@ -77,35 +77,34 @@ impl FileType {
     #[must_use]
     pub fn from_extension(ext: &str) -> Self {
         match ext.to_lowercase().as_str() {
-            "swift" => FileType::Swift,
-            "m" | "mm" => FileType::ObjC,
-            "metal" => FileType::Metal,
-            "h" | "hpp" | "pch" => FileType::Header,
+            "swift" => Self::Swift,
+            "m" | "mm" => Self::ObjC,
+            "metal" => Self::Metal,
+            "h" | "hpp" | "pch" => Self::Header,
             "xib" | "storyboard" | "xcassets" | "json" | "plist" | "strings" | "png" | "jpg"
-            | "jpeg" | "gif" | "pdf" | "ttf" | "otf" => FileType::Resource,
-            "framework" | "xcframework" => FileType::Framework,
-            _ => FileType::Unknown,
+            | "jpeg" | "gif" | "pdf" | "ttf" | "otf" => Self::Resource,
+            "framework" | "xcframework" => Self::Framework,
+            _ => Self::Unknown,
         }
     }
 
     /// Get Xcode's lastKnownFileType value for this file type
     #[must_use]
-    pub fn last_known_file_type(&self) -> &'static str {
+    pub const fn last_known_file_type(&self) -> &'static str {
         match self {
-            FileType::Swift => "sourcecode.swift",
-            FileType::ObjC => "sourcecode.c.objc",
-            FileType::Metal => "sourcecode.metal",
-            FileType::Header => "sourcecode.c.h",
-            FileType::Resource => "file",
-            FileType::Framework => "wrapper.framework",
-            FileType::Unknown => "file",
+            Self::Swift => "sourcecode.swift",
+            Self::ObjC => "sourcecode.c.objc",
+            Self::Metal => "sourcecode.metal",
+            Self::Header => "sourcecode.c.h",
+            Self::Resource | Self::Unknown => "file",
+            Self::Framework => "wrapper.framework",
         }
     }
 
     /// Whether this file type should be added to the Sources build phase
     #[must_use]
-    pub fn should_add_to_sources(&self) -> bool {
-        matches!(self, FileType::Swift | FileType::ObjC | FileType::Metal)
+    pub const fn should_add_to_sources(&self) -> bool {
+        matches!(self, Self::Swift | Self::ObjC | Self::Metal)
     }
 }
 
@@ -135,7 +134,7 @@ pub struct GroupReference {
     pub path: Option<String>,
     /// List of IDs for children (files or sub-groups)
     pub children: Vec<String>,
-    /// Source tree reference (usually <group>)
+    /// Source tree reference (usually `<group>`)
     pub source_tree: String,
 }
 

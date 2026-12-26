@@ -76,7 +76,7 @@ fn test_hook_path_excludes_fixtures_but_not_real_content() {
 
     let config = SecretsConfig::default();
     let matches = scan_files_with_fixture_exclusions(
-        &[fixture_file.clone(), marked_file.clone(), real_file.clone()],
+        &[fixture_file, marked_file, real_file.clone()],
         &config,
     );
 

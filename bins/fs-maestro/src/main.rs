@@ -5,14 +5,16 @@
 //! live in `foodshare-maestro`.
 //!
 //! Usage:
-//!   fs-maestro syntax            # check every flow in the suite
-//!   fs-maestro smoke             # run the flows tagged `smoke`
-//!   fs-maestro test              # run the whole suite
-//!   fs-maestro flow <file>       # run one flow
-//!   fs-maestro report [format]   # run the suite and write a report
-//!   fs-maestro hierarchy         # dump the UI hierarchy
-//!   fs-maestro matrix [tag]      # run the suite on every device at once
-//!   fs-maestro check             # show the target device
+//! ```text
+//! fs-maestro syntax            # check every flow in the suite
+//! fs-maestro smoke             # run the flows tagged `smoke`
+//! fs-maestro test              # run the whole suite
+//! fs-maestro flow <file>       # run one flow
+//! fs-maestro report [format]   # run the suite and write a report
+//! fs-maestro hierarchy         # dump the UI hierarchy
+//! fs-maestro matrix [tag]      # run the suite on every device at once
+//! fs-maestro check             # show the target device
+//! ```
 
 use std::path::{Path, PathBuf};
 
@@ -177,9 +179,7 @@ async fn run_on(
     extra_args: &[String],
     device_id: Option<&str>,
 ) -> i32 {
-    let target = if let Some(target) = device::resolve(device_id) {
-        target
-    } else {
+    let Some(target) = device::resolve(device_id) else {
         println!("⚠️ No booted simulator or connected device found.");
         return 1;
     };
@@ -202,14 +202,12 @@ async fn run_on(
 /// Run the suite and write a report.
 async fn report(maestro_dir: &Path, format: &str, device_id: Option<&str>) -> i32 {
     let format = format.to_uppercase();
-    let reports_dir = foodshare_maestro::device::reports_dir(maestro_dir);
+    let reports_dir = device::reports_dir(maestro_dir);
     let _ = tokio::fs::create_dir_all(&reports_dir).await;
     let extension = format.to_lowercase();
     let out_file = reports_dir.join(format!("report.{extension}"));
 
-    let target = if let Some(target) = device::resolve(device_id) {
-        target
-    } else {
+    let Some(target) = device::resolve(device_id) else {
         println!("⚠️ No booted simulator or connected device found.");
         return 1;
     };
@@ -266,7 +264,7 @@ async fn matrix(maestro_dir: &Path, target: Option<&str>) -> i32 {
         }
     }
 
-    let reports_dir = foodshare_maestro::device::reports_dir(maestro_dir);
+    let reports_dir = device::reports_dir(maestro_dir);
     let started = std::time::Instant::now();
     let outcomes = runner::run_matrix(&devices, &extra_args, &target_path, &reports_dir).await;
     let total_ms = started.elapsed().as_millis();

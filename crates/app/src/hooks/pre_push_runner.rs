@@ -6,6 +6,7 @@ use foodshare_core::error::exit_codes;
 use owo_colors::OwoColorize;
 use std::time::{Duration, Instant};
 
+#[allow(clippy::too_many_lines)]
 /// Run pre-push validation checks
 #[must_use]
 pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
@@ -29,6 +30,7 @@ pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
         println!();
     }
 
+    #[allow(clippy::items_after_statements)]
     // Define checks as a struct-based approach for type safety
     struct CheckDef {
         name: &'static str,
@@ -95,8 +97,7 @@ pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
 
         // Run the check
         print!("  {} {}...", "●".blue(), check.description);
-        use std::io::Write;
-        std::io::stdout().flush().ok();
+        std::io::Write::flush(&mut std::io::stdout()).ok();
 
         let start = Instant::now();
         let check_result = match check.name {

@@ -65,7 +65,7 @@ pub fn calculate_hybrid_score(
     // 1. Vector similarity component
     if let (Some(qv), Some(iv)) = (query_vector, item_vector) {
         let sim = cosine_similarity(qv, iv).clamp(0.0, 1.0);
-        total_score += sim * weights.vector_weight;
+        total_score = sim.mul_add(weights.vector_weight, total_score);
         total_weight += weights.vector_weight;
     }
 
@@ -81,14 +81,14 @@ pub fn calculate_hybrid_score(
         } else {
             0.0f32
         };
-        total_score += text_score * weights.text_weight;
+        total_score = f32::mul_add(text_score, weights.text_weight, total_score);
         total_weight += weights.text_weight;
     }
 
     // 3. Geographic proximity decay component
     if let Some(dist) = distance_km {
         let geo_score = calculate_distance_decay(dist, weights.distance_decay_half_life_km);
-        total_score += geo_score * weights.geo_weight;
+        total_score = geo_score.mul_add(weights.geo_weight, total_score);
         total_weight += weights.geo_weight;
     }
 

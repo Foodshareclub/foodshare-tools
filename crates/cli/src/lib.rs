@@ -5,6 +5,4 @@
 //! - Progress indicators
 //! - Status messages
 
-#![warn(missing_docs)]
-
 pub mod output;

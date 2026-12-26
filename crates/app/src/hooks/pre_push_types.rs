@@ -33,6 +33,7 @@ pub struct PrePushCheckResult {
     pub required: bool,
 }
 
+#[allow(clippy::struct_excessive_bools)]
 /// Configuration for pre-push checks
 #[derive(Debug, Clone)]
 pub struct PrePushConfig {

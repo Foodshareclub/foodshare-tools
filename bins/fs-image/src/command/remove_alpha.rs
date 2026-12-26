@@ -8,15 +8,16 @@ use walkdir::WalkDir;
 
 use crate::command::shared::{is_image_file, parse_hex_color};
 
+#[allow(clippy::too_many_lines)]
 /// Run the remove-alpha command.
 pub fn run(
-    path: PathBuf,
-    background: String,
+    #[allow(clippy::needless_pass_by_value)] path: PathBuf,
+    #[allow(clippy::needless_pass_by_value)] background: String,
     overwrite: bool,
-    output: Option<PathBuf>,
+    #[allow(clippy::needless_pass_by_value)] output: Option<PathBuf>,
     recursive: bool,
     dry_run: bool,
-    filter_dimensions: Option<String>,
+    #[allow(clippy::needless_pass_by_value)] filter_dimensions: Option<String>,
 ) -> anyhow::Result<()> {
     use foodshare_image::{AlphaRemovalOptions, has_alpha_channel, process_image_file};
 
@@ -46,13 +47,13 @@ pub fn run(
 
         walker
             .into_iter()
-            .filter_map(std::result::Result::ok)
+            .filter_map(Result::ok)
             .filter(|e| e.file_type().is_file())
             .filter(|e| is_image_file(e.path()))
             .map(|e| e.path().to_path_buf())
             .collect()
     } else if path.is_file() {
-        vec![path.clone()]
+        vec![path]
     } else {
         anyhow::bail!("Path does not exist: {}", path.display());
     };

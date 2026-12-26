@@ -9,6 +9,7 @@ use owo_colors::OwoColorize;
 // CODE PROTECTION COMMANDS
 // ============================================================================
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn run_protect(action: ProtectAction) -> i32 {
     use fs_app::code_protection::{
         CommitGuard, OperationHistory, ProtectionConfig, PushGuard, SnapshotManager,
@@ -327,7 +328,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             println!();
 
             // Count snapshots
-            if let Ok(manager) = SnapshotManager::new(config.clone())
+            if let Ok(manager) = SnapshotManager::new(config)
                 && let Ok(snapshots) = manager.list_snapshots()
             {
                 println!("  Snapshots: {} stored", snapshots.len());

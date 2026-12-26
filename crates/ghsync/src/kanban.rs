@@ -21,9 +21,13 @@ use crate::config::{LinkKind, Status, issue_link_comment, parse_link_ref, phase_
 /// kind of reference (`ghsync …` issue / `ghsyncd …` discussion).
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct LinkedIssue {
+    /// Data structure.
     pub owner: String,
+    /// Data structure.
     pub repo: String,
+    /// Data structure.
     pub number: u32,
+    /// Data structure.
     pub kind: LinkKind,
 }
 
@@ -35,23 +39,32 @@ impl LinkedIssue {
     }
 
     #[must_use]
+    /// Stable link key for this reference.
     pub fn key(&self) -> String {
         format!("{}/{}#{}", self.owner, self.repo, self.number)
     }
 }
 
 /// A kanban card as ghsync needs it.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Card {
+    /// Data structure.
     pub id: String,
+    /// Data structure.
     pub title: String,
+    /// Data structure.
     pub body: String,
+    /// Data structure.
     pub assignee: Option<String>,
+    /// Data structure.
     pub status: String,
+    /// Data structure.
     pub priority: i64,
+    /// Data structure.
     pub completion_contract: Option<String>,
     /// Issues this card is linked to (from its link comments).
     pub links: Vec<LinkedIssue>,
+    /// Data structure.
     pub labels: Vec<String>,
 }
 
@@ -90,9 +103,13 @@ pub fn links_from_comments(comments: &[String]) -> Vec<LinkedIssue> {
 /// A card plus its comments (from `show`).
 #[derive(Debug, Clone, Default)]
 pub struct CardView {
+    /// Data structure.
     pub card: Card,
+    /// Data structure.
     pub comments: Vec<String>,
+    /// Data structure.
     pub children: Vec<String>,
+    /// Data structure.
     pub latest_summary: Option<String>,
 }
 
@@ -134,17 +151,34 @@ pub enum KanbanError {
         "ghsync: the hermes kanban CLI is fenced in this context (delegate_task child); \
          run ghsync from a plain terminal or cron. {detail}"
     )]
-    Fenced { detail: String },
+    /// Data structure.
+    /// The kanban CLI refused the mutation.
+    Fenced {
+        /// Detail reported by the CLI.
+        detail: String,
+    },
     #[error("no card with id {0} on board {1}")]
+    /// The target does not exist.
     NotFound(String, String),
     #[error("hermes kanban {cmd} failed (exit {code}): {stderr}")]
+    /// The kanban CLI command failed.
     Command {
+        /// Data structure.
         cmd: String,
+        /// Data structure.
         code: i32,
+        /// Data structure.
         stderr: String,
     },
     #[error("hermes kanban {cmd} returned invalid JSON: {detail}")]
-    BadJson { cmd: String, detail: String },
+    /// Data structure.
+    /// The kanban CLI returned invalid JSON.
+    BadJson {
+        /// The subcommand whose output failed to parse.
+        cmd: String,
+        /// Parser error detail.
+        detail: String,
+    },
 }
 
 /// Whether the marker value means board access is fenced for this process.
@@ -160,6 +194,7 @@ pub fn is_fenced(marker: Option<&str>) -> bool {
 pub struct RealKanban {
     /// The `hermes` executable.
     pub bin: PathBuf,
+    /// Data structure.
     pub board: String,
     /// The `HERMES_DELEGATED_CHILD_CONTEXT` marker at construction time.
     fenced: bool,
@@ -201,7 +236,7 @@ impl RealKanban {
             "--board".to_string(),
             self.board.clone(),
         ];
-        args.extend(subcommand.iter().map(std::string::ToString::to_string));
+        args.extend(subcommand.iter().map(ToString::to_string));
         if json {
             args.push("--json".to_string());
         }
@@ -229,14 +264,14 @@ impl RealKanban {
     async fn run_json(&mut self, subcommand: &[&str]) -> Result<serde_json::Value, KanbanError> {
         let output = self.run(subcommand, true).await?;
         if !output.status.success() {
-            return Err(self.map_failure(subcommand, &output));
+            return Err(Self::map_failure(subcommand, &output));
         }
         parse_json(&output, subcommand)
     }
 }
 
 impl RealKanban {
-    fn map_failure(&self, subcommand: &[&str], output: &std::process::Output) -> KanbanError {
+    fn map_failure(subcommand: &[&str], output: &std::process::Output) -> KanbanError {
         let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
         let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
         let text = format!("{stderr}{stdout}");
@@ -403,7 +438,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["comment", task_id, text];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["comment"], &output));
+            return Err(Self::map_failure(&["comment"], &output));
         }
         Ok(())
     }
@@ -412,7 +447,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["block", task_id, reason, "--kind", kind];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["block"], &output));
+            return Err(Self::map_failure(&["block"], &output));
         }
         Ok(())
     }
@@ -421,7 +456,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["unblock", task_id, "--reason", reason];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["unblock"], &output));
+            return Err(Self::map_failure(&["unblock"], &output));
         }
         Ok(())
     }
@@ -430,7 +465,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["complete", task_id, "--summary", summary];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["complete"], &output));
+            return Err(Self::map_failure(&["complete"], &output));
         }
         Ok(())
     }

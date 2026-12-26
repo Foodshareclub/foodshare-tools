@@ -8,8 +8,6 @@
 //! - Reciprocal Rank Fusion (RRF) for hybrid search
 //! - Unicode-aware tokenization
 
-#![warn(missing_docs)]
-
 mod error;
 mod fuzzy;
 pub mod hybrid;

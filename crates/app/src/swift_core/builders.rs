@@ -13,6 +13,10 @@ use super::types::{BuildConfig, BuildResult};
 /// Build the Swift package for one Android target.
 ///
 /// Returns the build result when the compiler exits successfully.
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn build_for_target(target: SwiftAndroidTarget, config: &BuildConfig) -> Result<BuildResult> {
     let sdk_id = target.sdk_id(config.api_level);
 
@@ -88,7 +92,7 @@ fn find_and_copy_library(
     let build_dir = config.project_dir.join(".build");
 
     // Search for the library in the build directory (matches shell script: find .build -name "libFoodshareCore.so" -path "*$sdk*")
-    let lib_path = find_library_in_build(&build_dir, lib_name, sdk_id)?;
+    let lib_path = find_library_in_build(&build_dir, lib_name, sdk_id);
 
     if let Some(source_path) = lib_path {
         let output_arch_dir = config.output_dir.join(target.jni_arch());
@@ -104,13 +108,9 @@ fn find_and_copy_library(
 }
 
 /// Recursively find library in build directory matching SDK pattern
-fn find_library_in_build(
-    build_dir: &Path,
-    lib_name: &str,
-    sdk_pattern: &str,
-) -> Result<Option<PathBuf>> {
+fn find_library_in_build(build_dir: &Path, lib_name: &str, sdk_pattern: &str) -> Option<PathBuf> {
     if !build_dir.exists() {
-        return Ok(None);
+        return None;
     }
 
     for entry in walkdir::WalkDir::new(build_dir)
@@ -125,15 +125,19 @@ fn find_library_in_build(
         {
             // Check if path contains the SDK pattern
             if path.to_string_lossy().contains(sdk_pattern) {
-                return Ok(Some(path.to_path_buf()));
+                return Some(path.to_path_buf());
             }
         }
     }
 
-    Ok(None)
+    None
 }
 
 /// Build for all targets
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn build_all(config: &BuildConfig) -> Result<Vec<BuildResult>> {
     let mut results = Vec::new();
 
@@ -161,6 +165,10 @@ pub fn build_all(config: &BuildConfig) -> Result<Vec<BuildResult>> {
 }
 
 /// Build for a single target by name
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn build_single(target_name: &str, config: &BuildConfig) -> Result<BuildResult> {
     let target = match target_name.to_lowercase().as_str() {
         "arm64" | "arm64-v8a" | "aarch64" => SwiftAndroidTarget::Arm64,

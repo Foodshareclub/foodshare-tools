@@ -191,7 +191,7 @@ fn print_preview(response: &GenerateInfoPlistStringsResponse) {
             let folder = response
                 .lproj_folders
                 .get(code)
-                .map_or(code, std::string::String::as_str);
+                .map_or(code, String::as_str);
 
             println!();
             println!("    {} {} ({}.lproj):", flag, code.cyan(), folder);
@@ -228,8 +228,7 @@ fn write_files(response: &GenerateInfoPlistStringsResponse) -> Result<()> {
         let folder = response
             .lproj_folders
             .get(locale)
-            .map(std::string::String::as_str)
-            .unwrap_or(locale);
+            .map_or(locale.as_str(), String::as_str);
 
         let lproj = resources_path.join(format!("{folder}.lproj"));
         let file_path = lproj.join("InfoPlist.strings");
@@ -361,8 +360,7 @@ async fn run_json(
             let folder = response
                 .lproj_folders
                 .get(locale)
-                .map(std::string::String::as_str)
-                .unwrap_or(locale);
+                .map_or(locale.as_str(), String::as_str);
 
             let lproj = resources_path.join(format!("{folder}.lproj"));
             let file_path = lproj.join("InfoPlist.strings");

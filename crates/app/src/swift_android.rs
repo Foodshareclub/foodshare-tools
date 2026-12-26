@@ -7,7 +7,7 @@ use foodshare_core::process::{CommandResult, command_exists, run_command, run_co
 use std::path::Path;
 
 /// Target architecture for Android cross-compilation
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AndroidTarget {
     /// ARM64 architecture for physical Android devices
     Arm64,
@@ -18,19 +18,19 @@ pub enum AndroidTarget {
 impl AndroidTarget {
     /// Get the Swift triple for this target
     #[must_use]
-    pub fn swift_triple(&self) -> &'static str {
+    pub const fn swift_triple(&self) -> &'static str {
         match self {
-            AndroidTarget::Arm64 => "aarch64-unknown-linux-android",
-            AndroidTarget::X86_64 => "x86_64-unknown-linux-android",
+            Self::Arm64 => "aarch64-unknown-linux-android",
+            Self::X86_64 => "x86_64-unknown-linux-android",
         }
     }
 
     /// Get the NDK architecture name
     #[must_use]
-    pub fn ndk_arch(&self) -> &'static str {
+    pub const fn ndk_arch(&self) -> &'static str {
         match self {
-            AndroidTarget::Arm64 => "arm64-v8a",
-            AndroidTarget::X86_64 => "x86_64",
+            Self::Arm64 => "arm64-v8a",
+            Self::X86_64 => "x86_64",
         }
     }
 }
@@ -48,6 +48,10 @@ pub fn has_swift_java() -> bool {
 }
 
 /// Build Swift package for Android
+///
+/// # Errors
+///
+/// Returns an error when the Swift/Android build command fails.
 pub fn build(
     package_dir: &Path,
     target: AndroidTarget,
@@ -73,6 +77,10 @@ pub fn build(
 }
 
 /// Generate Java/Kotlin bindings from Swift
+///
+/// # Errors
+///
+/// Returns an error when the Swift/Android build command fails.
 pub fn generate_bindings(
     sources_dir: &Path,
     output_dir: &Path,
@@ -93,6 +101,10 @@ pub fn generate_bindings(
 }
 
 /// Run Swift tests on host (not cross-compiled)
+///
+/// # Errors
+///
+/// Returns an error when the Swift/Android build command fails.
 pub fn test_host(package_dir: &Path, filter: Option<&str>) -> Result<CommandResult> {
     let mut args = vec!["test"];
 
@@ -105,6 +117,10 @@ pub fn test_host(package_dir: &Path, filter: Option<&str>) -> Result<CommandResu
 }
 
 /// Get Swift version
+///
+/// # Errors
+///
+/// Returns an error when the Swift/Android build command fails.
 pub fn swift_version() -> Result<String> {
     let result = run_command("swift", &["--version"])?;
     Ok(result
@@ -116,6 +132,10 @@ pub fn swift_version() -> Result<String> {
 }
 
 /// Verify swift-java installation
+///
+/// # Errors
+///
+/// Returns an error when the Swift/Android build command fails.
 pub fn verify_swift_java() -> Result<CommandResult> {
     run_command("swift-java", &["--version"])
 }

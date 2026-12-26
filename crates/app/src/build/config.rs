@@ -23,7 +23,7 @@ pub enum Configuration {
 impl Configuration {
     /// The name Xcode knows the configuration by.
     #[must_use]
-    pub fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
             Self::Debug => "Debug",
             Self::Release => "Release",
@@ -43,7 +43,7 @@ pub enum Variant {
 impl Variant {
     /// The Gradle task for the variant.
     #[must_use]
-    pub fn task(self) -> &'static str {
+    pub const fn task(self) -> &'static str {
         match self {
             Self::Debug => "assembleDebug",
             Self::Release => "assembleRelease",
@@ -52,7 +52,7 @@ impl Variant {
 
     /// The variant's name.
     #[must_use]
-    pub fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
             Self::Debug => "debug",
             Self::Release => "release",

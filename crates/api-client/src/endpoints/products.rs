@@ -22,7 +22,7 @@ pub struct ProductsApi {
 
 impl ProductsApi {
     /// Create a new products API interface
-    pub(crate) fn new(client: FoodshareClient) -> Self {
+    pub(crate) const fn new(client: FoodshareClient) -> Self {
         Self { client }
     }
 
@@ -91,7 +91,7 @@ impl ProductsApi {
 
     /// Get a single product by ID
     ///
-    /// GET /api-v1-products?id=<id>
+    /// `GET /api-v1-products?id=<id>`
     ///
     /// # Errors
     ///
@@ -114,7 +114,7 @@ impl ProductsApi {
 
     /// Update an existing product
     ///
-    /// PUT /api-v1-products?id=<id>
+    /// `PUT /api-v1-products?id=<id>`
     ///
     /// # Errors
     ///
@@ -132,7 +132,7 @@ impl ProductsApi {
 
     /// Delete a product
     ///
-    /// DELETE /api-v1-products?id=<id>
+    /// `DELETE /api-v1-products?id=<id>`
     ///
     /// # Errors
     ///
@@ -186,7 +186,7 @@ impl ListProductsParams {
 
     /// Filter by location
     #[must_use]
-    pub fn with_location(mut self, lat: f64, lng: f64, radius: f64) -> Self {
+    pub const fn with_location(mut self, lat: f64, lng: f64, radius: f64) -> Self {
         self.lat = Some(lat);
         self.lng = Some(lng);
         self.radius = Some(radius);
@@ -202,7 +202,7 @@ impl ListProductsParams {
 
     /// Set page size
     #[must_use]
-    pub fn with_limit(mut self, limit: u32) -> Self {
+    pub const fn with_limit(mut self, limit: u32) -> Self {
         self.limit = Some(limit);
         self
     }

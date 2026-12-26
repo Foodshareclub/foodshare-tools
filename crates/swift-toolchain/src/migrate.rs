@@ -3,6 +3,7 @@ use colored::Colorize;
 use std::path::Path;
 use walkdir::WalkDir;
 
+/// Migrates a project from one Swift version to another.
 pub struct SwiftMigrator {
     from_version: String,
     to_version: String,
@@ -11,7 +12,8 @@ pub struct SwiftMigrator {
 
 impl SwiftMigrator {
     #[must_use]
-    pub fn new(from_version: String, to_version: String, dry_run: bool) -> Self {
+    /// Create a new instance.
+    pub const fn new(from_version: String, to_version: String, dry_run: bool) -> Self {
         Self {
             from_version,
             to_version,
@@ -20,6 +22,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate all Package.swift files to new version
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_package_files(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -56,6 +62,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate Xcode project files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_xcode_projects(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -88,6 +98,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate documentation files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_documentation(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -135,6 +149,10 @@ impl SwiftMigrator {
     }
 
     /// Run full migration
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn run(&self, project_root: &Path) -> Result<()> {
         println!(
             "\n{} {} → {}",

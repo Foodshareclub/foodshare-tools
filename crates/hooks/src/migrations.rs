@@ -32,6 +32,10 @@ pub struct MigrationsCheck {
 }
 
 /// Check for migration files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the check fails or the configuration cannot be parsed.
 pub fn check_migrations(
     migrations_dir: &Path,
     check_uncommitted: bool,
@@ -47,7 +51,7 @@ pub fn check_migrations(
     // Find all migration files
     let migration_files: Vec<_> = WalkDir::new(migrations_dir)
         .into_iter()
-        .filter_map(std::result::Result::ok)
+        .filter_map(Result::ok)
         .filter(|e| e.file_type().is_file() && e.path().extension().is_some_and(|ext| ext == "sql"))
         .collect();
 

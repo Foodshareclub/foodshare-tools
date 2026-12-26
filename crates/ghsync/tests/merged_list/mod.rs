@@ -2,6 +2,7 @@
 
 use super::*;
 
+#[allow(clippy::too_many_lines)]
 #[tokio::test]
 async fn field_missing_an_option_gets_one_update_with_merged_list() {
     // The live schema has no option-create mutation: a single-select

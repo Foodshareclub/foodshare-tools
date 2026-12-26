@@ -226,7 +226,7 @@ pub fn builtin_patterns() -> &'static [PatternDef] {
 }
 
 /// Compiled patterns cache for performance.
-pub(crate) static COMPILED_PATTERNS: std::sync::LazyLock<Vec<CompiledPattern>> =
+pub(super) static COMPILED_PATTERNS: std::sync::LazyLock<Vec<CompiledPattern>> =
     std::sync::LazyLock::new(|| {
         BUILTIN_PATTERNS
             .iter()

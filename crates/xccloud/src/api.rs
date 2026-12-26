@@ -33,16 +33,24 @@ pub struct Client {
 
 impl Client {
     /// Build a client, signing a fresh token for the credentials.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub fn new(credentials: &Credentials) -> Result<Self> {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs() as i64);
+            .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX));
         let token = crate::auth::create_token(credentials, now)
             .map_err(|e| Error::validation(format!("could not sign the token: {e}")))?;
         Self::with_token(token)
     }
 
     /// Build a client with a token that is already signed.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub fn with_token(token: String) -> Result<Self> {
         let http = reqwest::Client::builder()
             .user_agent("foodshare-tools/xccloud")
@@ -64,11 +72,19 @@ impl Client {
     }
 
     /// The CI products of the team.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn products(&self) -> Result<ListResponse<ProductAttributes>> {
         self.get("/v1/ciProducts?include=app,bundleId").await
     }
 
     /// The build runs of a product, newest first.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn build_runs(
         &self,
         product_id: &str,
@@ -81,41 +97,69 @@ impl Client {
     }
 
     /// One build run.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn build_run(&self, build_id: &str) -> Result<SingleResponse<BuildAttributes>> {
         self.get(&format!("/v1/ciBuildRuns/{build_id}")).await
     }
 
     /// The issues of a build run.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn build_issues(&self, build_id: &str) -> Result<ListResponse<IssueAttributes>> {
         self.get(&format!("/v1/ciBuildRuns/{build_id}/issues"))
             .await
     }
 
     /// The actions of a build run.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn actions(&self, build_id: &str) -> Result<ListResponse<BuildAttributes>> {
         self.get(&format!("/v1/ciBuildRuns/{build_id}/actions"))
             .await
     }
 
     /// The issues of a build action.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn action_issues(&self, action_id: &str) -> Result<ListResponse<IssueAttributes>> {
         self.get(&format!("/v1/ciBuildActions/{action_id}/issues"))
             .await
     }
 
     /// The artefacts of a build action.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn artifacts(&self, action_id: &str) -> Result<ListResponse<ArtifactAttributes>> {
         self.get(&format!("/v1/ciBuildActions/{action_id}/artifacts"))
             .await
     }
 
     /// The workflows of a product.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn workflows(&self, product_id: &str) -> Result<ListResponse<serde_json::Value>> {
         self.get(&format!("/v1/ciProducts/{product_id}/workflows"))
             .await
     }
 
     /// Queue a build run for a workflow.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn trigger_build(
         &self,
         workflow_id: &str,
@@ -144,6 +188,10 @@ impl Client {
     }
 
     /// The product whose name contains the given text.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn find_product(
         &self,
         needle: &str,
@@ -159,6 +207,10 @@ impl Client {
     }
 
     /// The newest build run of a product.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the App Store Connect request fails or the response is invalid.
     pub async fn latest_build(&self, product_id: &str) -> Result<Option<String>> {
         let runs = self.build_runs(product_id, 1).await?;
         Ok(runs.data.first().map(|run| run.id.clone()))

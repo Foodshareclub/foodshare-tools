@@ -3,12 +3,14 @@
 //! Replaces the Bun script that used to drive the App Store Connect API.
 //!
 //! Usage:
-//!   fs-xccloud status              # the recent build runs
-//!   fs-xccloud start [workflowId]   # queue a build and watch it
-//!   fs-xccloud watch [buildId]      # watch a build
-//!   fs-xccloud logs [buildId]       # the actions, issues and artefacts
-//!   fs-xccloud jwt                  # print a signed token
-//!   fs-xccloud local                # the local build summaries
+//! ```text
+//! fs-xccloud status              # the recent build runs
+//! fs-xccloud start [workflowId]  # queue a build and watch it
+//! fs-xccloud watch [buildId]     # watch a build
+//! fs-xccloud logs [buildId]      # the actions, issues and artefacts
+//! fs-xccloud jwt                 # print a signed token
+//! fs-xccloud local               # the local build summaries
+//! ```
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -84,7 +86,7 @@ async fn main() -> Result<()> {
             let credentials = require_credentials(&locations)?;
             let now = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .map_or(0, |d| d.as_secs() as i64);
+                .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX));
             println!(
                 "{}",
                 auth::create_token(&credentials, now)

@@ -8,8 +8,8 @@
 //! mobile domain — so it is a plan of its own.
 //!
 //! Layout:
-//! - [`types`] — the [`Stage`], [`StageOutcome`] and [`VerifyReport`].
-//! - [`verifier`] — the [`Verifier`] and its stage helpers.
+//! - `types` — the [`Stage`], [`StageOutcome`] and [`VerifyReport`].
+//! - `verifier` — the [`Verifier`] and its stage helpers.
 //!
 //! This file is the facade: it re-exports everything the old
 //! single-module file exposed so `crate::verify::{...}` keeps working

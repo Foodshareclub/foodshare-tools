@@ -4,6 +4,7 @@ use foodshare_cli::output::Status;
 use foodshare_core::config::Config;
 use std::path::PathBuf;
 
+#[allow(clippy::ref_option)]
 pub(crate) fn run_migrations(dir: &Option<PathBuf>, config: &Config) -> i32 {
     use foodshare_hooks::migrations;
 

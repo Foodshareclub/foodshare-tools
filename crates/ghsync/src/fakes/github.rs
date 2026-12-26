@@ -1,5 +1,7 @@
 //! In-memory GitHub org.
 
+#![allow(clippy::unused_async_trait_impl)]
+
 use std::collections::HashMap;
 
 use crate::github::{CheckRun, Comment, Discussion, GitHub, GitHubError, Issue, Milestone, Pull};
@@ -7,8 +9,11 @@ use crate::github::{CheckRun, Comment, Discussion, GitHub, GitHubError, Issue, M
 /// In-memory GitHub org.
 #[derive(Default)]
 pub struct FakeGitHub {
+    /// Data structure.
     pub issues: HashMap<(String, u32), Issue>,
+    /// Data structure.
     pub comments: HashMap<(String, u32), Vec<Comment>>,
+    /// Data structure.
     pub milestones: HashMap<String, Vec<Milestone>>,
     /// Recorded milestone assignments: (repo, issue) -> milestone number.
     pub milestone_set: HashMap<(String, u32), u32>,
@@ -99,13 +104,13 @@ impl GitHub for FakeGitHub {
             ),
         };
         self.issues
-            .insert(self.key(repo, issue.number), issue.clone());
+            .insert(Self::key(repo, issue.number), issue.clone());
         Ok(issue)
     }
 
     async fn get_issue(&mut self, repo: &str, number: u32) -> Result<Issue, GitHubError> {
         self.issues
-            .get(&self.key(repo, number))
+            .get(&Self::key(repo, number))
             .cloned()
             .ok_or_else(|| GitHubError::Http {
                 status: 404,
@@ -121,7 +126,7 @@ impl GitHub for FakeGitHub {
     ) -> Result<Vec<Comment>, GitHubError> {
         Ok(self
             .comments
-            .get(&self.key(repo, number))
+            .get(&Self::key(repo, number))
             .cloned()
             .unwrap_or_default())
     }
@@ -155,8 +160,9 @@ impl GitHub for FakeGitHub {
         number: u32,
         milestone: u32,
     ) -> Result<(), GitHubError> {
-        self.milestone_set.insert(self.key(repo, number), milestone);
-        if let Some(issue) = self.issues.get_mut(&self.key(repo, number)) {
+        self.milestone_set
+            .insert(Self::key(repo, number), milestone);
+        if let Some(issue) = self.issues.get_mut(&Self::key(repo, number)) {
             issue.milestone = self
                 .milestones
                 .get(repo)
@@ -172,16 +178,16 @@ impl GitHub for FakeGitHub {
         number: u32,
         labels: &[String],
     ) -> Result<(), GitHubError> {
-        if let Some(issue) = self.issues.get_mut(&self.key(repo, number)) {
+        if let Some(issue) = self.issues.get_mut(&Self::key(repo, number)) {
             issue.labels = labels.to_vec();
         }
         self.labels_set
-            .insert(self.key(repo, number), labels.to_vec());
+            .insert(Self::key(repo, number), labels.to_vec());
         Ok(())
     }
 
     async fn close_issue(&mut self, repo: &str, number: u32) -> Result<(), GitHubError> {
-        if let Some(issue) = self.issues.get_mut(&self.key(repo, number)) {
+        if let Some(issue) = self.issues.get_mut(&Self::key(repo, number)) {
             issue.state = "closed".into();
         }
         self.closed_calls.push((repo.to_string(), number));
@@ -194,11 +200,11 @@ impl GitHub for FakeGitHub {
         number: u32,
         body: &str,
     ) -> Result<(), GitHubError> {
-        if let Some(issue) = self.issues.get_mut(&self.key(repo, number)) {
+        if let Some(issue) = self.issues.get_mut(&Self::key(repo, number)) {
             issue.body = body.to_string();
         }
         self.bodies_set
-            .insert(self.key(repo, number), body.to_string());
+            .insert(Self::key(repo, number), body.to_string());
         Ok(())
     }
 
@@ -305,7 +311,7 @@ impl GitHub for FakeGitHub {
 
     async fn get_pull(&mut self, repo: &str, number: u32) -> Result<Pull, GitHubError> {
         self.pulls
-            .get(&self.key(repo, number))
+            .get(&Self::key(repo, number))
             .cloned()
             .ok_or_else(|| GitHubError::Http {
                 status: 404,
@@ -354,7 +360,7 @@ impl GitHub for FakeGitHub {
         self.discussion_categories
             .insert(id.clone(), category.to_string());
         let d = Discussion {
-            id: id.clone(),
+            id,
             number,
             title: title.to_string(),
             body: body.to_string(),
@@ -426,7 +432,7 @@ impl GitHub for FakeGitHub {
     async fn comment(&mut self, repo: &str, number: u32, body: &str) -> Result<(), GitHubError> {
         self.next_comment_id += 1;
         self.comments
-            .entry(self.key(repo, number))
+            .entry(Self::key(repo, number))
             .or_default()
             .push(Comment {
                 id: self.next_comment_id,

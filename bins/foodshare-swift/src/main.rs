@@ -296,7 +296,7 @@ fn cmd_list() -> Result<()> {
             let version = if is_active {
                 version_str.cyan().bold().to_string()
             } else {
-                version_str.clone()
+                version_str
             };
 
             println!(

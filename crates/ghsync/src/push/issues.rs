@@ -31,7 +31,13 @@ pub const REOPEN_REASON: &str = "issue reopened on GitHub (ghsync)";
 /// The note comment posted when a stripped footer is re-appended.
 pub const FOOTER_NOTE: &str = "ghsync: re-appended kanban footer";
 
+#[allow(clippy::missing_panics_doc)]
+#[allow(clippy::too_many_lines)]
 /// Run one push over the given card views. See the module docs.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn push_issues(
     kb: &mut impl Kanban,
     gh: &mut impl GitHub,
@@ -49,9 +55,7 @@ pub async fn push_issues(
 
     for view in sorted {
         let card = &view.card;
-        let status = if let Some(s) = Status::from_kanban(&card.status) {
-            s
-        } else {
+        let Some(status) = Status::from_kanban(&card.status) else {
             report
                 .skipped
                 .push((card.id.clone(), "unknown-status".into()));
@@ -127,9 +131,7 @@ pub async fn push_issues(
                     });
                     continue;
                 };
-                let issue = if let Ok(i) = gh.get_issue(&linked.repo, linked.number).await {
-                    i
-                } else {
+                let Ok(issue) = gh.get_issue(&linked.repo, linked.number).await else {
                     report
                         .skipped
                         .push((card.id.clone(), "issue-missing".into()));

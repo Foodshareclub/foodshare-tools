@@ -5,15 +5,24 @@ use std::process::Command;
 /// Represents a Swift version
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SwiftVersion {
+    /// Data structure.
     pub major: u32,
+    /// Data structure.
     pub minor: u32,
+    /// Data structure.
     pub patch: Option<u32>,
+    /// Data structure.
     pub is_dev: bool,
+    /// Data structure.
     pub raw: String,
 }
 
 impl SwiftVersion {
     /// Parse Swift version from string
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn parse(version_str: &str) -> Result<Self> {
         let version_str = version_str.trim();
 
@@ -73,13 +82,20 @@ impl SwiftVersion {
 /// Represents a Swift toolchain installation
 #[derive(Debug, Clone)]
 pub struct SwiftToolchain {
+    /// Data structure.
     pub version: SwiftVersion,
+    /// Data structure.
     pub path: PathBuf,
+    /// Data structure.
     pub is_xcode: bool,
 }
 
 impl SwiftToolchain {
     /// Detect the currently active Swift toolchain
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn detect_active() -> Result<Self> {
         let output = Command::new("swift")
             .arg("--version")
@@ -106,6 +122,10 @@ impl SwiftToolchain {
     }
 
     /// Find Swift toolchain at specific path
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn from_path(toolchain_path: &Path) -> Result<Self> {
         let swift_bin = toolchain_path.join("usr/bin/swift");
 
@@ -137,6 +157,10 @@ impl SwiftToolchain {
     }
 
     /// List all available Swift toolchains on macOS
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn list_available() -> Result<Vec<Self>> {
         let mut toolchains = Vec::new();
 

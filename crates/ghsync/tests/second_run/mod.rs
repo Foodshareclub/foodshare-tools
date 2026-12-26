@@ -2,6 +2,7 @@
 
 use super::*;
 
+#[allow(clippy::too_many_lines)]
 #[tokio::test]
 async fn second_run_writes_nothing() {
     let dir = tempfile::tempdir().unwrap();
@@ -100,10 +101,7 @@ async fn second_run_writes_nothing() {
     assert_eq!(report.project_id, "PV1_fake");
     // Zero creates of any kind (no category creations possible: they
     // cannot be created via API at all).
-    assert_eq!(
-        gh.created_labels,
-        [] as [(std::string::String, std::string::String); 0]
-    );
+    assert_eq!(gh.created_labels, [] as [(String, String); 0]);
     assert_eq!(gh.milestones["foodshare-tools"].len(), 1);
     // Only the five read calls: find project, fields (ensure), fields
     // (option ids), discussion categories (state-answered by the fake,

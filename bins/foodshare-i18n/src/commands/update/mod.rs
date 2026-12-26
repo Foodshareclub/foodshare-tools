@@ -186,6 +186,7 @@ async fn run_preset_json(locale: &str) -> Result<()> {
 /// Run the update command for multiple locales from inline data
 pub async fn _run_batch(locales: &[String], format: &str) -> Result<()> {
     if format == "json" {
+        #[allow(clippy::used_underscore_items)]
         return _run_batch_json(locales).await;
     }
 

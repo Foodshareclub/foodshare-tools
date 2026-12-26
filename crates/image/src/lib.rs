@@ -7,8 +7,6 @@
 //! - Smart width calculation for file size tiers
 //! - Alpha channel removal
 
-#![warn(missing_docs)]
-
 mod detect;
 mod error;
 mod metadata;

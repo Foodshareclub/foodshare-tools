@@ -21,7 +21,7 @@ pub enum Source {
 
 impl Source {
     /// The state of the run in progress.
-    pub async fn snapshot(&self) -> State {
+    pub(crate) async fn snapshot(&self) -> State {
         match self {
             Self::Local(orchestrator) => orchestrator.snapshot(),
             Self::Remote(client) => client.status().await.unwrap_or_else(State::idle),
@@ -47,7 +47,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(source: Source, workspace: Workspace) -> Self {
+    pub(crate) fn new(source: Source, workspace: Workspace) -> Self {
         Self {
             source,
             workspace,
@@ -62,15 +62,15 @@ impl App {
         }
     }
 
-    pub fn domains() -> [DomainKind; 5] {
+    pub(crate) const fn domains() -> [DomainKind; 5] {
         DomainKind::ALL
     }
 
-    pub fn selected_domain(&self) -> DomainKind {
+    pub(crate) const fn selected_domain(&self) -> DomainKind {
         Self::domains()[self.selected]
     }
 
-    pub fn on_key(&mut self, code: KeyCode) {
+    pub(crate) fn on_key(&mut self, code: KeyCode) {
         match code {
             KeyCode::Char('q') | KeyCode::Esc => {
                 // The run belongs to this process, so it goes with it.
@@ -123,22 +123,22 @@ impl App {
     }
 
     /// Scroll the log pane up.
-    fn scroll_log_up(&mut self, lines: usize) {
+    const fn scroll_log_up(&mut self, lines: usize) {
         self.log_scroll = self.log_scroll.saturating_add(lines);
     }
 
     /// Scroll the log pane down.
-    fn scroll_log_down(&mut self, lines: usize) {
+    const fn scroll_log_down(&mut self, lines: usize) {
         self.log_scroll = self.log_scroll.saturating_sub(lines);
     }
 
     /// Scroll the log pane to the start.
-    fn scroll_log_to_top(&mut self) {
+    const fn scroll_log_to_top(&mut self) {
         self.log_scroll = usize::MAX / 2;
     }
 
     /// Scroll the log pane to the end.
-    fn scroll_log_to_bottom(&mut self) {
+    const fn scroll_log_to_bottom(&mut self) {
         self.log_scroll = 0;
     }
 
@@ -225,7 +225,7 @@ impl App {
     }
 
     /// Refresh the state from the source.
-    pub async fn on_tick(&mut self) {
+    pub(crate) async fn on_tick(&mut self) {
         let snapshot = self.source.snapshot().await;
         if !snapshot.running && self.running {
             self.running = false;

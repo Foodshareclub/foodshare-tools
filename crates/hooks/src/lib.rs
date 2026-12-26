@@ -17,8 +17,6 @@
 //!
 //! See [`secrets`] module for full documentation.
 
-#![warn(missing_docs)]
-
 pub mod commit_msg;
 pub mod migrations;
 pub mod secrets;

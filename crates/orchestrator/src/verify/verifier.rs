@@ -195,7 +195,7 @@ impl Verifier {
             outcomes.push(StageOutcome {
                 label: stage.label(),
                 success,
-                duration_ms: stage_started.elapsed().as_millis() as u64,
+                duration_ms: u64::try_from(stage_started.elapsed().as_millis()).unwrap_or(u64::MAX),
                 error,
             });
             if !success {
@@ -204,7 +204,7 @@ impl Verifier {
         }
 
         let success = outcomes.iter().all(|o| o.success);
-        let duration_ms = started.elapsed().as_millis() as u64;
+        let duration_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
 
         // The verification lands in the same history as a plan's run.
         let record = crate::history::RunRecord {

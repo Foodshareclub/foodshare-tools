@@ -5,12 +5,13 @@ use indicatif::{ProgressBar, ProgressStyle};
 use std::path::PathBuf;
 use walkdir::WalkDir;
 
+#[allow(clippy::needless_pass_by_value)]
 /// Run the analyze command.
 pub fn run(path: PathBuf, json: bool) -> anyhow::Result<()> {
     let mut results = Vec::new();
     let entries: Vec<_> = WalkDir::new(&path)
         .into_iter()
-        .filter_map(std::result::Result::ok)
+        .filter_map(Result::ok)
         .filter(|e| e.file_type().is_file())
         .collect();
 

@@ -42,11 +42,20 @@ static SESSION_ID: std::sync::LazyLock<String> =
     std::sync::LazyLock::new(|| Uuid::new_v4().to_string());
 
 /// Initialize the telemetry system
+///
+/// # Errors
+///
+/// Returns an error when the telemetry registry cannot be created or rendered.
 pub fn init() -> anyhow::Result<()> {
     init_with_config(TelemetryConfig::default())
 }
 
+#[allow(clippy::needless_pass_by_value)]
 /// Initialize with custom configuration
+///
+/// # Errors
+///
+/// Returns an error when the telemetry registry cannot be created or rendered.
 pub fn init_with_config(config: TelemetryConfig) -> anyhow::Result<()> {
     let filter =
         EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(&config.log_level));
@@ -83,6 +92,7 @@ pub fn session_id() -> &'static str {
     &SESSION_ID
 }
 
+#[allow(clippy::struct_excessive_bools)]
 /// Telemetry configuration
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TelemetryConfig {
@@ -240,7 +250,7 @@ mod tests {
     #[test]
     fn test_timer() {
         let timer = Timer::start("test_operation");
-        std::thread::sleep(std::time::Duration::from_millis(10));
+        std::thread::sleep(Duration::from_millis(10));
         let duration = timer.stop();
         assert!(duration.as_millis() >= 10);
     }

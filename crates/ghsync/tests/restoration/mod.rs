@@ -62,7 +62,7 @@ async fn existing_milestone_is_reused_not_duplicated() {
 
     let report = run(&mut kb, &mut gh, &cfg, false).await;
 
-    assert_eq!(report.created, [] as [std::string::String; 0]);
+    assert_eq!(report.created, [] as [String; 0]);
     assert_eq!(gh.milestones["foodshare-tools"].len(), 1);
     assert_eq!(
         gh.issues[&("foodshare-tools".to_string(), n)]

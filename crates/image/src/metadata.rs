@@ -25,19 +25,19 @@ impl ImageMetadata {
 
     /// Check if image is landscape orientation.
     #[must_use]
-    pub fn is_landscape(&self) -> bool {
+    pub const fn is_landscape(&self) -> bool {
         self.width > self.height
     }
 
     /// Check if image is portrait orientation.
     #[must_use]
-    pub fn is_portrait(&self) -> bool {
+    pub const fn is_portrait(&self) -> bool {
         self.height > self.width
     }
 
     /// Check if image is square.
     #[must_use]
-    pub fn is_square(&self) -> bool {
+    pub const fn is_square(&self) -> bool {
         self.width == self.height
     }
 }

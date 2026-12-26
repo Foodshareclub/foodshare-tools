@@ -1,4 +1,12 @@
 //! Audit command - check translation coverage
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use crate::api::ApiClient;
 use crate::config::SUPPORTED_LOCALES;

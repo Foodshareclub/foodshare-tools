@@ -48,6 +48,7 @@ impl Plan {
         plan
     }
 
+    #[allow(clippy::too_many_lines)]
     /// The built-in plan.
     #[must_use]
     fn built_in(workspace: &Workspace, options: Options) -> Self {
@@ -190,7 +191,7 @@ impl Plan {
         }
         // A phase with nothing left in it is not a phase.
         self.phases
-            .retain(|phase| !phase.groups.iter().all(std::vec::Vec::is_empty));
+            .retain(|phase| !phase.groups.iter().all(Vec::is_empty));
     }
 
     /// Give a domain the steps from the configuration file.

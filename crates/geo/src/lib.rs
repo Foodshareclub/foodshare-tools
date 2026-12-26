@@ -50,7 +50,7 @@ impl Coordinate {
     /// * `longitude` - Longitude in degrees (-180 to 180)
     #[inline]
     #[must_use]
-    pub fn new(latitude: f64, longitude: f64) -> Self {
+    pub const fn new(latitude: f64, longitude: f64) -> Self {
         Self {
             latitude,
             longitude,
@@ -69,7 +69,7 @@ impl Coordinate {
 
     /// Converts degrees to radians for internal calculations.
     #[inline]
-    pub(crate) fn to_radians(self) -> (f64, f64) {
+    pub(crate) const fn to_radians(self) -> (f64, f64) {
         (self.latitude.to_radians(), self.longitude.to_radians())
     }
 }

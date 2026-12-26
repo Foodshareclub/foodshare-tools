@@ -2,6 +2,14 @@
 //!
 //! This module determines optimal target widths for images based on their
 //! original file size, following the patterns from the TypeScript implementation.
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use serde::{Deserialize, Serialize};
 
@@ -25,30 +33,30 @@ pub enum SizeTier {
 impl SizeTier {
     /// Determine size tier from file size in bytes.
     #[must_use]
-    pub fn from_bytes(size: usize) -> Self {
+    pub const fn from_bytes(size: usize) -> Self {
         const KB: usize = 1024;
         const MB: usize = 1024 * KB;
 
         match size {
-            s if s < 200 * KB => SizeTier::Tiny,
-            s if s < 500 * KB => SizeTier::Small,
-            s if s < MB => SizeTier::Medium,
-            s if s < 2 * MB => SizeTier::Large,
-            s if s < 5 * MB => SizeTier::ExtraLarge,
-            _ => SizeTier::Huge,
+            s if s < 200 * KB => Self::Tiny,
+            s if s < 500 * KB => Self::Small,
+            s if s < MB => Self::Medium,
+            s if s < 2 * MB => Self::Large,
+            s if s < 5 * MB => Self::ExtraLarge,
+            _ => Self::Huge,
         }
     }
 
     /// Get recommended target width for this tier.
     #[must_use]
-    pub fn target_width(&self) -> u32 {
+    pub const fn target_width(&self) -> u32 {
         match self {
-            SizeTier::Tiny => 0, // No resize needed
-            SizeTier::Small => 1200,
-            SizeTier::Medium => 1000,
-            SizeTier::Large => 800,
-            SizeTier::ExtraLarge => 600,
-            SizeTier::Huge => 500,
+            Self::Tiny => 0, // No resize needed
+            Self::Small => 1200,
+            Self::Medium => 1000,
+            Self::Large => 800,
+            Self::ExtraLarge => 600,
+            Self::Huge => 500,
         }
     }
 }
@@ -76,7 +84,11 @@ impl SizeTier {
 /// assert_eq!(target, 0);
 /// ```
 #[must_use]
-pub fn calculate_target_width(size_bytes: usize, current_width: u32, current_height: u32) -> u32 {
+pub const fn calculate_target_width(
+    size_bytes: usize,
+    current_width: u32,
+    current_height: u32,
+) -> u32 {
     let tier = SizeTier::from_bytes(size_bytes);
     let target = tier.target_width();
 

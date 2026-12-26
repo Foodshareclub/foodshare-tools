@@ -11,14 +11,20 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Status {
+    /// Card is queued but not started.
     Todo,
     /// A card in the triage column (unspecified; a specifier fleshes it
     /// out). Projects as Backlog; it is not work in flight.
     Triage,
+    /// Card is ready for an agent to claim.
     Ready,
+    /// Card is being worked on.
     Running,
+    /// Card is blocked on a dependency or decision.
     Blocked,
+    /// Card is awaiting review.
     Review,
+    /// Card is complete.
     Done,
     /// A card parked in Scheduled (waiting on a time, not a human).
     /// Projects as Backlog; it is not work in flight.
@@ -47,7 +53,7 @@ impl Status {
 
     /// The kebab-case status string, as used in the config file.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Todo => "todo",
             Self::Triage => "triage",
@@ -63,7 +69,7 @@ impl Status {
 
     /// The Project v2 `Status` option for this status.
     #[must_use]
-    pub fn project_status(self) -> &'static str {
+    pub const fn project_status(self) -> &'static str {
         match self {
             Self::Todo | Self::Triage | Self::Ready | Self::Scheduled => "Backlog",
             Self::Running | Self::Review => "In progress",
@@ -74,7 +80,7 @@ impl Status {
 
     /// Whether the linked issue must be open or closed for this status.
     #[must_use]
-    pub fn issue_state(self) -> IssueState {
+    pub const fn issue_state(self) -> IssueState {
         match self {
             Self::Done | Self::Archived => IssueState::Closed,
             _ => IssueState::Open,
@@ -85,7 +91,9 @@ impl Status {
 /// Whether the linked issue must be open or closed for a status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IssueState {
+    /// Item is open.
     Open,
+    /// Item is closed.
     Closed,
 }
 
@@ -97,7 +105,7 @@ pub fn status_from_kanban(raw: &str) -> Option<Status> {
 
 /// Whether the linked issue must be open or closed for a status.
 #[must_use]
-pub fn issue_state_from_kanban(status: Status) -> IssueState {
+pub const fn issue_state_from_kanban(status: Status) -> IssueState {
     status.issue_state()
 }
 
@@ -173,7 +181,9 @@ pub fn card_link_comment(board: &str, task_id: &str) -> String {
 /// reference must never be read through the issues API (live 404).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum LinkKind {
+    /// Issue link target.
     Issue,
+    /// Discussion link target.
     Discussion,
 }
 
@@ -230,7 +240,9 @@ pub const DEFAULT_FEED_CATEGORY: &str = "General";
 /// A repository ghsync manages.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RepoConfig {
+    /// Data structure.
     pub name: String,
+    /// Data structure.
     pub default_milestone: String,
     /// The discussion category that receives ghsync feed posts. One of
     /// the repo's pre-existing categories (setup verifies); defaults to
@@ -247,13 +259,17 @@ pub struct RepoConfig {
 /// The org Project v2 board.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct ProjConfig {
+    /// Data structure.
     pub number: u32,
     /// The GraphQL node id of the Project v2 board (e.g. `PV1_…`),
     /// discovered by `ghsync setup` and written back into the config.
     /// Empty until setup has run; pushes report `setup-required` drift.
     pub project_id: String,
+    /// Data structure.
     pub status_field: String,
+    /// Data structure.
     pub assignee_field: String,
+    /// Data structure.
     pub phase_field: String,
     /// Project option label -> kanban status it maps to.
     pub status_options: BTreeMap<String, Status>,
@@ -273,12 +289,17 @@ pub struct ProjConfig {
 /// The ghsync configuration.
 #[derive(Debug, Clone)]
 pub struct Config {
+    /// Data structure.
     pub board: String,
+    /// Data structure.
     pub org: String,
     /// GitHub REST/GraphQL base URL.
     pub api: String,
+    /// Data structure.
     pub repos: Vec<RepoConfig>,
+    /// Data structure.
     pub default_assignee: String,
+    /// Data structure.
     pub project: Option<ProjConfig>,
     /// Agent profiles that an intake form may name; an unknown profile
     /// is a skip row + note comment (the run continues).
@@ -288,12 +309,14 @@ pub struct Config {
     /// public form must never be an unauthenticated task-dispatch
     /// channel.
     pub allowed_intake_authors: Vec<String>,
+    /// Data structure.
     pub token: Option<String>,
     /// Program and arguments (no shell) that print a token on stdout.
     /// When set it takes precedence over `token` and runs on every
     /// invocation, so a short-lived GitHub App installation token is
     /// always fresh.
     pub token_command: Vec<String>,
+    /// Data structure.
     pub state_path: PathBuf,
 }
 

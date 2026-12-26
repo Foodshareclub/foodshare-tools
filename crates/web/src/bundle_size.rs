@@ -1,6 +1,14 @@
 //! Bundle size analysis
 //!
 //! Analyzes Next.js build output for bundle sizes.
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use anyhow::Result;
 use owo_colors::OwoColorize;
@@ -32,6 +40,10 @@ pub struct BundleAnalysis {
 }
 
 /// Analyze Next.js build output
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read or parsed.
 pub fn analyze_nextjs_build(build_dir: &Path) -> Result<BundleAnalysis> {
     let mut bundles = Vec::new();
     let mut total_size = 0u64;
@@ -49,7 +61,9 @@ pub fn analyze_nextjs_build(build_dir: &Path) -> Result<BundleAnalysis> {
                 total_size += size;
 
                 bundles.push(BundleInfo {
-                    name: path.file_name().unwrap().to_string_lossy().to_string(),
+                    name: path
+                        .file_name()
+                        .map_or_else(String::new, |n| n.to_string_lossy().into_owned()),
                     size,
                     gzip_size: None, // Would need to actually gzip to get this
                 });

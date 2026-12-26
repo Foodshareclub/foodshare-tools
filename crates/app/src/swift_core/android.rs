@@ -5,7 +5,12 @@ use foodshare_core::error::Result;
 use owo_colors::OwoColorize;
 use std::path::{Path, PathBuf};
 
+#[allow(clippy::missing_panics_doc)]
 /// Copy built libraries to Android project
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn copy_to_android_project(output_dir: &Path, android_project_dir: &Path) -> Result<()> {
     let jni_libs_dir = android_project_dir.join("app/src/main/jniLibs");
     std::fs::create_dir_all(&jni_libs_dir)?;

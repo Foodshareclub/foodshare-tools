@@ -43,6 +43,7 @@ pub struct LocaleInfo {
     pub rtl: bool,
 }
 
+#[allow(clippy::too_many_lines)]
 /// Get all locale metadata
 pub fn get_locale_info() -> Vec<LocaleInfo> {
     vec![

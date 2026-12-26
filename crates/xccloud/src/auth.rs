@@ -158,6 +158,10 @@ pub fn key_id_from_file_name(name: &str) -> Option<String> {
 }
 
 /// Sign a token for the App Store Connect API.
+///
+/// # Errors
+///
+/// Returns an error when the App Store Connect request fails or the response is invalid.
 pub fn create_token(credentials: &Credentials, now: i64) -> Result<String, String> {
     let header = TokenHeader {
         alg: "ES256".to_string(),
@@ -301,22 +305,16 @@ mod tests {
         let parts: Vec<&str> = token.split('.').collect();
         assert_eq!(parts.len(), 3);
 
-        let header: TokenHeader = serde_json::from_slice(
-            &base64::engine::general_purpose::URL_SAFE_NO_PAD
-                .decode(parts[0])
-                .expect("header"),
-        )
-        .expect("header json");
+        let header: TokenHeader =
+            serde_json::from_slice(&URL_SAFE_NO_PAD.decode(parts[0]).expect("header"))
+                .expect("header json");
         assert_eq!(header.alg, "ES256");
         assert_eq!(header.kid, "ABC123");
         assert_eq!(header.typ, "JWT");
 
-        let claims: TokenClaims = serde_json::from_slice(
-            &base64::engine::general_purpose::URL_SAFE_NO_PAD
-                .decode(parts[1])
-                .expect("claims"),
-        )
-        .expect("claims json");
+        let claims: TokenClaims =
+            serde_json::from_slice(&URL_SAFE_NO_PAD.decode(parts[1]).expect("claims"))
+                .expect("claims json");
         assert_eq!(claims.iss, "issuer");
         assert_eq!(claims.aud, AUDIENCE);
         assert_eq!(claims.exp, 1_700_000_000 + TOKEN_LIFETIME_SECS);
@@ -333,9 +331,7 @@ mod tests {
         let token = create_token(&credentials, 1_700_000_000).expect("token");
         let parts: Vec<&str> = token.split('.').collect();
 
-        let signature_bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
-            .decode(parts[2])
-            .expect("signature");
+        let signature_bytes = URL_SAFE_NO_PAD.decode(parts[2]).expect("signature");
         // ES256 in a JSON Web Token carries the raw pair, not DER.
         assert_eq!(signature_bytes.len(), 64);
 

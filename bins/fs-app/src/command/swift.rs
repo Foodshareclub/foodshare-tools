@@ -139,6 +139,7 @@ pub(crate) fn run_swift_java(action: &str, config: &Config) -> i32 {
     }
 }
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
     use fs_app::swift_core::{self, BuildConfig, SwiftAndroidTarget};
     use owo_colors::OwoColorize;

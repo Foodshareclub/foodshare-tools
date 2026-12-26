@@ -360,7 +360,7 @@ mod tests {
             insertions: 20,
             deletions: 10,
         };
-        let cloned = stats.clone();
+        let cloned = stats;
         assert_eq!(cloned.files_changed, 3);
         assert_eq!(cloned.insertions, 20);
         assert_eq!(cloned.deletions, 10);

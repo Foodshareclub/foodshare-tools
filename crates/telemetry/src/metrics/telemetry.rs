@@ -47,7 +47,7 @@ impl Telemetry {
 
     /// The underlying Prometheus registry.
     #[must_use]
-    pub fn registry(&self) -> &Registry {
+    pub const fn registry(&self) -> &Registry {
         &self.registry
     }
 
@@ -96,7 +96,7 @@ impl Telemetry {
     pub fn gauge(&self, name: &str, value: u64) {
         let mut metrics = self.write_metrics();
         match metrics.get(name) {
-            Some(Entry::Gauge(gauge)) => gauge.set(value as i64),
+            Some(Entry::Gauge(gauge)) => gauge.set(i64::try_from(value).unwrap_or(i64::MAX)),
             Some(_) => {
                 tracing::warn!(
                     metric = name,
@@ -112,7 +112,7 @@ impl Telemetry {
                     tracing::warn!(metric = name, error = %e, "gauge registration failed");
                     return;
                 }
-                gauge.set(value as i64);
+                gauge.set(i64::try_from(value).unwrap_or(i64::MAX));
                 metrics.insert(name.to_string(), Entry::Gauge(gauge));
             }
         }
@@ -164,7 +164,9 @@ impl Telemetry {
         self.read_metrics()
             .iter()
             .filter_map(|(name, metric)| match metric {
-                Entry::Gauge(gauge) => Some((name.clone(), gauge.get().max(0) as u64)),
+                Entry::Gauge(gauge) => {
+                    Some((name.clone(), u64::try_from(gauge.get().max(0)).unwrap_or(0)))
+                }
                 _ => None,
             })
             .collect()
@@ -187,6 +189,10 @@ impl Telemetry {
     /// The labels are the dimensions the metric is broken down by — a
     /// route, a method, a status. The vector is kept, so the caller can
     /// hold on to it and record against it without a lookup.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the telemetry registry cannot be created or rendered.
     pub fn counter_with_labels(
         &self,
         name: &str,
@@ -212,6 +218,10 @@ impl Telemetry {
     }
 
     /// A histogram with labels, created on first use.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the telemetry registry cannot be created or rendered.
     pub fn histogram_with_labels(
         &self,
         name: &str,
@@ -244,6 +254,10 @@ impl Telemetry {
     ///
     /// The route is a template, not a concrete path: a path with a
     /// parameter in it would otherwise make one label per request.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the telemetry registry cannot be created or rendered.
     pub fn observe_http(
         &self,
         service: &str,

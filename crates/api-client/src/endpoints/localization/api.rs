@@ -24,7 +24,7 @@ pub struct LocalizationApi {
 
 impl LocalizationApi {
     /// Create a new localization API interface
-    pub(crate) fn new(client: FoodshareClient) -> Self {
+    pub(crate) const fn new(client: FoodshareClient) -> Self {
         Self { client }
     }
 
@@ -39,7 +39,7 @@ impl LocalizationApi {
 
     /// Get UI string bundles (simple, fast)
     ///
-    /// GET /localization?locale=<locale>
+    /// `GET /localization?locale=<locale>`
     ///
     /// # Errors
     ///
@@ -51,7 +51,7 @@ impl LocalizationApi {
 
     /// Get UI strings with delta sync and user context
     ///
-    /// GET /localization/translations?locale=<locale>&platform=ios
+    /// `GET /localization/translations?locale=<locale>&platform=ios`
     ///
     /// # Errors
     ///
@@ -140,7 +140,7 @@ impl LocalizationApi {
 
     /// Audit untranslated UI strings
     ///
-    /// GET /localization/audit?locale=<locale>&limit=<limit>
+    /// `GET /localization/audit?locale=<locale>&limit=<limit>`
     ///
     /// # Errors
     ///

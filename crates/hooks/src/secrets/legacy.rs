@@ -92,6 +92,10 @@ pub fn scan_content_with_entropy(
 }
 
 /// Legacy: Scan a file for secrets.
+///
+/// # Errors
+///
+/// Returns an error when the check fails or the configuration cannot be parsed.
 pub fn scan_file(path: &Path, config: &SecretsConfig) -> anyhow::Result<Vec<SecretMatch>> {
     let file_str = path.to_string_lossy();
 
@@ -150,7 +154,7 @@ pub fn scan_files_with_stats(
 /// credential convention: a line that declares itself
 /// fake/dummy/example/placeholder/redacted is a fixture, not a leak.
 /// Fixture paths (the secret-scanner crate's own test files and
-/// pattern-definition modules, see [`super::fixtures`]) are skipped
+/// pattern-definition modules, see `super::fixtures`) are skipped
 /// wholesale; every other file is scanned as before, minus fixture-marked
 /// lines.
 ///

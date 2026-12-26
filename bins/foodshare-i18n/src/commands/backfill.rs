@@ -15,7 +15,9 @@ use tokio::time::sleep;
 #[derive(Debug, Deserialize)]
 struct Post {
     id: i64,
+    #[allow(clippy::struct_field_names)]
     post_name: String,
+    #[allow(clippy::struct_field_names)]
     post_description: Option<String>,
 }
 
@@ -185,7 +187,8 @@ async fn fetch_active_posts(
     );
 
     if let Some(l) = limit {
-        url.push_str(&format!("&limit={l}"));
+        url.push_str("&limit=");
+        url.push_str(&l.to_string());
     }
 
     let response = client

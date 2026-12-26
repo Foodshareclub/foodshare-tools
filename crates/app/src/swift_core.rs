@@ -17,12 +17,12 @@
 //! ```
 //!
 //! Layout:
-//! - [`targets`] — [`SwiftAndroidTarget`] and the [`DEFAULT_API_LEVEL`].
-//! - [`types`] — [`BuildConfig`] and [`BuildResult`].
-//! - [`prerequisites`] — the prerequisite check.
-//! - [`builders`] — the Swift build steps.
-//! - [`android`] — the Android-project helpers.
-//! - [`entry`] — the setup instructions and the `build_android` driver.
+//! - `targets` — [`SwiftAndroidTarget`] and the [`DEFAULT_API_LEVEL`].
+//! - `types` — [`BuildConfig`] and [`BuildResult`].
+//! - `prerequisites` — the prerequisite check.
+//! - `builders` — the Swift build steps.
+//! - `android` — the Android-project helpers.
+//! - `entry` — the setup instructions and the `build_android` driver.
 //!
 //! This file is the facade: it re-exports everything the old single-module
 //! file exposed so `crate::swift_core::{...}` keeps working unchanged.
