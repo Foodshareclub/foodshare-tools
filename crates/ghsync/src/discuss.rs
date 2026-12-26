@@ -92,6 +92,10 @@ pub fn verdict_for(view: &CardView) -> Option<&'static str> {
 }
 
 /// Run the feed over every linked card with a verdict.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn post_feed(
     gh: &mut impl GitHub,
     cfg: &Config,
@@ -176,6 +180,10 @@ pub struct DiscussionIntakeReport {
 
 /// Run intake over discussions labeled `intake` in every configured
 /// repo (gated on setup-recorded Discussions + label support).
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn intake_discussions(
     kb: &mut impl Kanban,
     gh: &mut impl GitHub,
@@ -240,7 +248,8 @@ pub async fn intake_discussions(
             if !body.ends_with('\n') {
                 body.push('\n');
             }
-            body.push_str(&format!("\n{link}"));
+            body.push('\n');
+            body.push_str(&link);
             let key = format!("ghd-{}-{}-{}", cfg.org, repo.name, d.number);
             let card = kb
                 .create(

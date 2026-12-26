@@ -121,6 +121,10 @@ static PATTERNS: std::sync::LazyLock<Vec<SecurityPattern>> = std::sync::LazyLock
 });
 
 /// Scan a file for security issues
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read or parsed.
 pub fn scan_file(path: &Path) -> anyhow::Result<Vec<SecurityFinding>> {
     let content = std::fs::read_to_string(path)?;
     let file_str = path.to_string_lossy().to_string();
@@ -146,6 +150,10 @@ pub fn scan_file(path: &Path) -> anyhow::Result<Vec<SecurityFinding>> {
 }
 
 /// Scan multiple files
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read or parsed.
 pub fn scan_files(paths: &[std::path::PathBuf]) -> anyhow::Result<Vec<SecurityFinding>> {
     let mut all_findings = Vec::new();
 

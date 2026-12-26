@@ -2,6 +2,14 @@
 //!
 //! This module determines optimal target widths for images based on their
 //! original file size, following the patterns from the TypeScript implementation.
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use serde::{Deserialize, Serialize};
 

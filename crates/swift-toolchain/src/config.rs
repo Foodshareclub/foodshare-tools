@@ -11,6 +11,10 @@ pub struct SwiftConfig {
 
 impl SwiftConfig {
     /// Load configuration from .swift-version file
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn from_swift_version_file(project_root: &Path) -> Result<Self> {
         let swift_version_file = project_root.join(".swift-version");
 

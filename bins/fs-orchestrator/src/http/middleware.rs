@@ -88,6 +88,7 @@ pub(crate) fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     foodshare_crypto::constant_time_compare(a, b)
 }
 
+#[allow(clippy::needless_pass_by_value)]
 /// Turn a panic into a 500 rather than a dead process.
 pub(crate) fn panic_response(panic: Box<dyn std::any::Any + Send + 'static>) -> Response {
     let detail = panic

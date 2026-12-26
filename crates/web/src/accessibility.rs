@@ -75,6 +75,10 @@ static PATTERNS: std::sync::LazyLock<Vec<A11yPattern>> = std::sync::LazyLock::ne
 });
 
 /// Check a file for a11y issues
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read or parsed.
 pub fn check_file(path: &Path) -> anyhow::Result<Vec<A11yIssue>> {
     let content = std::fs::read_to_string(path)?;
     let file_str = path.to_string_lossy().to_string();
@@ -105,6 +109,10 @@ pub fn check_file(path: &Path) -> anyhow::Result<Vec<A11yIssue>> {
 }
 
 /// Check multiple files
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read or parsed.
 pub fn check_files(paths: &[std::path::PathBuf]) -> anyhow::Result<Vec<A11yIssue>> {
     let mut all_issues = Vec::new();
 

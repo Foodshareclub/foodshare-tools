@@ -7,7 +7,7 @@ use std::hint::black_box;
 
 fn bench_totp_generation(c: &mut Criterion) {
     let secret = b"12345678901234567890";
-    let timestamp = 1724790000;
+    let timestamp = 1_724_790_000;
 
     c.bench_function("totp_generate_token", |bencher| {
         bencher.iter(|| {
@@ -25,7 +25,7 @@ fn bench_totp_generation(c: &mut Criterion) {
 fn bench_totp_verification(c: &mut Criterion) {
     let secret = b"12345678901234567890";
     let code = "123456";
-    let timestamp = 1724790000;
+    let timestamp = 1_724_790_000;
 
     c.bench_function("totp_verify_with_window", |bencher| {
         bencher.iter(|| {
@@ -41,7 +41,7 @@ fn bench_totp_verification(c: &mut Criterion) {
 
 fn bench_hmac_sha256(c: &mut Criterion) {
     let key = b"webhook_secret_key_production_long_secret";
-    let payload = br#"{"event":"listing.created","id":"uuid-1234","user_id":"uuid-5678","timestamp":1724790000}"#;
+    let payload = br#"{"event":"listing.created","id":"uuid-1234","user_id":"uuid-5678","timestamp":1_724_790_000}"#;
 
     c.bench_function("hmac_sha256_hex", |bencher| {
         bencher.iter(|| hmac_sha256(black_box(key), black_box(payload)));

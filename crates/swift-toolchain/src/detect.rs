@@ -14,6 +14,10 @@ pub struct SwiftVersion {
 
 impl SwiftVersion {
     /// Parse Swift version from string
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn parse(version_str: &str) -> Result<Self> {
         let version_str = version_str.trim();
 
@@ -80,6 +84,10 @@ pub struct SwiftToolchain {
 
 impl SwiftToolchain {
     /// Detect the currently active Swift toolchain
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn detect_active() -> Result<Self> {
         let output = Command::new("swift")
             .arg("--version")
@@ -106,6 +114,10 @@ impl SwiftToolchain {
     }
 
     /// Find Swift toolchain at specific path
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn from_path(toolchain_path: &Path) -> Result<Self> {
         let swift_bin = toolchain_path.join("usr/bin/swift");
 
@@ -137,6 +149,10 @@ impl SwiftToolchain {
     }
 
     /// List all available Swift toolchains on macOS
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn list_available() -> Result<Vec<Self>> {
         let mut toolchains = Vec::new();
 

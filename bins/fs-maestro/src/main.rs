@@ -179,9 +179,7 @@ async fn run_on(
     extra_args: &[String],
     device_id: Option<&str>,
 ) -> i32 {
-    let target = if let Some(target) = device::resolve(device_id) {
-        target
-    } else {
+    let Some(target) = device::resolve(device_id) else {
         println!("⚠️ No booted simulator or connected device found.");
         return 1;
     };
@@ -209,9 +207,7 @@ async fn report(maestro_dir: &Path, format: &str, device_id: Option<&str>) -> i3
     let extension = format.to_lowercase();
     let out_file = reports_dir.join(format!("report.{extension}"));
 
-    let target = if let Some(target) = device::resolve(device_id) {
-        target
-    } else {
+    let Some(target) = device::resolve(device_id) else {
         println!("⚠️ No booted simulator or connected device found.");
         return 1;
     };

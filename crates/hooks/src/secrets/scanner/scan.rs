@@ -14,6 +14,7 @@ use super::super::util::{mask_secret, truncate_line};
 use super::SecretScanner;
 
 impl SecretScanner {
+    #[allow(clippy::too_many_lines)]
     /// Scan content string and return findings.
     #[must_use]
     pub fn scan_str(&self, content: &str, file_name: &str) -> ScanOutput {
@@ -224,7 +225,7 @@ impl SecretScanner {
 
         // Update stats
         output.stats.findings_count = output.findings.len();
-        output.stats.duration_ms = start.elapsed().as_millis() as u64;
+        output.stats.duration_ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
 
         for finding in &output.findings {
             *output
@@ -289,7 +290,7 @@ impl SecretScanner {
             output.merge(result);
         }
 
-        output.stats.duration_ms = start.elapsed().as_millis() as u64;
+        output.stats.duration_ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
         output.stats.pattern_version = PATTERN_VERSION.to_string();
 
         output

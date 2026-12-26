@@ -32,6 +32,10 @@ pub struct MigrationsCheck {
 }
 
 /// Check for migration files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the check fails or the configuration cannot be parsed.
 pub fn check_migrations(
     migrations_dir: &Path,
     check_uncommitted: bool,

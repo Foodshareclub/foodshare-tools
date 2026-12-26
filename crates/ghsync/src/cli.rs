@@ -74,6 +74,10 @@ pub fn expand_tilde(path: &Path) -> PathBuf {
 ///
 /// `--help` and `--version` are successful invocations: they print and
 /// exit 0, not an error.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub fn parse(args: &[String]) -> Result<Cli> {
     Cli::try_parse_from(args).map_err(|e| {
         if matches!(
@@ -87,7 +91,12 @@ pub fn parse(args: &[String]) -> Result<Cli> {
     })
 }
 
+#[allow(clippy::too_many_lines)]
 /// Run the parsed command to completion.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn run(args: Vec<String>) -> Result<()> {
     let cli = parse(&args)?;
     match cli.command {

@@ -21,6 +21,10 @@ pub struct ValidationResult {
 }
 
 /// Validate a commit message file
+///
+/// # Errors
+///
+/// Returns an error when the check fails or the configuration cannot be parsed.
 pub fn validate_commit_message(
     file: &Path,
     config: &CommitMsgConfig,

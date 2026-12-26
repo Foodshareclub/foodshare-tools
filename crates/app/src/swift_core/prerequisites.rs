@@ -6,6 +6,10 @@ use owo_colors::OwoColorize;
 use std::path::PathBuf;
 
 /// Check prerequisites for building Swift for Android
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn check_prerequisites() -> Result<PrerequisiteStatus> {
     let mut status = PrerequisiteStatus::default();
 

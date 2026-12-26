@@ -21,6 +21,7 @@ pub enum DepsAction {
     },
 }
 
+#[allow(clippy::needless_pass_by_value)]
 pub(crate) fn run_deps(action: DepsAction) -> i32 {
     use fs_app::swift_tools;
 

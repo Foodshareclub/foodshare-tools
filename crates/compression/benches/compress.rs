@@ -13,7 +13,7 @@ fn generate_test_data(size: usize) -> Vec<u8> {
 fn bench_compression(c: &mut Criterion) {
     let mut group = c.benchmark_group("compression");
 
-    for size in &[1024, 10240, 102400] {
+    for size in &[1_024, 10_240, 102_400] {
         let data = generate_test_data(*size);
 
         group.bench_with_input(BenchmarkId::new("brotli", size), &data, |b, data| {

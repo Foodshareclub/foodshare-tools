@@ -48,6 +48,7 @@ impl Plan {
         plan
     }
 
+    #[allow(clippy::too_many_lines)]
     /// The built-in plan.
     #[must_use]
     fn built_in(workspace: &Workspace, options: Options) -> Self {

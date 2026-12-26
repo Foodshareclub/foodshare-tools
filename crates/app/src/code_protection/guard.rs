@@ -15,6 +15,10 @@ pub struct CommitGuard {
 
 impl CommitGuard {
     /// Create a new `CommitGuard` instance for the current repository
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn new() -> Result<Self> {
         Ok(Self {
             repo: GitRepo::open_current()?,
@@ -22,12 +26,16 @@ impl CommitGuard {
     }
 
     /// Show what will be committed
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn show_pending_commit(&self) -> Result<PendingCommit> {
         let staged = self.repo.staged_files()?;
         let mut files = Vec::new();
 
         for path in &staged {
-            let diff = self.get_staged_diff(path)?;
+            let diff = Self::get_staged_diff(path)?;
             files.push(StagedFile {
                 path: path.clone(),
                 insertions: diff.insertions,
@@ -47,7 +55,7 @@ impl CommitGuard {
         })
     }
 
-    fn get_staged_diff(&self, path: &Path) -> Result<FileDiffStats> {
+    fn get_staged_diff(path: &Path) -> Result<FileDiffStats> {
         let result = run_command(
             "git",
             &["diff", "--cached", "--numstat", &path.to_string_lossy()],
@@ -76,6 +84,10 @@ impl CommitGuard {
     }
 
     /// Verify the commit after it's made
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn verify_last_commit(&self) -> Result<CommitVerification> {
         let result = run_command("git", &["log", "-1", "--stat", "--format=%H%n%s"])?;
         let lines: Vec<&str> = result.stdout.lines().collect();
@@ -160,6 +172,10 @@ pub struct PushGuard {
 
 impl PushGuard {
     /// Create a new `PushGuard` instance for the current repository
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn new() -> Result<Self> {
         Ok(Self {
             _repo: GitRepo::open_current()?,
@@ -167,6 +183,10 @@ impl PushGuard {
     }
 
     /// Show what will be pushed
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn show_pending_push(&self, remote: &str, branch: &str) -> Result<PendingPush> {
         // Get commits that will be pushed
         let result = run_command(

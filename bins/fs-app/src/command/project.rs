@@ -68,6 +68,7 @@ pub enum ProjectAction {
     },
 }
 
+#[allow(clippy::ref_option)]
 /// The Xcode project to work on, from the configuration.
 pub(crate) fn project_path_of(project: &Option<PathBuf>, config: &Config) -> PathBuf {
     project.clone().unwrap_or_else(|| {
@@ -75,6 +76,7 @@ pub(crate) fn project_path_of(project: &Option<PathBuf>, config: &Config) -> Pat
     })
 }
 
+#[allow(clippy::ref_option)]
 /// The build target to work on, from the configuration.
 pub(crate) fn project_target_of(target: &Option<String>, config: &Config) -> String {
     target
@@ -82,6 +84,7 @@ pub(crate) fn project_target_of(target: &Option<String>, config: &Config) -> Str
         .unwrap_or_else(|| config.schema.general.project_name.clone())
 }
 
+#[allow(clippy::ref_option)]
 /// The source directory to work on, from the configuration.
 pub(crate) fn project_source_dir_of(source_dir: &Option<String>, config: &Config) -> String {
     source_dir
@@ -89,6 +92,7 @@ pub(crate) fn project_source_dir_of(source_dir: &Option<String>, config: &Config
         .unwrap_or_else(|| config.schema.general.source_dir.clone())
 }
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
     use fs_app::xcodeproj::XcodeProject;
     use owo_colors::OwoColorize;

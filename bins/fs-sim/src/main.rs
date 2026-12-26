@@ -22,6 +22,7 @@ use foodshare_core::workspace::Workspace;
 use fs_app::build::{Configuration, Layout};
 use fs_app::sim_flow::{self, SimulatorDevice};
 
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Parser, Debug)]
 #[command(name = "fs-sim", version, about = "FoodShare simulator runner")]
 struct Cli {

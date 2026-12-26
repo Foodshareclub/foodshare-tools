@@ -96,9 +96,8 @@ impl FileType {
             FileType::ObjC => "sourcecode.c.objc",
             FileType::Metal => "sourcecode.metal",
             FileType::Header => "sourcecode.c.h",
-            FileType::Resource => "file",
+            FileType::Resource | FileType::Unknown => "file",
             FileType::Framework => "wrapper.framework",
-            FileType::Unknown => "file",
         }
     }
 

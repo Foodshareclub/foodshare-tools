@@ -203,7 +203,7 @@ async fn run_json(client: &ApiClient, detailed: bool) -> Result<()> {
             name: "bff".to_string(),
             status: "ok".to_string(),
             version: Some(info.version),
-            response_time_ms: Some(elapsed.as_millis() as u64),
+            response_time_ms: Some(u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)),
             features: None,
         });
     } else {
@@ -228,7 +228,7 @@ async fn run_json(client: &ApiClient, detailed: bool) -> Result<()> {
             name: "get-translations".to_string(),
             status: health.status,
             version: Some(health.version),
-            response_time_ms: Some(elapsed.as_millis() as u64),
+            response_time_ms: Some(u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)),
             features: if detailed { Some(features) } else { None },
         });
     } else {

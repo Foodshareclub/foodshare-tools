@@ -229,14 +229,14 @@ impl RealKanban {
     async fn run_json(&mut self, subcommand: &[&str]) -> Result<serde_json::Value, KanbanError> {
         let output = self.run(subcommand, true).await?;
         if !output.status.success() {
-            return Err(self.map_failure(subcommand, &output));
+            return Err(Self::map_failure(subcommand, &output));
         }
         parse_json(&output, subcommand)
     }
 }
 
 impl RealKanban {
-    fn map_failure(&self, subcommand: &[&str], output: &std::process::Output) -> KanbanError {
+    fn map_failure(subcommand: &[&str], output: &std::process::Output) -> KanbanError {
         let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
         let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
         let text = format!("{stderr}{stdout}");
@@ -403,7 +403,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["comment", task_id, text];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["comment"], &output));
+            return Err(Self::map_failure(&["comment"], &output));
         }
         Ok(())
     }
@@ -412,7 +412,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["block", task_id, reason, "--kind", kind];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["block"], &output));
+            return Err(Self::map_failure(&["block"], &output));
         }
         Ok(())
     }
@@ -421,7 +421,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["unblock", task_id, "--reason", reason];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["unblock"], &output));
+            return Err(Self::map_failure(&["unblock"], &output));
         }
         Ok(())
     }
@@ -430,7 +430,7 @@ impl Kanban for RealKanban {
         let args: Vec<&str> = vec!["complete", task_id, "--summary", summary];
         let output = self.run(&args, false).await?;
         if !output.status.success() {
-            return Err(self.map_failure(&["complete"], &output));
+            return Err(Self::map_failure(&["complete"], &output));
         }
         Ok(())
     }

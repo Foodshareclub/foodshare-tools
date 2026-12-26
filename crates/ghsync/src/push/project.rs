@@ -42,6 +42,10 @@ impl Cursor {
     /// Save atomically (fresh temp file + rename) so a killed run can
     /// never leave a torn cursor behind, and the temp name is never
     /// predictable.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a GitHub request fails or the response cannot be decoded.
     pub fn save(&self, path: &Path) -> Result<()> {
         let dir = path.parent().filter(|p| !p.as_os_str().is_empty());
         let mut tmp = match dir {
@@ -74,6 +78,7 @@ impl Cursor {
     }
 }
 
+#[allow(clippy::too_many_lines)]
 /// Push the project fields (Status/Assignee/Phase) for every linked card
 /// (part 2).
 ///
@@ -82,6 +87,10 @@ impl Cursor {
 /// entry) reads the current value once via the GraphQL node query and
 /// records it — a matching read costs no write. Steady state therefore
 /// costs zero GraphQL calls at all.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn push_project_fields(
     gh: &mut impl GitHub,
     cfg: &Config,
@@ -121,9 +130,7 @@ pub async fn push_project_fields(
             ));
             continue;
         }
-        let status = if let Some(s) = Status::from_kanban(&card.status) {
-            s
-        } else {
+        let Some(status) = Status::from_kanban(&card.status) else {
             report
                 .skipped
                 .push((card.id.clone(), "unknown-status".into()));

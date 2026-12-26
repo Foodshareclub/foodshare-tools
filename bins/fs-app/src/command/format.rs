@@ -8,6 +8,8 @@ use foodshare_core::error::exit_codes;
 use owo_colors::OwoColorize;
 use std::path::PathBuf;
 
+#[allow(clippy::fn_params_excessive_bools)]
+#[allow(clippy::too_many_lines)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_format(
     files: &[PathBuf],

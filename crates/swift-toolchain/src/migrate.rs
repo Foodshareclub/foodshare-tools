@@ -20,6 +20,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate all Package.swift files to new version
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_package_files(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -56,6 +60,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate Xcode project files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_xcode_projects(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -88,6 +96,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate documentation files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_documentation(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -135,6 +147,10 @@ impl SwiftMigrator {
     }
 
     /// Run full migration
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn run(&self, project_root: &Path) -> Result<()> {
         println!(
             "\n{} {} → {}",

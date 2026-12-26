@@ -1,4 +1,12 @@
 //! Benchmark command - performance testing for translation endpoints
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use crate::api::ApiClient;
 use anyhow::Result;
@@ -173,7 +181,10 @@ fn calculate_stats(times: &[Duration]) -> Stats {
         };
     }
 
-    let mut ms_times: Vec<u64> = times.iter().map(|d| d.as_millis() as u64).collect();
+    let mut ms_times: Vec<u64> = times
+        .iter()
+        .map(|d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX))
+        .collect();
     ms_times.sort_unstable();
 
     let sum: u64 = ms_times.iter().sum();

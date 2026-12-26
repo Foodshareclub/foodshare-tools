@@ -39,3 +39,6 @@ tokio-test = { workspace = true }
 [features]
 default = []
 integration = []
+
+[lints]
+workspace = true

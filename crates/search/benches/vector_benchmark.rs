@@ -1,3 +1,11 @@
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 use criterion::{Criterion, criterion_group, criterion_main};
 use foodshare_search::{apply_rrf, cosine_similarity, l2_distance};
 use std::hint::black_box;

@@ -43,6 +43,11 @@ members = [
     "bins/fs-verify",
 ]
 
+[workspace.lints.clippy]
+# Pedantic lints are warnings everywhere; CI turns warnings into errors, so
+# new crates inherit the same bar as the rest of the workspace.
+pedantic = { level = "warn", priority = -1 }
+
 [workspace.package]
 version = "1.4.0"
 edition = "2024"

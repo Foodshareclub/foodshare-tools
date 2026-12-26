@@ -34,6 +34,10 @@ impl PostGISPoint {
     /// - `GeoJSON`: `{"type": "Point", "coordinates": [lng, lat]}`
     /// - WKT string: `"POINT(lng lat)"`
     /// - JSON string containing WKT
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the `PostGIS` point cannot be parsed.
     pub fn to_coordinate(&self) -> Result<Coordinate> {
         match self {
             PostGISPoint::GeoJson(geojson) => {

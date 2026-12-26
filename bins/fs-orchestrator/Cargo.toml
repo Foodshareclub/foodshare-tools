@@ -40,3 +40,6 @@ assert_cmd.workspace = true
 predicates.workspace = true
 reqwest.workspace = true
 tower = { workspace = true, features = ["util"] }
+
+[lints]
+workspace = true

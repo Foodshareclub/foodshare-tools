@@ -58,7 +58,7 @@ pub fn fuzzy_match(text: &str, query: &str) -> bool {
         loop {
             match text_chars.next() {
                 Some(c) if c == query_char => break,
-                Some(_) => continue,
+                Some(_) => {}
                 None => return false,
             }
         }

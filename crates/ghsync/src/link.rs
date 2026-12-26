@@ -83,6 +83,10 @@ fn push_unique_issue(slot: &mut Vec<LinkedIssue>, value: LinkedIssue) {
 /// lines. Issue side: every `ghsync`-labeled issue in every configured
 /// repo is scanned for `kanban:<board>:<task-id>` footers; footers
 /// pointing at cards that do not exist on this board are ignored (stale).
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn resolve_links_views(
     gh: &mut impl GitHub,
     board: &str,
@@ -138,6 +142,10 @@ pub async fn resolve_links_views(
 }
 
 /// Re-derive the link map from both sides, fetching each card's view.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn resolve_links(
     kb: &mut impl Kanban,
     gh: &mut impl GitHub,

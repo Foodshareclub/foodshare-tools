@@ -95,6 +95,10 @@ pub fn evidence_comment(number: u32, rollup: &str, contract: &str) -> String {
 
 /// Post PR evidence for every linked card that references a PR of this
 /// org's repos.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn post_pr_evidence(
     gh: &mut impl GitHub,
     cfg: &Config,

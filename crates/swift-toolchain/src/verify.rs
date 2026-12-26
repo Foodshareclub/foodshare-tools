@@ -33,6 +33,10 @@ pub struct VerificationReport {
 
 impl VerificationReport {
     /// Verify Swift version consistency across the project
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn generate(project_root: &Path, required_version: &str) -> Result<Self> {
         let toolchain = SwiftToolchain::detect_active()?;
         let installed_version = toolchain.version.short_version();
@@ -231,6 +235,10 @@ impl VerificationReport {
     }
 
     /// Export report as JSON
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn to_json(&self) -> Result<String> {
         serde_json::to_string_pretty(self).map_err(|e| SwiftError::Config(e.to_string()))
     }

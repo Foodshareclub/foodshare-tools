@@ -76,6 +76,10 @@ impl ImageFormat {
 /// let png_data = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 /// assert!(matches!(detect_format(&png_data), Ok(foodshare_image::ImageFormat::Png)));
 /// ```
+///
+/// # Errors
+///
+/// Returns an error when the image bytes cannot be decoded, processed or encoded.
 pub fn detect_format(data: &[u8]) -> Result<ImageFormat> {
     if data.len() < 4 {
         return Err(ImageError::InvalidData(

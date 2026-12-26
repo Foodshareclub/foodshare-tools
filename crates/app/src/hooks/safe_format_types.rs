@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::Duration;
 
+#[allow(clippy::struct_excessive_bools)]
 /// Configuration for safe formatting operations
 #[derive(Debug, Clone)]
 pub struct SafeFormatConfig {

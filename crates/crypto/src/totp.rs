@@ -19,6 +19,10 @@ pub const DEFAULT_DIGITS: u32 = 6;
 /// * `time_seconds` - Current Unix timestamp in seconds
 /// * `time_step` - Step interval in seconds (default: 30)
 /// * `digits` - Number of digits (default: 6)
+///
+/// # Errors
+///
+/// Returns an error when the signature or TOTP does not verify.
 pub fn generate_totp(
     secret: &[u8],
     time_seconds: u64,
@@ -68,8 +72,9 @@ pub fn verify_totp(secret: &[u8], code: &str, time_seconds: u64, window_steps: i
     }
 
     for step_offset in -window_steps..=window_steps {
-        let offset_seconds = i128::from(step_offset * DEFAULT_TIME_STEP as i64);
-        let candidate_time = (i128::from(time_seconds) + offset_seconds).max(0) as u64;
+        let offset_seconds = i128::from(step_offset) * i128::from(DEFAULT_TIME_STEP);
+        let candidate_time =
+            u64::try_from((i128::from(time_seconds) + offset_seconds).max(0)).unwrap_or(u64::MAX);
 
         if let Ok(expected) =
             generate_totp(secret, candidate_time, DEFAULT_TIME_STEP, DEFAULT_DIGITS)
@@ -107,14 +112,14 @@ mod tests {
     #[test]
     fn test_rfc6238_vector_1111111109s() {
         // T = 1111111109s -> Code should be "081804"
-        let code = generate_totp(RFC_SECRET, 1111111109, 30, 6).unwrap();
+        let code = generate_totp(RFC_SECRET, 1_111_111_109, 30, 6).unwrap();
         assert_eq!(code, "081804");
     }
 
     #[test]
     fn test_rfc6238_vector_1111111111s() {
         // T = 1111111111s -> Code should be "050471"
-        let code = generate_totp(RFC_SECRET, 1111111111, 30, 6).unwrap();
+        let code = generate_totp(RFC_SECRET, 1_111_111_111, 30, 6).unwrap();
         assert_eq!(code, "050471");
     }
 

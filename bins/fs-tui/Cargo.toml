@@ -29,3 +29,6 @@ chrono.workspace = true
 serde_json.workspace = true
 assert_cmd.workspace = true
 predicates.workspace = true
+
+[lints]
+workspace = true

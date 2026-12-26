@@ -8,14 +8,15 @@ use walkdir::WalkDir;
 
 use crate::command::shared::is_image_file;
 
+#[allow(clippy::too_many_lines)]
 /// Run the resize command.
 #[allow(clippy::too_many_arguments)]
 pub fn run(
-    path: PathBuf,
+    #[allow(clippy::needless_pass_by_value)] path: PathBuf,
     width: Option<u32>,
     height: Option<u32>,
     preset: Option<String>,
-    output: PathBuf,
+    #[allow(clippy::needless_pass_by_value)] output: PathBuf,
     recursive: bool,
     quality: u8,
     dry_run: bool,

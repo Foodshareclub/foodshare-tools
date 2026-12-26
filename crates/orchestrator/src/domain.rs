@@ -173,7 +173,7 @@ mod tests {
         assert_eq!(step.domain, DomainKind::Rust);
         assert_eq!(step.args, vec!["test", "--workspace"]);
         assert_eq!(step.cwd, "/tmp");
-        assert!(step.env.is_empty());
+        assert_eq!(step.env.len(), 0);
     }
 
     #[test]

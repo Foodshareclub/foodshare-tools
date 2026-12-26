@@ -65,6 +65,10 @@ pub fn hmac_sha1(key: &[u8], message: &[u8]) -> String {
 ///
 /// # Returns
 /// Ok(()) if signatures match, Err otherwise
+///
+/// # Errors
+///
+/// Returns an error when the signature or TOTP does not verify.
 pub fn verify_signature(signature: &str, expected: &str) -> Result<()> {
     if crate::constant_time_compare(signature.as_bytes(), expected.as_bytes()) {
         Ok(())

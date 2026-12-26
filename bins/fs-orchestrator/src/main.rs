@@ -130,6 +130,7 @@ async fn main() -> Result<()> {
     }
 }
 
+#[allow(clippy::unused_async)]
 /// Prune the caches and report the free space.
 async fn heal_disk(workspace: &Workspace, min_free_gb: f64, force: bool) -> Result<()> {
     let root = workspace.root();

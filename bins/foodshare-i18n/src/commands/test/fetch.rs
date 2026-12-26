@@ -125,7 +125,7 @@ async fn run_json(client: &ApiClient, locale: &str, delta: bool, cache: bool) ->
                 success: resp.success,
                 keys,
                 version,
-                response_time_ms: elapsed.as_millis() as u64,
+                response_time_ms: u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX),
             }
         }
         Err(_) => TestResult {
@@ -145,7 +145,7 @@ async fn run_json(client: &ApiClient, locale: &str, delta: bool, cache: bool) ->
                     success: resp.success,
                     keys,
                     version: version.clone(),
-                    response_time_ms: elapsed.as_millis() as u64,
+                    response_time_ms: u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX),
                 },
                 version,
             )

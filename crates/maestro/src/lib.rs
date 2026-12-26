@@ -27,7 +27,6 @@
 //! ```
 
 #![warn(missing_docs)]
-#![warn(clippy::all)]
 
 pub mod device;
 pub mod flows;

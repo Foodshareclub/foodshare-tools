@@ -116,7 +116,7 @@ impl RealGitHub {
             number: v
                 .get("number")
                 .and_then(serde_json::Value::as_u64)
-                .unwrap_or(0) as u32,
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
             title: v
                 .get("title")
                 .and_then(|t| t.as_str())
@@ -125,11 +125,11 @@ impl RealGitHub {
             open_issues: v
                 .get("open_issues")
                 .and_then(serde_json::Value::as_u64)
-                .unwrap_or(0) as u32,
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
             closed_issues: v
                 .get("closed_issues")
                 .and_then(serde_json::Value::as_u64)
-                .unwrap_or(0) as u32,
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
         })
     }
 
@@ -154,7 +154,7 @@ impl RealGitHub {
                 number: v
                     .get("number")
                     .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(0) as u32,
+                    .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
                 title: v
                     .get("title")
                     .and_then(|t| t.as_str())
@@ -163,11 +163,11 @@ impl RealGitHub {
                 open_issues: v
                     .get("open_issues")
                     .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(0) as u32,
+                    .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
                 closed_issues: v
                     .get("closed_issues")
                     .and_then(serde_json::Value::as_u64)
-                    .unwrap_or(0) as u32,
+                    .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
             })
             .collect())
     }

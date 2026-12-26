@@ -2,6 +2,7 @@
 
 use super::*;
 
+#[allow(clippy::too_many_lines)]
 #[tokio::test]
 async fn second_run_writes_nothing() {
     let dir = tempfile::tempdir().unwrap();

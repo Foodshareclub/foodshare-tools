@@ -2,6 +2,7 @@
 
 use super::*;
 
+#[allow(clippy::too_many_lines)]
 /// After the first run, `apply_report_to_config` writes the field ids
 /// back into the config — `status_field`/`assignee_field`/`phase_field`
 /// then hold ids, not names. The live board proved what a name-only

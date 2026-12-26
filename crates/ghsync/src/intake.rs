@@ -137,7 +137,12 @@ pub struct IntakeReport {
     pub drift: Vec<crate::push::Drift>,
 }
 
+#[allow(clippy::too_many_lines)]
 /// Run intake over every configured repo.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn intake_issues(
     kb: &mut impl Kanban,
     gh: &mut impl GitHub,
@@ -248,7 +253,8 @@ pub async fn intake_issues(
             if !body.ends_with('\n') {
                 body.push('\n');
             }
-            body.push_str(&format!("\n{link}"));
+            body.push('\n');
+            body.push_str(&link);
             let key = format!("gh-{}-{}-{}", cfg.org, repo.name, issue.number);
             let card = kb
                 .create(&title, &body, &profile, &key, INTAKE_INITIAL_STATUS)

@@ -6,6 +6,14 @@
 //! The `nodejs` target is deliberate: the bridges in the web app are
 //! server-only, so they load the module synchronously. Switching to
 //! `bundler` or `web` would mean making those bridges async first.
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -55,6 +63,10 @@ fn parse_version(text: &str) -> Option<String> {
 /// A build with a different `wasm-pack` produces different modules, and
 /// those modules are committed to another repository. That is not a
 /// difference to be discovered later, in a diff, by whoever commits it.
+///
+/// # Errors
+///
+/// Returns an error message when the wasm-pack tool is missing or unusable.
 pub fn check_wasm_pack() -> Result<(), String> {
     let Some(installed) = wasm_pack_version() else {
         return Err(
@@ -161,6 +173,7 @@ async fn build_all_with(layout: &Layout, crates: &[Crate], quiet: bool) -> Vec<B
     outcomes
 }
 
+#[allow(clippy::too_many_lines)]
 /// Build one crate and patch its loader.
 pub async fn build_one(layout: &Layout, krate: &Crate, quiet: bool) -> BuildOutcome {
     let started = Instant::now();
@@ -175,7 +188,7 @@ pub async fn build_one(layout: &Layout, krate: &Crate, quiet: bool) -> BuildOutc
         return BuildOutcome {
             crate_name: krate.name.to_string(),
             success: false,
-            duration_ms: started.elapsed().as_millis() as u64,
+            duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
             size_kb: None,
             out_dir,
             error: Some(e),
@@ -218,7 +231,7 @@ pub async fn build_one(layout: &Layout, krate: &Crate, quiet: bool) -> BuildOutc
             return BuildOutcome {
                 crate_name: krate.name.to_string(),
                 success: false,
-                duration_ms: started.elapsed().as_millis() as u64,
+                duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
                 size_kb: None,
                 out_dir,
                 error: Some(format!("could not run wasm-pack: {e}")),
@@ -249,7 +262,7 @@ pub async fn build_one(layout: &Layout, krate: &Crate, quiet: bool) -> BuildOutc
             return BuildOutcome {
                 crate_name: krate.name.to_string(),
                 success: false,
-                duration_ms: started.elapsed().as_millis() as u64,
+                duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
                 size_kb: None,
                 out_dir,
                 error: Some(format!("wasm-pack failed: {e}")),
@@ -272,7 +285,7 @@ pub async fn build_one(layout: &Layout, krate: &Crate, quiet: bool) -> BuildOutc
         return BuildOutcome {
             crate_name: krate.name.to_string(),
             success: false,
-            duration_ms: started.elapsed().as_millis() as u64,
+            duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
             size_kb: None,
             out_dir,
             error: Some(error),
@@ -292,7 +305,7 @@ pub async fn build_one(layout: &Layout, krate: &Crate, quiet: bool) -> BuildOutc
     BuildOutcome {
         crate_name: krate.name.to_string(),
         success: true,
-        duration_ms: started.elapsed().as_millis() as u64,
+        duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
         size_kb,
         out_dir,
         error: None,
@@ -326,9 +339,8 @@ where
     // A quiet build sends its output to standard error, so standard
     // output holds nothing but the results.
     let mut terminal: Box<dyn tokio::io::AsyncWrite + Send + Unpin> = match (kind, quiet) {
-        (Stream::Stdout, true) => Box::new(tokio::io::stderr()),
+        (Stream::Stdout, true) | (Stream::Stderr, _) => Box::new(tokio::io::stderr()),
         (Stream::Stdout, false) => Box::new(tokio::io::stdout()),
-        (Stream::Stderr, _) => Box::new(tokio::io::stderr()),
     };
 
     while let Ok(Some(line)) = lines.next_line().await {

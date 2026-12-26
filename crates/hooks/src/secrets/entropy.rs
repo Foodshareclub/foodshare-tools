@@ -10,7 +10,7 @@ pub(crate) fn shannon_entropy(s: &str) -> f64 {
     }
 
     let mut freq = [0u32; 256];
-    let len = s.len() as f64;
+    let len = u32::try_from(s.len()).map_or(f64::from(u32::MAX), f64::from);
 
     for byte in s.bytes() {
         freq[byte as usize] += 1;
@@ -44,7 +44,7 @@ pub(crate) fn is_high_entropy_secret(s: &str, threshold: f64, min_length: usize)
     let has_lower = s.chars().any(|c| c.is_ascii_lowercase());
     let has_digit = s.chars().any(|c| c.is_ascii_digit());
 
-    if !((has_upper && has_lower) || (has_upper && has_digit) || (has_lower && has_digit)) {
+    if !(has_digit && (has_upper || has_lower) || (has_upper && has_lower)) {
         return false;
     }
 

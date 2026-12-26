@@ -71,6 +71,10 @@ pub fn available_simulators() -> (Vec<SimulatorDevice>, Vec<SimulatorDevice>) {
 ///
 /// A booted simulator is preferred. Otherwise the newest iPhone Pro is
 /// chosen, and booted.
+///
+/// # Errors
+///
+/// Returns an error when the simulator workflow step fails.
 pub fn resolve_or_boot(requested: Option<&str>) -> Result<SimulatorDevice> {
     let (booted, available) = available_simulators();
 
@@ -114,6 +118,10 @@ pub fn resolve_or_boot(requested: Option<&str>) -> Result<SimulatorDevice> {
 }
 
 /// Boot a simulator.
+///
+/// # Errors
+///
+/// Returns an error when the simulator workflow step fails.
 pub fn boot(device_id: &str) -> Result<()> {
     crate::simulator::boot(device_id).map(|_| ())
 }
@@ -122,6 +130,10 @@ pub fn boot(device_id: &str) -> Result<()> {
 ///
 /// Returns the process identifier of the launched app, or `None` when
 /// the launch did not report one.
+///
+/// # Errors
+///
+/// Returns an error when the simulator workflow step fails.
 pub fn install_and_launch(device: &SimulatorDevice, app_path: &Path) -> Result<Option<u64>> {
     crate::simulator::install_app(&device.id, &app_path.display().to_string())
         .map_err(|e| Error::process(format!("Installation failed: {e}")))?;
@@ -150,6 +162,10 @@ pub fn install_and_launch(device: &SimulatorDevice, app_path: &Path) -> Result<O
 }
 
 /// Take a screenshot of the simulator.
+///
+/// # Errors
+///
+/// Returns an error when the simulator workflow step fails.
 pub fn capture_screenshot(
     device: &SimulatorDevice,
     app_dir: &Path,
@@ -174,6 +190,10 @@ pub fn capture_screenshot(
 }
 
 /// Build the app for a simulator and return the bundle.
+///
+/// # Errors
+///
+/// Returns an error when the simulator workflow step fails.
 pub async fn build_for_device(
     layout: &Layout,
     device: &SimulatorDevice,

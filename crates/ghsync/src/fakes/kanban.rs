@@ -1,5 +1,7 @@
 //! In-memory kanban board.
 
+#![allow(clippy::unused_async_trait_impl)]
+
 use std::collections::HashMap;
 
 use crate::kanban::{Card, CardView, Kanban, KanbanError, links_from_comments};

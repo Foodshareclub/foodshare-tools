@@ -158,6 +158,10 @@ pub fn key_id_from_file_name(name: &str) -> Option<String> {
 }
 
 /// Sign a token for the App Store Connect API.
+///
+/// # Errors
+///
+/// Returns an error when the App Store Connect request fails or the response is invalid.
 pub fn create_token(credentials: &Credentials, now: i64) -> Result<String, String> {
     let header = TokenHeader {
         alg: "ES256".to_string(),

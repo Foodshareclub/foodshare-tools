@@ -5,7 +5,9 @@ use crate::command::shared::{bundle_id_of, device_of, scheme_of};
 use foodshare_cli::output::Status;
 use foodshare_core::config::Config;
 use foodshare_core::error::exit_codes;
+use std::process::{Command, Stdio};
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn run_app(
     clean: bool,
     logs: bool,
@@ -111,7 +113,6 @@ pub(crate) fn run_app(
     // Step 6: Stream logs if requested
     if logs {
         Status::info("Streaming logs (Ctrl+C to stop)...");
-        use std::process::{Command, Stdio};
         let mut child = Command::new("xcrun")
             .args([
                 "simctl",

@@ -42,7 +42,6 @@
 //! ```
 
 #![warn(missing_docs)]
-#![warn(clippy::all)]
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
@@ -191,6 +190,10 @@ impl Orchestrator {
     ///
     /// A file that is not there is not an error: the built-in plan is
     /// the plan.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub fn from_workspace(workspace: Workspace, options: Options) -> Result<Self> {
         let config = plan::PlanConfig::load(workspace.root())?;
         Ok(Self::with_config(workspace, options, &config))

@@ -1,6 +1,14 @@
 //! Lefthook-rs - Fast git hooks for Foodshare web
 //!
 //! OWASP security scanning and development tools for Next.js/React.
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};

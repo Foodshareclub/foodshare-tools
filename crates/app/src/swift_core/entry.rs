@@ -37,6 +37,10 @@ pub fn print_setup_instructions() {
 /// Main entry point matching shell script behavior
 ///
 /// Equivalent to: `./scripts/build-android.sh arm64|x86_64|all debug|release`
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn build_android(
     arch: &str,
     configuration: &str,

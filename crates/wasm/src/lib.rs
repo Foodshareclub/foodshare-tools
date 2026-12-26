@@ -24,7 +24,6 @@
 //! ```
 
 #![warn(missing_docs)]
-#![warn(clippy::all)]
 
 pub mod build;
 pub mod loader;

@@ -17,6 +17,7 @@ use foodshare_orchestrator::{Options, Orchestrator, Workspace, disk};
     about = "FoodShare auto — run until green, build, close & clean",
     version
 )]
+#[allow(clippy::struct_excessive_bools)]
 struct Cli {
     /// Keep the build artefacts after a successful run.
     #[arg(long)]

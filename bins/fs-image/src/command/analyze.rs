@@ -5,6 +5,7 @@ use indicatif::{ProgressBar, ProgressStyle};
 use std::path::PathBuf;
 use walkdir::WalkDir;
 
+#[allow(clippy::needless_pass_by_value)]
 /// Run the analyze command.
 pub fn run(path: PathBuf, json: bool) -> anyhow::Result<()> {
     let mut results = Vec::new();

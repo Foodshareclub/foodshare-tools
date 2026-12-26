@@ -10,7 +10,7 @@ use std::path::Path;
 
 impl XcodeProject {
     /// Generate a 24-character uppercase hex UUID (Xcode format)
-    fn generate_uuid(&self) -> String {
+    fn generate_uuid() -> String {
         use uuid::Uuid;
         Uuid::new_v4()
             .simple()
@@ -24,7 +24,7 @@ impl XcodeProject {
     /// Generate a unique UUID not already in the project
     fn generate_unique_uuid(&self) -> String {
         loop {
-            let id = self.generate_uuid();
+            let id = Self::generate_uuid();
             if !self.objects.contains_key(&id) {
                 return id;
             }
@@ -52,6 +52,10 @@ impl XcodeProject {
     }
 
     /// Add a file to the project
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Xcode project cannot be read, parsed or written.
     pub fn add_file(
         &mut self,
         file_path: &Path,
@@ -156,6 +160,7 @@ impl XcodeProject {
         })
     }
 
+    #[allow(clippy::trivially_copy_pass_by_ref)]
     /// Add a `PBXFileReference` entry to the project content
     fn add_file_reference(&mut self, id: &str, path: &Path, file_type: &FileType) -> Result<()> {
         let path_str = path.to_string_lossy();
@@ -305,6 +310,10 @@ impl XcodeProject {
     // ========================================================================
 
     /// Save the project file (creates a backup first)
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Xcode project cannot be read, parsed or written.
     pub fn save(&self) -> Result<()> {
         let pbxproj_path = self.path.join("project.pbxproj");
         let backup_path = pbxproj_path.with_extension("pbxproj.backup");

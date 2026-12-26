@@ -80,14 +80,14 @@ pub fn l2_normalize(v: &mut [f32]) {
 /// Pad with zeros or truncate vector to match target dimensions (e.g. 384 for gte-small / pgvector).
 #[must_use]
 pub fn normalize_dimensions(v: &[f32], target_dim: usize) -> Vec<f32> {
-    if v.len() == target_dim {
-        v.to_vec()
-    } else if v.len() > target_dim {
-        v[..target_dim].to_vec()
-    } else {
-        let mut padded = v.to_vec();
-        padded.resize(target_dim, 0.0);
-        padded
+    match v.len().cmp(&target_dim) {
+        std::cmp::Ordering::Equal => v.to_vec(),
+        std::cmp::Ordering::Greater => v[..target_dim].to_vec(),
+        std::cmp::Ordering::Less => {
+            let mut padded = v.to_vec();
+            padded.resize(target_dim, 0.0);
+            padded
+        }
     }
 }
 

@@ -22,6 +22,10 @@ pub fn has_swiftlint() -> bool {
 }
 
 /// Format Swift files with swiftformat
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn format(files: &[&str], check_only: bool) -> Result<CommandResult> {
     let mut args: Vec<&str> = files.to_vec();
 
@@ -33,6 +37,10 @@ pub fn format(files: &[&str], check_only: bool) -> Result<CommandResult> {
 }
 
 /// Format Swift files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn format_directory(dir: &Path, check_only: bool) -> Result<CommandResult> {
     let mut args = vec![dir.to_string_lossy().to_string()];
 
@@ -45,6 +53,10 @@ pub fn format_directory(dir: &Path, check_only: bool) -> Result<CommandResult> {
 }
 
 /// Lint Swift files with swiftlint
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn lint(files: &[&str], strict: bool, fix: bool) -> Result<CommandResult> {
     lint_with_timeout(files, strict, fix, None)
 }
@@ -53,6 +65,10 @@ pub fn lint(files: &[&str], strict: bool, fix: bool) -> Result<CommandResult> {
 ///
 /// A linter that hangs is a worse failure than a linter that fails: the
 /// caller waits forever and learns nothing.
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn lint_with_timeout(
     files: &[&str],
     strict: bool,
@@ -80,6 +96,10 @@ pub fn lint_with_timeout(
 }
 
 /// Lint all Swift files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn lint_directory(dir: &Path, strict: bool, fix: bool) -> Result<CommandResult> {
     let mut args = if fix { vec!["--fix"] } else { vec!["lint"] };
 
@@ -91,11 +111,19 @@ pub fn lint_directory(dir: &Path, strict: bool, fix: bool) -> Result<CommandResu
 }
 
 /// Build Swift package
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn build_package(package_dir: &Path, configuration: &str) -> Result<CommandResult> {
     run_command_in_dir("swift", &["build", "-c", configuration], package_dir)
 }
 
 /// Test Swift package
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn test_package(package_dir: &Path, filter: Option<&str>) -> Result<CommandResult> {
     let mut args = vec!["test"];
 
@@ -108,16 +136,28 @@ pub fn test_package(package_dir: &Path, filter: Option<&str>) -> Result<CommandR
 }
 
 /// Resolve Swift package dependencies
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn resolve_dependencies(package_dir: &Path) -> Result<CommandResult> {
     run_command_in_dir("swift", &["package", "resolve"], package_dir)
 }
 
 /// Update Swift package dependencies
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn update_dependencies(package_dir: &Path) -> Result<CommandResult> {
     run_command_in_dir("swift", &["package", "update"], package_dir)
 }
 
 /// Get Swift version
+///
+/// # Errors
+///
+/// Returns an error when the Swift tool command fails or cannot be spawned.
 pub fn swift_version() -> Result<String> {
     let result = run_command("swift", &["--version"])?;
     Ok(result

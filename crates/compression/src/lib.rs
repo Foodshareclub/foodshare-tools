@@ -32,6 +32,10 @@ pub enum Algorithm {
 }
 
 /// Compress data using the specified algorithm.
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn compress(data: &[u8], algorithm: Algorithm, level: u32) -> Result<Vec<u8>> {
     match algorithm {
         Algorithm::Brotli => brotli_compress(data, level),
@@ -41,6 +45,10 @@ pub fn compress(data: &[u8], algorithm: Algorithm, level: u32) -> Result<Vec<u8>
 }
 
 /// Decompress data using the specified algorithm.
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn decompress(data: &[u8], algorithm: Algorithm) -> Result<Vec<u8>> {
     match algorithm {
         Algorithm::Brotli => brotli_decompress(data),

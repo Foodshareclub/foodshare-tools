@@ -197,13 +197,7 @@ fn main() {
     // so the command failed on every machine but the one it was written
     // on.
     let paths_to_check = if cli.files.is_empty() {
-        match find_container_files(Path::new(".")) {
-            Ok(paths) => paths,
-            Err(e) => {
-                eprintln!("quadlet hygiene FAILED: {e}");
-                std::process::exit(1);
-            }
-        }
+        find_container_files(Path::new("."))
     } else {
         cli.files.clone()
     };
@@ -225,7 +219,7 @@ fn main() {
 }
 
 /// Every `.container` file below a directory, in a stable order.
-fn find_container_files(root: &Path) -> QuadletResult<Vec<PathBuf>> {
+fn find_container_files(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
 
     for entry in walkdir::WalkDir::new(root)
@@ -242,7 +236,7 @@ fn find_container_files(root: &Path) -> QuadletResult<Vec<PathBuf>> {
     }
 
     found.sort();
-    Ok(found)
+    found
 }
 
 #[cfg(test)]
@@ -343,7 +337,7 @@ Volume=/home/runner/work:/home/runner/work
         std::fs::write(nested.join("other.service"), "[Service]")
             .expect("the file should be written");
 
-        let found = find_container_files(dir.path()).expect("the tree should be walked");
+        let found = find_container_files(dir.path());
         assert_eq!(found.len(), 2, "only the .container files: {found:?}");
         assert!(
             found
@@ -355,7 +349,7 @@ Volume=/home/runner/work:/home/runner/work
     #[test]
     fn a_directory_with_no_container_files_finds_none() {
         let dir = tempfile::tempdir().expect("a temporary directory");
-        let found = find_container_files(dir.path()).expect("the tree should be walked");
+        let found = find_container_files(dir.path());
         assert_eq!(found, [] as [std::path::PathBuf; 0]);
     }
 }

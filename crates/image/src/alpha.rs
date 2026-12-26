@@ -25,6 +25,17 @@ impl Default for AlphaRemovalOptions {
     }
 }
 
+/// Round a blended channel value into the 0-255 range.
+#[must_use]
+fn to_channel(value: f32) -> u8 {
+    // The blend of two 0..=255 channels with weights summing to 1 stays in
+    // that range; clamp guards float rounding at the edges.
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    {
+        value.round().clamp(0.0, 255.0) as u8
+    }
+}
+
 /// Remove alpha channel from an image by compositing over a solid background
 #[must_use]
 pub fn remove_alpha_channel(img: &DynamicImage, background_color: [u8; 3]) -> DynamicImage {
@@ -40,9 +51,9 @@ pub fn remove_alpha_channel(img: &DynamicImage, background_color: [u8; 3]) -> Dy
         let alpha = f32::from(a) / 255.0;
         let inv_alpha = 1.0 - alpha;
 
-        let new_r = ((f32::from(r) * alpha) + (f32::from(background_color[0]) * inv_alpha)) as u8;
-        let new_g = ((f32::from(g) * alpha) + (f32::from(background_color[1]) * inv_alpha)) as u8;
-        let new_b = ((f32::from(b) * alpha) + (f32::from(background_color[2]) * inv_alpha)) as u8;
+        let new_r = to_channel(f32::from(r) * alpha + f32::from(background_color[0]) * inv_alpha);
+        let new_g = to_channel(f32::from(g) * alpha + f32::from(background_color[1]) * inv_alpha);
+        let new_b = to_channel(f32::from(b) * alpha + f32::from(background_color[2]) * inv_alpha);
 
         output.put_pixel(x, y, Rgba([new_r, new_g, new_b, 255]));
     }
@@ -51,6 +62,10 @@ pub fn remove_alpha_channel(img: &DynamicImage, background_color: [u8; 3]) -> Dy
 }
 
 /// Process a single image file to remove alpha channel
+///
+/// # Errors
+///
+/// Returns an error when the image bytes cannot be decoded, processed or encoded.
 pub fn process_image_file(
     input_path: &Path,
     output_path: &Path,
@@ -131,10 +146,10 @@ mod tests {
 
     #[test]
     fn test_has_alpha_channel() {
-        let rgba_img = DynamicImage::ImageRgba8(RgbaImage::new(1, 1));
-        assert!(has_alpha_channel(&rgba_img));
+        let with_alpha = DynamicImage::ImageRgba8(RgbaImage::new(1, 1));
+        assert!(has_alpha_channel(&with_alpha));
 
-        let rgb_img = DynamicImage::ImageRgb8(image::RgbImage::new(1, 1));
-        assert!(!has_alpha_channel(&rgb_img));
+        let without_alpha = DynamicImage::ImageRgb8(image::RgbImage::new(1, 1));
+        assert!(!has_alpha_channel(&without_alpha));
     }
 }

@@ -156,6 +156,10 @@ impl StatusReport {
 }
 
 /// Run the read-only drift scan.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn run_status(
     kb: &mut impl Kanban,
     gh: &mut impl GitHub,
@@ -210,6 +214,7 @@ pub async fn run_status(
     Ok(StatusReport { rows, clean })
 }
 
+#[allow(clippy::too_many_lines)]
 async fn card_row(
     view: &CardView,
     gh: &mut impl GitHub,
@@ -387,9 +392,9 @@ async fn read_project_fields(
             continue;
         };
         match field_name {
-            "Status" => status_field = raw.clone(),
-            "Assignee" => assignee_field = raw.clone(),
-            _ => phase_field = raw.clone(),
+            "Status" => status_field.clone_from(&raw),
+            "Assignee" => assignee_field.clone_from(&raw),
+            _ => phase_field.clone_from(&raw),
         }
         if let Some(last) = cursor.written(&issue_key, field_name)
             && normalize_value(field_name, &raw, proj) != last

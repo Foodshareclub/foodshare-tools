@@ -207,6 +207,7 @@ async fn run_json(client: &ApiClient, locale: &str, apply: bool, limit: usize) -
     Ok(())
 }
 
+#[allow(clippy::too_many_lines)]
 /// Sync all locales
 pub async fn sync_all(apply: bool, format: &str) -> Result<()> {
     let client = ApiClient::new()?;

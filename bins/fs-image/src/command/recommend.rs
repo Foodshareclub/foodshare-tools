@@ -3,6 +3,7 @@
 use foodshare_image::{calculate_target_width, extract_metadata};
 use std::path::PathBuf;
 
+#[allow(clippy::needless_pass_by_value)]
 /// Run the recommend command.
 pub fn run(path: PathBuf) -> anyhow::Result<()> {
     let data = std::fs::read(&path)?;
