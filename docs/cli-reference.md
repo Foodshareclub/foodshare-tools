@@ -1059,10 +1059,22 @@ Options:
 ### fs-image resize
 
 ```
+Resize images to specific dimensions
 
-thread 'main' (122016778) panicked at /Users/organic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/clap_builder-4.6.7/src/builder/debug_asserts.rs:125:17:
-Command resize: Short option names must be unique for each argument, but '-h' is in use by both 'height' and 'help' (call `cmd.disable_help_flag(true)` to remove the auto-generated `--help`)
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Usage: fs-image resize [OPTIONS] --output <OUTPUT> <PATH>
+
+Arguments:
+  <PATH>  Path to image file or directory
+
+Options:
+  -w, --width <WIDTH>      Target width in pixels
+  -h, --height <HEIGHT>    Target height in pixels
+  -p, --preset <PRESET>    Preset dimensions (e.g., "iphone-6.5-portrait" for 1242x2688)
+  -o, --output <OUTPUT>    Output directory (required)
+  -r, --recursive          Process directory recursively
+      --quality <QUALITY>  JPEG quality (1-100) [default: 90]
+      --dry-run            Dry run - show what would be processed without making changes
+  -h, --help               Print help
 ```
 
 ### fs-image help
@@ -1847,5 +1859,17 @@ For more information, try '--help'.
 
 ## foodshare-quadlet
 
-_The binary is not built. Run `cargo build --release` to see it._
+The Quadlet validator for Podman units.
+
+```
+Quadlet validation and hygiene for Podman GitHub runners
+
+Usage: foodshare-quadlet [FILE]...
+
+Arguments:
+  [FILE]...  Check specific .container files or directories
+
+Options:
+  -h, --help  Print help
+```
 
