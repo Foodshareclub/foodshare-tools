@@ -20,7 +20,7 @@ pub(crate) fn mask_secret(secret: &str) -> String {
 
 /// Truncate a line for display.
 #[inline]
-pub(crate) fn truncate_line(line: &str, max_len: usize) -> String {
+pub(super) fn truncate_line(line: &str, max_len: usize) -> String {
     let trimmed = line.trim();
     if trimmed.len() <= max_len {
         trimmed.to_string()

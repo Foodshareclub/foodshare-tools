@@ -110,7 +110,7 @@ impl ApiError {
 
     /// Check if this is a server error (5xx)
     #[must_use]
-    pub fn is_server_error(&self) -> bool {
+    pub const fn is_server_error(&self) -> bool {
         matches!(self, Self::ApiResponse { status, .. } if *status >= 500)
     }
 }

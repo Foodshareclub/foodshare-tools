@@ -99,7 +99,7 @@ pub fn launch_app(serial: &str, package: &str, activity: &str) -> Result<Command
 ///
 /// Returns an error when the emulator command fails or cannot be spawned.
 pub fn screenshot(serial: &str, output_path: &str) -> Result<CommandResult> {
-    foodshare_device::screenshot_android(serial, output_path)
+    screenshot_android(serial, output_path)
 }
 
 #[cfg(test)]

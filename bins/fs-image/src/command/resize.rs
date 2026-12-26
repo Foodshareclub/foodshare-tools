@@ -50,13 +50,13 @@ pub fn run(
 
         walker
             .into_iter()
-            .filter_map(std::result::Result::ok)
+            .filter_map(Result::ok)
             .filter(|e| e.file_type().is_file())
             .filter(|e| is_image_file(e.path()))
             .map(|e| e.path().to_path_buf())
             .collect()
     } else if path.is_file() {
-        vec![path.clone()]
+        vec![path]
     } else {
         anyhow::bail!("Path does not exist: {}", path.display());
     };

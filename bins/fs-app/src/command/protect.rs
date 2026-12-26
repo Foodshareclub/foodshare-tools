@@ -328,7 +328,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             println!();
 
             // Count snapshots
-            if let Ok(manager) = SnapshotManager::new(config.clone())
+            if let Ok(manager) = SnapshotManager::new(config)
                 && let Ok(snapshots) = manager.list_snapshots()
             {
                 println!("  Snapshots: {} stored", snapshots.len());

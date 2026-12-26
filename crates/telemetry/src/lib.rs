@@ -250,7 +250,7 @@ mod tests {
     #[test]
     fn test_timer() {
         let timer = Timer::start("test_operation");
-        std::thread::sleep(std::time::Duration::from_millis(10));
+        std::thread::sleep(Duration::from_millis(10));
         let duration = timer.stop();
         assert!(duration.as_millis() >= 10);
     }

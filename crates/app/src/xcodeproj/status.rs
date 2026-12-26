@@ -22,7 +22,7 @@ pub struct ProjectStatus {
 impl ProjectStatus {
     /// Returns true if the project has no missing, broken, or duplicate files
     #[must_use]
-    pub fn is_clean(&self) -> bool {
+    pub const fn is_clean(&self) -> bool {
         self.missing_files == 0 && self.broken_references == 0 && self.duplicate_references == 0
     }
 

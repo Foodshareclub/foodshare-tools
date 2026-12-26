@@ -15,7 +15,7 @@ pub struct TranslationsApi {
 
 impl TranslationsApi {
     /// Create a new translations API interface
-    pub(crate) fn new(client: FoodshareClient) -> Self {
+    pub(crate) const fn new(client: FoodshareClient) -> Self {
         Self { client }
     }
 

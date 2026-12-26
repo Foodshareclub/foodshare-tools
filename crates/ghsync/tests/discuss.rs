@@ -190,14 +190,7 @@ async fn card_without_verdict_gets_no_discussion() {
     let report = run_feed(&mut kb, &mut gh, &cfg).await;
 
     assert_eq!(report.created, 0);
-    assert_eq!(
-        gh.created_discussions,
-        [] as [(
-            std::string::String,
-            std::string::String,
-            std::string::String
-        ); 0]
-    );
+    assert_eq!(gh.created_discussions, [] as [(String, String, String); 0]);
 }
 
 #[tokio::test]
@@ -225,18 +218,8 @@ async fn repo_without_discussions_is_skipped_with_zero_calls() {
         report.skipped[0].1.contains("discussions disabled"),
         "skip must be logged: {report:?}"
     );
-    assert_eq!(
-        gh.created_discussions,
-        [] as [(
-            std::string::String,
-            std::string::String,
-            std::string::String
-        ); 0]
-    );
-    assert_eq!(
-        gh.discussion_comments,
-        [] as [(std::string::String, std::string::String); 0]
-    );
+    assert_eq!(gh.created_discussions, [] as [(String, String, String); 0]);
+    assert_eq!(gh.discussion_comments, [] as [(String, String); 0]);
 
     // Intake side too: with a discussion labeled intake but the repo
     // gated off, nothing is created.
@@ -252,14 +235,7 @@ async fn repo_without_discussions_is_skipped_with_zero_calls() {
         "no discussion card may be created for a gated repo: {:?}",
         kb.created
     );
-    assert_eq!(
-        gh.removed_labels,
-        [] as [(
-            std::string::String,
-            std::string::String,
-            std::string::String
-        ); 0]
-    );
+    assert_eq!(gh.removed_labels, [] as [(String, String, String); 0]);
 }
 
 #[tokio::test]
@@ -406,14 +382,7 @@ async fn external_discussion_author_is_skipped_with_note_and_no_card() {
             .contains("not in allowed_intake_authors")
     );
     // The label is untouched: the discussion keeps `intake`.
-    assert_eq!(
-        gh.removed_labels,
-        [] as [(
-            std::string::String,
-            std::string::String,
-            std::string::String
-        ); 0]
-    );
+    assert_eq!(gh.removed_labels, [] as [(String, String, String); 0]);
 
     // A second run must not post the note again (deduped).
     let second = ghsync::discuss::intake_discussions(&mut kb, &mut gh, &cfg, false)

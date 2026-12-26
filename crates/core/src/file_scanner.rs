@@ -41,7 +41,7 @@ impl FileScanner {
 
     /// Whether to respect .gitignore files
     #[must_use]
-    pub fn respect_gitignore(mut self, respect: bool) -> Self {
+    pub const fn respect_gitignore(mut self, respect: bool) -> Self {
         self.respect_gitignore = respect;
         self
     }
@@ -212,7 +212,7 @@ mod tests {
     fn test_file_scanner_new() {
         let scanner = FileScanner::new("/tmp");
         assert_eq!(scanner.root, PathBuf::from("/tmp"));
-        assert_eq!(scanner.extensions, [] as [std::string::String; 0]);
+        assert_eq!(scanner.extensions, [] as [String; 0]);
     }
 
     #[test]

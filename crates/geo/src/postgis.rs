@@ -40,11 +40,11 @@ impl PostGISPoint {
     /// Returns an error when the `PostGIS` point cannot be parsed.
     pub fn to_coordinate(&self) -> Result<Coordinate> {
         match self {
-            PostGISPoint::GeoJson(geojson) => {
+            Self::GeoJson(geojson) => {
                 let [lng, lat] = geojson.coordinates;
                 Ok(Coordinate::new(lat, lng))
             }
-            PostGISPoint::Wkt(wkt) => parse_wkt_point(wkt),
+            Self::Wkt(wkt) => parse_wkt_point(wkt),
         }
     }
 }

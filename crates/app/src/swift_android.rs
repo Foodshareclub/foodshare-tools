@@ -7,7 +7,7 @@ use foodshare_core::process::{CommandResult, command_exists, run_command, run_co
 use std::path::Path;
 
 /// Target architecture for Android cross-compilation
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AndroidTarget {
     /// ARM64 architecture for physical Android devices
     Arm64,
@@ -18,19 +18,19 @@ pub enum AndroidTarget {
 impl AndroidTarget {
     /// Get the Swift triple for this target
     #[must_use]
-    pub fn swift_triple(&self) -> &'static str {
+    pub const fn swift_triple(&self) -> &'static str {
         match self {
-            AndroidTarget::Arm64 => "aarch64-unknown-linux-android",
-            AndroidTarget::X86_64 => "x86_64-unknown-linux-android",
+            Self::Arm64 => "aarch64-unknown-linux-android",
+            Self::X86_64 => "x86_64-unknown-linux-android",
         }
     }
 
     /// Get the NDK architecture name
     #[must_use]
-    pub fn ndk_arch(&self) -> &'static str {
+    pub const fn ndk_arch(&self) -> &'static str {
         match self {
-            AndroidTarget::Arm64 => "arm64-v8a",
-            AndroidTarget::X86_64 => "x86_64",
+            Self::Arm64 => "arm64-v8a",
+            Self::X86_64 => "x86_64",
         }
     }
 }

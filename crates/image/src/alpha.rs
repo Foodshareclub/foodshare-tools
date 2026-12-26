@@ -51,9 +51,21 @@ pub fn remove_alpha_channel(img: &DynamicImage, background_color: [u8; 3]) -> Dy
         let alpha = f32::from(a) / 255.0;
         let inv_alpha = 1.0 - alpha;
 
-        let new_r = to_channel(f32::from(r) * alpha + f32::from(background_color[0]) * inv_alpha);
-        let new_g = to_channel(f32::from(g) * alpha + f32::from(background_color[1]) * inv_alpha);
-        let new_b = to_channel(f32::from(b) * alpha + f32::from(background_color[2]) * inv_alpha);
+        let new_r = to_channel(f32::mul_add(
+            f32::from(background_color[0]),
+            inv_alpha,
+            f32::from(r) * alpha,
+        ));
+        let new_g = to_channel(f32::mul_add(
+            f32::from(background_color[1]),
+            inv_alpha,
+            f32::from(g) * alpha,
+        ));
+        let new_b = to_channel(f32::mul_add(
+            f32::from(background_color[2]),
+            inv_alpha,
+            f32::from(b) * alpha,
+        ));
 
         output.put_pixel(x, y, Rgba([new_r, new_g, new_b, 255]));
     }
@@ -101,7 +113,7 @@ pub fn process_image_file(
 
 /// Check if an image has an alpha channel
 #[must_use]
-pub fn has_alpha_channel(img: &DynamicImage) -> bool {
+pub const fn has_alpha_channel(img: &DynamicImage) -> bool {
     matches!(
         img,
         DynamicImage::ImageRgba8(_)

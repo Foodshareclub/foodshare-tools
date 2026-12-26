@@ -13,7 +13,7 @@ pub struct SwiftMigrator {
 impl SwiftMigrator {
     #[must_use]
     /// Create a new instance.
-    pub fn new(from_version: String, to_version: String, dry_run: bool) -> Self {
+    pub const fn new(from_version: String, to_version: String, dry_run: bool) -> Self {
         Self {
             from_version,
             to_version,

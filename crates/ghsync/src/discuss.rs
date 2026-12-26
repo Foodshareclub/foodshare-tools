@@ -47,7 +47,7 @@ pub fn verdict_from_line(line: &str) -> Option<&'static str> {
 }
 
 /// What a feed run did.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FeedReport {
     /// Discussions created.
     pub created: u32,
@@ -168,7 +168,7 @@ pub enum DiscussError {
 }
 
 /// What a discussion intake run did.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct DiscussionIntakeReport {
     /// Cards created, in repo/discussion order.
     pub created: Vec<IntakeCard>,

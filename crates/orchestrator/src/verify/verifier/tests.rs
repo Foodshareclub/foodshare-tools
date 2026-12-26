@@ -9,7 +9,7 @@ fn workspace() -> Workspace {
 #[tokio::test]
 async fn test_a_verification_is_recorded_in_the_history() {
     let dir = tempfile::tempdir().expect("temp dir");
-    let history = std::sync::Arc::new(
+    let history = Arc::new(
         crate::history::History::load(Some(dir.path().join("runs.json")), 5).expect("loaded"),
     );
 
@@ -34,7 +34,7 @@ async fn test_a_verification_is_recorded_in_the_history() {
 #[tokio::test]
 async fn test_a_cancelled_verification_stops_the_stage() {
     let dir = tempfile::tempdir().expect("temp dir");
-    let history = std::sync::Arc::new(
+    let history = Arc::new(
         crate::history::History::load(Some(dir.path().join("runs.json")), 5).expect("loaded"),
     );
 
@@ -53,7 +53,7 @@ async fn test_a_cancelled_verification_stops_the_stage() {
         cancelling.cancel();
     });
 
-    let started = std::time::Instant::now();
+    let started = Instant::now();
     let report = verifier.run(std::path::Path::new(".")).await;
     assert!(!report.success);
     assert!(started.elapsed() < std::time::Duration::from_secs(10));

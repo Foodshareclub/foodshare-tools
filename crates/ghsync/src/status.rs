@@ -48,7 +48,7 @@ pub enum StatusError {
 }
 
 /// One row of the drift table.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct StatusRow {
     /// Card id, or `-` for orphan issues.
     pub task: String,
@@ -77,20 +77,20 @@ pub struct StatusRow {
 }
 
 impl StatusRow {
-    fn finish(mut self) -> Self {
+    const fn finish(mut self) -> Self {
         self.clean = self.drift.is_empty();
         self
     }
 
     /// Whether the pair is in sync.
     #[must_use]
-    pub fn ok(&self) -> bool {
+    pub const fn ok(&self) -> bool {
         self.clean
     }
 }
 
 /// The drift table.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StatusReport {
     /// Data structure.
     pub rows: Vec<StatusRow>,
@@ -113,12 +113,7 @@ impl StatusReport {
             "pr",
             "drift",
         ];
-        let mut rows: Vec<Vec<String>> = vec![
-            header
-                .iter()
-                .map(std::string::ToString::to_string)
-                .collect(),
-        ];
+        let mut rows: Vec<Vec<String>> = vec![header.iter().map(ToString::to_string).collect()];
         for row in &self.rows {
             let cells = [
                 &row.task,
@@ -205,7 +200,7 @@ pub async fn run_status(
                 status_field: "-".into(),
                 assignee_field: "-".into(),
                 phase_field: "-".into(),
-                milestone: iss.milestone.clone().unwrap_or_else(|| "-".into()),
+                milestone: iss.milestone.unwrap_or_else(|| "-".into()),
                 pr: "-".into(),
                 drift: vec!["orphan".into()],
                 clean: false,

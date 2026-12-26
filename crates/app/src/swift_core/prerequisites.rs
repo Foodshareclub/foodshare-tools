@@ -53,7 +53,7 @@ pub struct PrerequisiteStatus {
 impl PrerequisiteStatus {
     /// Returns true if all critical prerequisites are met
     #[must_use]
-    pub fn is_ready(&self) -> bool {
+    pub const fn is_ready(&self) -> bool {
         self.swift_installed && self.android_sdk_installed && self.ndk_installed
     }
 

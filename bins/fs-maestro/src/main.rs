@@ -202,7 +202,7 @@ async fn run_on(
 /// Run the suite and write a report.
 async fn report(maestro_dir: &Path, format: &str, device_id: Option<&str>) -> i32 {
     let format = format.to_uppercase();
-    let reports_dir = foodshare_maestro::device::reports_dir(maestro_dir);
+    let reports_dir = device::reports_dir(maestro_dir);
     let _ = tokio::fs::create_dir_all(&reports_dir).await;
     let extension = format.to_lowercase();
     let out_file = reports_dir.join(format!("report.{extension}"));
@@ -264,7 +264,7 @@ async fn matrix(maestro_dir: &Path, target: Option<&str>) -> i32 {
         }
     }
 
-    let reports_dir = foodshare_maestro::device::reports_dir(maestro_dir);
+    let reports_dir = device::reports_dir(maestro_dir);
     let started = std::time::Instant::now();
     let outcomes = runner::run_matrix(&devices, &extra_args, &target_path, &reports_dir).await;
     let total_ms = started.elapsed().as_millis();

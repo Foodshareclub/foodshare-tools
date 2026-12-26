@@ -186,7 +186,7 @@ pub enum ChangeType {
 }
 
 /// User's decision when prompted for change approval
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum ApprovalDecision {
     /// Proceed with the changes
     Approve,

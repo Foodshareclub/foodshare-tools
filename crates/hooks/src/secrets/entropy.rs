@@ -26,7 +26,7 @@ pub(crate) fn shannon_entropy(s: &str) -> f64 {
 }
 
 /// Check if a string looks like a high-entropy secret.
-pub(crate) fn is_high_entropy_secret(s: &str, threshold: f64, min_length: usize) -> bool {
+pub(super) fn is_high_entropy_secret(s: &str, threshold: f64, min_length: usize) -> bool {
     if s.len() < min_length {
         return false;
     }
@@ -52,5 +52,5 @@ pub(crate) fn is_high_entropy_secret(s: &str, threshold: f64, min_length: usize)
 }
 
 /// Regex for extracting potential secret values.
-pub(crate) static ASSIGNMENT_PATTERN: std::sync::LazyLock<Regex> =
+pub(super) static ASSIGNMENT_PATTERN: std::sync::LazyLock<Regex> =
     std::sync::LazyLock::new(|| Regex::new(r#"[=:]\s*["']?([A-Za-z0-9_+/=-]{20,})["']?"#).unwrap());

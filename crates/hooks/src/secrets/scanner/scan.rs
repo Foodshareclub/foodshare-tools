@@ -308,7 +308,7 @@ impl SecretScanner {
                 for entry in walkdir::WalkDir::new(path)
                     .follow_links(false)
                     .into_iter()
-                    .filter_map(std::result::Result::ok)
+                    .filter_map(Result::ok)
                     .filter(|e| e.file_type().is_file())
                 {
                     all_files.push(entry.path().to_path_buf());

@@ -67,16 +67,16 @@ pub struct ScannerConfig {
     pub include_line_content: bool,
 }
 
-fn default_api_version() -> u32 {
+const fn default_api_version() -> u32 {
     CONFIG_API_VERSION
 }
-fn default_entropy_threshold() -> f64 {
+const fn default_entropy_threshold() -> f64 {
     DEFAULT_ENTROPY_THRESHOLD
 }
-fn default_entropy_min_length() -> usize {
+const fn default_entropy_min_length() -> usize {
     DEFAULT_ENTROPY_MIN_LENGTH
 }
-fn default_max_line_length() -> usize {
+const fn default_max_line_length() -> usize {
     DEFAULT_MAX_LINE_LENGTH
 }
 

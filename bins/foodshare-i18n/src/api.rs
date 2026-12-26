@@ -20,7 +20,7 @@ pub struct ApiClient {
 
 impl ApiClient {
     /// Create a new API client
-    pub fn new() -> Result<Self> {
+    pub(crate) fn new() -> Result<Self> {
         let config =
             ClientConfig::from_env().map_err(|e| anyhow::anyhow!("Failed to load config: {e}"))?;
 
@@ -32,7 +32,7 @@ impl ApiClient {
 
     /// Create a client with custom configuration
     #[allow(dead_code)]
-    pub fn with_config(config: ClientConfig) -> Result<Self> {
+    pub(crate) fn with_config(config: ClientConfig) -> Result<Self> {
         let client = FoodshareClient::with_config(config)
             .map_err(|e| anyhow::anyhow!("Failed to create client: {e}"))?;
 
@@ -42,12 +42,12 @@ impl ApiClient {
     /// Get the underlying client for advanced usage
     #[must_use]
     #[allow(dead_code)]
-    pub fn inner(&self) -> &FoodshareClient {
+    pub(crate) const fn inner(&self) -> &FoodshareClient {
         &self.client
     }
 
     /// Check health of get-translations endpoint
-    pub async fn health_check(&self) -> Result<(HealthResponse, Duration)> {
+    pub(crate) async fn health_check(&self) -> Result<(HealthResponse, Duration)> {
         let (health, elapsed) = self
             .client
             .health()
@@ -59,7 +59,7 @@ impl ApiClient {
     }
 
     /// Get BFF info
-    pub async fn bff_info(&self) -> Result<(BffInfoResponse, Duration)> {
+    pub(crate) async fn bff_info(&self) -> Result<(BffInfoResponse, Duration)> {
         let (info, elapsed) = self
             .client
             .bff()
@@ -71,7 +71,7 @@ impl ApiClient {
     }
 
     /// Get supported locales
-    pub async fn get_locales(&self) -> Result<LocalesResponse> {
+    pub(crate) async fn get_locales(&self) -> Result<LocalesResponse> {
         let locales = self
             .client
             .translations()
@@ -83,7 +83,7 @@ impl ApiClient {
     }
 
     /// Fetch translations from BFF endpoint
-    pub async fn fetch_bff_translations(
+    pub(crate) async fn fetch_bff_translations(
         &self,
         locale: &str,
         version: Option<&str>,
@@ -99,7 +99,7 @@ impl ApiClient {
     }
 
     /// Fetch translations from direct endpoint
-    pub async fn fetch_direct_translations(
+    pub(crate) async fn fetch_direct_translations(
         &self,
         locale: &str,
     ) -> Result<(TranslationResponse, Duration)> {
@@ -114,7 +114,7 @@ impl ApiClient {
     }
 
     /// Test `ETag` caching
-    pub async fn test_etag_caching(&self, locale: &str, etag: &str) -> Result<u16> {
+    pub(crate) async fn test_etag_caching(&self, locale: &str, etag: &str) -> Result<u16> {
         self.client
             .translations()
             .test_etag_caching(locale, etag)
@@ -123,7 +123,7 @@ impl ApiClient {
     }
 
     /// Test delta sync
-    pub async fn test_delta_sync(
+    pub(crate) async fn test_delta_sync(
         &self,
         locale: &str,
         since_version: &str,
@@ -139,7 +139,7 @@ impl ApiClient {
     }
 
     /// Audit translation coverage
-    pub async fn audit_locale(&self, locale: &str, limit: usize) -> Result<AuditResponse> {
+    pub(crate) async fn audit_locale(&self, locale: &str, limit: usize) -> Result<AuditResponse> {
         let audit = self
             .client
             .translations()
@@ -151,7 +151,7 @@ impl ApiClient {
     }
 
     /// Translate missing keys
-    pub async fn translate_batch(
+    pub(crate) async fn translate_batch(
         &self,
         locale: &str,
         keys: &serde_json::Value,
@@ -168,7 +168,7 @@ impl ApiClient {
     }
 
     /// Check endpoint availability
-    pub async fn check_endpoint(&self, url: &str) -> Result<(u16, Duration)> {
+    pub(crate) async fn check_endpoint(&self, url: &str) -> Result<(u16, Duration)> {
         let status = self
             .client
             .health()
@@ -180,7 +180,7 @@ impl ApiClient {
     }
 
     /// Generate localized InfoPlist.strings files
-    pub async fn generate_infoplist_strings(
+    pub(crate) async fn generate_infoplist_strings(
         &self,
         strings: &std::collections::HashMap<String, String>,
         skip_cache: bool,

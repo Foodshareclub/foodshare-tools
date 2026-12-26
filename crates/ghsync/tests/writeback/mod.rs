@@ -163,10 +163,7 @@ async fn second_run_with_id_writeback_adopts_fields_by_id_and_writes_nothing() {
         .filter(|q| q.starts_with("mutation"))
         .collect();
     assert!(creates.is_empty(), "unexpected mutations: {creates:?}");
-    assert_eq!(
-        gh.created_labels,
-        [] as [(std::string::String, std::string::String); 0]
-    );
+    assert_eq!(gh.created_labels, [] as [(String, String); 0]);
     assert_eq!(gh.milestones["foodshare-tools"].len(), 1);
     // The read calls: find project, fields (ensure), fields (option
     // ids), discussion categories (state-answered), views.

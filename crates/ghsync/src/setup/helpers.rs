@@ -9,10 +9,10 @@ use crate::github::{
 use super::types::SetupError;
 
 /// One field from a fields read: (field id, option id -> option name).
-pub(crate) type FieldEntry = (String, Vec<(String, String)>);
+pub(super) type FieldEntry = (String, Vec<(String, String)>);
 /// Fields indexed by id or by name (the config's field entry is a name
 /// pre-setup and an id after a run's write-back).
-pub(crate) type FieldIndex = BTreeMap<String, FieldEntry>;
+pub(super) type FieldIndex = BTreeMap<String, FieldEntry>;
 
 /// The live id shapes of the two custom project field kinds
 /// (text / single-select), live-verified 2026-11-13.
@@ -28,7 +28,7 @@ fn is_field_id(value: &str) -> bool {
 /// creating a field named after the id. That silent create is how the
 /// ghost chain on the Foodshare Board started: each re-run adopted — or
 /// created — the field named after the previous revision's id.
-pub(crate) fn resolve_field(
+pub(super) fn resolve_field(
     wanted: &str,
     by_id: &FieldIndex,
     by_name: &FieldIndex,
@@ -54,7 +54,7 @@ pub(crate) fn resolve_field(
 /// with the FULL merged list (existing options keep their ids, which
 /// items in the project reference). Option ids are collected by the
 /// caller from a final fields read.
-pub(crate) async fn ensure_single_select(
+pub(super) async fn ensure_single_select(
     gh: &mut impl GitHub,
     project_id: &str,
     name: &str,
@@ -131,7 +131,7 @@ fn option_color(name: &str) -> &'static str {
 /// Option label -> option id for one field, from a fields-read
 /// response. Matched by the field's ID: a ghost field is NAMED after a
 /// field id, so a name match would collect the ghost's options.
-pub(crate) fn option_ids_from(
+pub(super) fn option_ids_from(
     data: &serde_json::Value,
     field_id: &str,
 ) -> BTreeMap<String, String> {

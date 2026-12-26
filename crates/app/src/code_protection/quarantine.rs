@@ -33,7 +33,7 @@ pub struct Snapshot {
 }
 
 /// What triggered a snapshot
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub enum SnapshotTrigger {
     /// Snapshot before source formatting
     PreFormat,

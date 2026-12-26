@@ -35,7 +35,7 @@ fn source_files(path: &Path) -> Vec<PathBuf> {
             let name = e.file_name().to_string_lossy();
             name != ".git" && name != "node_modules" && name != ".build"
         })
-        .filter_map(std::result::Result::ok)
+        .filter_map(Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;

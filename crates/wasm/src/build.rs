@@ -361,7 +361,7 @@ where
 /// and the package manifest that the web repository tracks on purpose.
 fn restore_vendored_gitignore(out_dir: &Path) {
     let path = out_dir.join(".gitignore");
-    let wanted = crate::loader::vendored_gitignore();
+    let wanted = loader::vendored_gitignore();
     if std::fs::read_to_string(&path).ok().as_deref() == Some(wanted.as_str()) {
         return;
     }

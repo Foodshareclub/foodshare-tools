@@ -48,7 +48,7 @@ impl Default for RateLimitConfig {
 impl RateLimitConfig {
     /// Create a strict rate limit (no burst)
     #[must_use]
-    pub fn strict(max_requests: u32, window: Duration) -> Self {
+    pub const fn strict(max_requests: u32, window: Duration) -> Self {
         Self {
             max_requests,
             window,
@@ -58,7 +58,7 @@ impl RateLimitConfig {
 
     /// Create a lenient rate limit with burst
     #[must_use]
-    pub fn lenient(max_requests: u32, window: Duration, burst: u32) -> Self {
+    pub const fn lenient(max_requests: u32, window: Duration, burst: u32) -> Self {
         Self {
             max_requests,
             window,
@@ -68,7 +68,7 @@ impl RateLimitConfig {
 
     /// Per-second rate limit
     #[must_use]
-    pub fn per_second(max: u32) -> Self {
+    pub const fn per_second(max: u32) -> Self {
         Self {
             max_requests: max,
             window: Duration::from_secs(1),
@@ -78,7 +78,7 @@ impl RateLimitConfig {
 
     /// Per-minute rate limit
     #[must_use]
-    pub fn per_minute(max: u32) -> Self {
+    pub const fn per_minute(max: u32) -> Self {
         Self {
             max_requests: max,
             window: Duration::from_secs(60),

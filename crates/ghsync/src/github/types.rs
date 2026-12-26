@@ -1,7 +1,7 @@
 use thiserror::Error;
 
 /// A GitHub issue (not a PR).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Issue {
     /// Data structure.
     pub owner: String,
@@ -51,7 +51,7 @@ pub struct CheckRun {
 }
 
 /// A milestone.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Milestone {
     /// Data structure.
     pub number: u32,
@@ -64,7 +64,7 @@ pub struct Milestone {
 }
 
 /// An issue comment.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Comment {
     /// Data structure.
     pub id: u64,
@@ -87,7 +87,7 @@ pub struct DiscussionLabel {
 
 /// A discussion. `id` is the GraphQL node id (used by the comment and
 /// label mutations); `number` is the human-facing `#n`.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Discussion {
     /// Data structure.
     pub id: String,

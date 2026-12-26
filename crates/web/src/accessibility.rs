@@ -23,7 +23,7 @@ pub struct A11yIssue {
 }
 
 /// Severity level of an accessibility issue
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum A11ySeverity {
     /// Critical issue that must be fixed to ensure basic accessibility
     Error,

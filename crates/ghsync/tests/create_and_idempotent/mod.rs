@@ -61,8 +61,8 @@ async fn second_push_is_idempotent() {
     let closes_before = gh.closed_calls.len();
     let report = run(&mut kb, &mut gh, &cfg, false).await;
 
-    assert_eq!(report.created, [] as [std::string::String; 0]);
-    assert_eq!(report.would_create, [] as [std::string::String; 0]);
+    assert_eq!(report.created, [] as [String; 0]);
+    assert_eq!(report.would_create, [] as [String; 0]);
     assert_eq!(report.gestures, [] as [ghsync::push::Gesture; 0]);
     assert_eq!(gh.issues.len(), 1);
     assert_eq!(gh.milestones["foodshare-tools"].len(), 1);

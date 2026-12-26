@@ -27,31 +27,31 @@ pub enum ImageFormat {
 impl ImageFormat {
     /// Get the MIME type for this format.
     #[must_use]
-    pub fn mime_type(&self) -> &'static str {
+    pub const fn mime_type(&self) -> &'static str {
         match self {
-            ImageFormat::Jpeg => "image/jpeg",
-            ImageFormat::Png => "image/png",
-            ImageFormat::Gif => "image/gif",
-            ImageFormat::WebP => "image/webp",
-            ImageFormat::Avif => "image/avif",
-            ImageFormat::Bmp => "image/bmp",
-            ImageFormat::Tiff => "image/tiff",
-            ImageFormat::Heic => "image/heic",
+            Self::Jpeg => "image/jpeg",
+            Self::Png => "image/png",
+            Self::Gif => "image/gif",
+            Self::WebP => "image/webp",
+            Self::Avif => "image/avif",
+            Self::Bmp => "image/bmp",
+            Self::Tiff => "image/tiff",
+            Self::Heic => "image/heic",
         }
     }
 
     /// Get common file extensions for this format.
     #[must_use]
-    pub fn extensions(&self) -> &'static [&'static str] {
+    pub const fn extensions(&self) -> &'static [&'static str] {
         match self {
-            ImageFormat::Jpeg => &["jpg", "jpeg"],
-            ImageFormat::Png => &["png"],
-            ImageFormat::Gif => &["gif"],
-            ImageFormat::WebP => &["webp"],
-            ImageFormat::Avif => &["avif"],
-            ImageFormat::Bmp => &["bmp"],
-            ImageFormat::Tiff => &["tiff", "tif"],
-            ImageFormat::Heic => &["heic", "heif"],
+            Self::Jpeg => &["jpg", "jpeg"],
+            Self::Png => &["png"],
+            Self::Gif => &["gif"],
+            Self::WebP => &["webp"],
+            Self::Avif => &["avif"],
+            Self::Bmp => &["bmp"],
+            Self::Tiff => &["tiff", "tif"],
+            Self::Heic => &["heic", "heif"],
         }
     }
 }

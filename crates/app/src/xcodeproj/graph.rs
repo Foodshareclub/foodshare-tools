@@ -70,7 +70,7 @@ impl XcodeProject {
         let mut project = Self {
             path: path.to_path_buf(),
             project_dir,
-            content: content.clone(),
+            content,
             objects: HashMap::new(),
             root_object_id: String::new(),
         };

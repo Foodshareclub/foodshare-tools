@@ -145,7 +145,7 @@ pub fn heal(root: &Path, min_free_gb: f64, force: bool) -> Result<HealReport> {
     if let Some(home) = home_dir() {
         let maestro = home.join(".maestro").join("tests");
         if maestro.is_dir() {
-            let entries = std::fs::read_dir(&maestro).map_or(0, std::iter::Iterator::count);
+            let entries = std::fs::read_dir(&maestro).map_or(0, Iterator::count);
             if remove_dir_all(&maestro) {
                 actions.push(format!(
                     "Cleaned {entries} Maestro test recording(s) from {}",
@@ -299,7 +299,7 @@ mod tests {
     #[test]
     fn test_clean_artifacts_ignores_missing_paths() {
         let dir = tempfile::tempdir().expect("temp dir");
-        assert_eq!(clean_artifacts(dir.path()), [] as [std::path::PathBuf; 0]);
+        assert_eq!(clean_artifacts(dir.path()), [] as [PathBuf; 0]);
     }
 
     #[test]
@@ -307,6 +307,6 @@ mod tests {
         let dir = tempfile::tempdir().expect("temp dir");
         let report = heal(dir.path(), 0.0, false).expect("heal");
         assert!(!report.performed);
-        assert_eq!(report.actions, [] as [std::string::String; 0]);
+        assert_eq!(report.actions, [] as [String; 0]);
     }
 }

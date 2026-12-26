@@ -24,7 +24,7 @@ pub struct LocalizationApi {
 
 impl LocalizationApi {
     /// Create a new localization API interface
-    pub(crate) fn new(client: FoodshareClient) -> Self {
+    pub(crate) const fn new(client: FoodshareClient) -> Self {
         Self { client }
     }
 

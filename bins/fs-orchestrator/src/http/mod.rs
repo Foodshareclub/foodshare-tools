@@ -61,7 +61,7 @@ pub struct AppState {
 impl AppState {
     /// Build the shared state.
     #[must_use]
-    pub fn new(orchestrator: Orchestrator) -> Self {
+    pub(crate) fn new(orchestrator: Orchestrator) -> Self {
         Self {
             orchestrator,
             started_at: Instant::now(),
@@ -71,14 +71,14 @@ impl AppState {
 
     /// Guard the control routes with a token.
     #[must_use]
-    pub fn with_token(mut self, token: Option<String>) -> Self {
+    pub(crate) fn with_token(mut self, token: Option<String>) -> Self {
         self.token = token;
         self
     }
 
     /// How long the daemon has been up, in seconds.
     #[must_use]
-    pub fn uptime_seconds(&self) -> u64 {
+    pub(crate) fn uptime_seconds(&self) -> u64 {
         self.started_at.elapsed().as_secs()
     }
 }

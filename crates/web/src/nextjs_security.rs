@@ -50,7 +50,7 @@ pub enum OwaspCategory {
 impl OwaspCategory {
     /// Get the OWASP category code (e.g., "A01:2021")
     #[must_use]
-    pub fn code(&self) -> &'static str {
+    pub const fn code(&self) -> &'static str {
         match self {
             Self::A01BrokenAccessControl => "A01:2021",
             Self::A02CryptographicFailures => "A02:2021",

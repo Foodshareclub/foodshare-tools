@@ -53,7 +53,7 @@ impl Status {
 
     /// The kebab-case status string, as used in the config file.
     #[must_use]
-    pub fn as_str(self) -> &'static str {
+    pub const fn as_str(self) -> &'static str {
         match self {
             Self::Todo => "todo",
             Self::Triage => "triage",
@@ -69,7 +69,7 @@ impl Status {
 
     /// The Project v2 `Status` option for this status.
     #[must_use]
-    pub fn project_status(self) -> &'static str {
+    pub const fn project_status(self) -> &'static str {
         match self {
             Self::Todo | Self::Triage | Self::Ready | Self::Scheduled => "Backlog",
             Self::Running | Self::Review => "In progress",
@@ -80,7 +80,7 @@ impl Status {
 
     /// Whether the linked issue must be open or closed for this status.
     #[must_use]
-    pub fn issue_state(self) -> IssueState {
+    pub const fn issue_state(self) -> IssueState {
         match self {
             Self::Done | Self::Archived => IssueState::Closed,
             _ => IssueState::Open,
@@ -105,7 +105,7 @@ pub fn status_from_kanban(raw: &str) -> Option<Status> {
 
 /// Whether the linked issue must be open or closed for a status.
 #[must_use]
-pub fn issue_state_from_kanban(status: Status) -> IssueState {
+pub const fn issue_state_from_kanban(status: Status) -> IssueState {
     status.issue_state()
 }
 

@@ -92,14 +92,8 @@ impl CommitGuard {
         let result = run_command("git", &["log", "-1", "--stat", "--format=%H%n%s"])?;
         let lines: Vec<&str> = result.stdout.lines().collect();
 
-        let hash = lines
-            .first()
-            .map(std::string::ToString::to_string)
-            .unwrap_or_default();
-        let message = lines
-            .get(1)
-            .map(std::string::ToString::to_string)
-            .unwrap_or_default();
+        let hash = lines.first().map(ToString::to_string).unwrap_or_default();
+        let message = lines.get(1).map(ToString::to_string).unwrap_or_default();
 
         // Get files in last commit
         let files_result = run_command(
@@ -201,14 +195,8 @@ impl PushGuard {
             .map(|line| {
                 let parts: Vec<&str> = line.splitn(2, ' ').collect();
                 CommitSummary {
-                    hash: parts
-                        .first()
-                        .map(std::string::ToString::to_string)
-                        .unwrap_or_default(),
-                    message: parts
-                        .get(1)
-                        .map(std::string::ToString::to_string)
-                        .unwrap_or_default(),
+                    hash: parts.first().map(ToString::to_string).unwrap_or_default(),
+                    message: parts.get(1).map(ToString::to_string).unwrap_or_default(),
                 }
             })
             .collect();

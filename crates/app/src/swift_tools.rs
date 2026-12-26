@@ -48,7 +48,7 @@ pub fn format_directory(dir: &Path, check_only: bool) -> Result<CommandResult> {
         args.push("--lint".to_string());
     }
 
-    let args_refs: Vec<&str> = args.iter().map(std::string::String::as_str).collect();
+    let args_refs: Vec<&str> = args.iter().map(String::as_str).collect();
     run_command("swiftformat", &args_refs)
 }
 

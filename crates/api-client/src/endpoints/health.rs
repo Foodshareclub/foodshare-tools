@@ -13,7 +13,7 @@ pub struct HealthApi {
 
 impl HealthApi {
     /// Create a new health API interface
-    pub(crate) fn new(client: FoodshareClient) -> Self {
+    pub(crate) const fn new(client: FoodshareClient) -> Self {
         Self { client }
     }
 

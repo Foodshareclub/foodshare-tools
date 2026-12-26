@@ -61,7 +61,10 @@ fn haversine_distance_with_radius(from: &Coordinate, to: &Coordinate, radius: f6
     let d_lat = lat2 - lat1;
     let d_lon = lon2 - lon1;
 
-    let a = (d_lat / 2.0).sin().powi(2) + lat1.cos() * lat2.cos() * (d_lon / 2.0).sin().powi(2);
+    let a = (d_lat / 2.0).sin().mul_add(
+        (d_lat / 2.0).sin(),
+        lat1.cos() * lat2.cos() * (d_lon / 2.0).sin().powi(2),
+    );
 
     let c = 2.0 * a.sqrt().atan2((1.0 - a).sqrt());
 
@@ -81,14 +84,14 @@ fn haversine_distance_with_radius(from: &Coordinate, to: &Coordinate, radius: f6
 /// Approximate distance in kilometers
 #[inline]
 #[allow(dead_code)]
-pub fn approximate_distance(from: &Coordinate, to: &Coordinate) -> f64 {
+pub(crate) fn approximate_distance(from: &Coordinate, to: &Coordinate) -> f64 {
     let (lat1, lon1) = from.to_radians();
     let (lat2, lon2) = to.to_radians();
 
     let x = (lon2 - lon1) * f64::midpoint(lat1, lat2).cos();
     let y = lat2 - lat1;
 
-    (x * x + y * y).sqrt() * EARTH_RADIUS_KM
+    x.hypot(y) * EARTH_RADIUS_KM
 }
 
 #[cfg(test)]
@@ -144,7 +147,7 @@ mod tests {
     fn test_meters_conversion() {
         let km = haversine_distance(&BERLIN, &PARIS);
         let meters = haversine_distance_meters(&BERLIN, &PARIS);
-        assert!((meters - km * 1000.0).abs() < 1.0);
+        assert!(km.mul_add(-1000.0, meters).abs() < 1.0);
     }
 
     #[test]

@@ -50,7 +50,7 @@ pub enum SetupError {
 }
 
 /// What setup found/created; the ids are written back into the config.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SetupReport {
     /// The GitHub login the token authenticated as.
     pub user: String,

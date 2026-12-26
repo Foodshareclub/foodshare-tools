@@ -4,7 +4,7 @@
 pub const DEFAULT_API_LEVEL: u8 = 24;
 
 /// Target architecture for Swift cross-compilation
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SwiftAndroidTarget {
     /// ARM64 for physical Android devices
     Arm64,
@@ -24,7 +24,7 @@ impl SwiftAndroidTarget {
 
     /// Get the JNI library architecture directory name
     #[must_use]
-    pub fn jni_arch(&self) -> &'static str {
+    pub const fn jni_arch(&self) -> &'static str {
         match self {
             Self::Arm64 => "arm64-v8a",
             Self::X86_64 => "x86_64",
@@ -33,7 +33,7 @@ impl SwiftAndroidTarget {
 
     /// Get display name
     #[must_use]
-    pub fn display_name(&self) -> &'static str {
+    pub const fn display_name(&self) -> &'static str {
         match self {
             Self::Arm64 => "ARM64",
             Self::X86_64 => "x86_64",
@@ -42,7 +42,7 @@ impl SwiftAndroidTarget {
 
     /// Get all supported targets
     #[must_use]
-    pub fn all() -> &'static [SwiftAndroidTarget] {
-        &[SwiftAndroidTarget::Arm64, SwiftAndroidTarget::X86_64]
+    pub const fn all() -> &'static [Self] {
+        &[Self::Arm64, Self::X86_64]
     }
 }

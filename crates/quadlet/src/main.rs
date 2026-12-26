@@ -34,15 +34,15 @@ pub enum ErrorCode {
 impl std::fmt::Display for ErrorCode {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            ErrorCode::FileReadError => write!(f, "FileReadError"),
-            ErrorCode::FileNotFound => write!(f, "FileNotFound"),
-            ErrorCode::ValidationError => write!(f, "ValidationError"),
-            ErrorCode::AbsoluteUsersVolume => write!(f, "AbsoluteUsersVolume"),
-            ErrorCode::TranscriptLeakage => write!(f, "TranscriptLeakage"),
-            ErrorCode::UnexpandedTokens => write!(f, "UnexpandedTokens"),
-            ErrorCode::BakedSecrets => write!(f, "BakedSecrets"),
-            ErrorCode::MissingRequiredKeys => write!(f, "MissingRequiredKeys"),
-            ErrorCode::OperationalError => write!(f, "OperationalError"),
+            Self::FileReadError => write!(f, "FileReadError"),
+            Self::FileNotFound => write!(f, "FileNotFound"),
+            Self::ValidationError => write!(f, "ValidationError"),
+            Self::AbsoluteUsersVolume => write!(f, "AbsoluteUsersVolume"),
+            Self::TranscriptLeakage => write!(f, "TranscriptLeakage"),
+            Self::UnexpandedTokens => write!(f, "UnexpandedTokens"),
+            Self::BakedSecrets => write!(f, "BakedSecrets"),
+            Self::MissingRequiredKeys => write!(f, "MissingRequiredKeys"),
+            Self::OperationalError => write!(f, "OperationalError"),
         }
     }
 }
@@ -61,8 +61,8 @@ pub struct Error {
 impl Error {
     #[must_use]
     /// Create a new instance.
-    pub fn new(code: ErrorCode, message: String, suggestion: String) -> Self {
-        Error {
+    pub const fn new(code: ErrorCode, message: String, suggestion: String) -> Self {
+        Self {
             code,
             message,
             suggestion,
@@ -83,14 +83,14 @@ impl std::fmt::Display for Error {
 impl std::error::Error for Error {}
 
 /// Validation result type
-pub type QuadletResult<T> = std::result::Result<T, Error>;
+pub type QuadletResult<T> = Result<T, Error>;
 
 /// Check a single `.container` file for validity.
 fn check_container_file(path: &Path) -> QuadletResult<()> {
     let content = std::fs::read_to_string(path).map_err(|e| {
         Error::new(
             ErrorCode::FileReadError,
-            format!("Failed to read {}: {}", path.display(), e).to_string(),
+            format!("Failed to read {}: {}", path.display(), e),
             "Check file path and permissions".to_string(),
         )
     })?;
@@ -108,13 +108,10 @@ fn check_container_file(path: &Path) -> QuadletResult<()> {
         {
             let after_eq = &trimmed[eq_pos + 1..];
             if after_eq.starts_with("/Users/") || after_eq.contains("/Users/") {
-                issues.push(
-                    format!(
-                        "{} : absolute /Users/ Volume directive (laptop-only)",
-                        path.display()
-                    )
-                    .to_string(),
-                );
+                issues.push(format!(
+                    "{} : absolute /Users/ Volume directive (laptop-only)",
+                    path.display()
+                ));
                 break;
             }
         }
@@ -126,8 +123,7 @@ fn check_container_file(path: &Path) -> QuadletResult<()> {
         let lower = line.to_lowercase();
         for pattern in &transcript_patterns {
             if lower.contains(pattern) {
-                issues
-                    .push(format!("{} : transcript leakage detected", path.display()).to_string());
+                issues.push(format!("{} : transcript leakage detected", path.display()));
                 break;
             }
         }
@@ -135,10 +131,10 @@ fn check_container_file(path: &Path) -> QuadletResult<()> {
 
     // 3. Check for required keys: Image= and HealthCmd=
     if !content.contains("Image=") {
-        issues.push(format!("{} : missing Image= key", path.display()).to_string());
+        issues.push(format!("{} : missing Image= key", path.display()));
     }
     if !content.contains("HealthCmd=") {
-        issues.push(format!("{} : missing HealthCmd= key", path.display()).to_string());
+        issues.push(format!("{} : missing HealthCmd= key", path.display()));
     }
 
     if issues.is_empty() {
@@ -184,7 +180,7 @@ fn check_files(paths: &[PathBuf]) -> QuadletResult<()> {
     if failures > 0 {
         Err(Error::new(
             ErrorCode::ValidationError,
-            format!("{failures} file(s) failed check").to_string(),
+            format!("{failures} file(s) failed check"),
             "see individual errors above".to_string(),
         ))
     } else {
@@ -212,7 +208,7 @@ fn main() {
     let paths_to_check = if cli.files.is_empty() {
         find_container_files(Path::new("."))
     } else {
-        cli.files.clone()
+        cli.files
     };
 
     if paths_to_check.is_empty() {
@@ -238,7 +234,7 @@ fn find_container_files(root: &Path) -> Vec<PathBuf> {
     for entry in walkdir::WalkDir::new(root)
         .into_iter()
         .filter_entry(|e| e.file_name() != ".git" && e.file_name() != "node_modules")
-        .filter_map(std::result::Result::ok)
+        .filter_map(Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;
@@ -363,6 +359,6 @@ Volume=/home/runner/work:/home/runner/work
     fn a_directory_with_no_container_files_finds_none() {
         let dir = tempfile::tempdir().expect("a temporary directory");
         let found = find_container_files(dir.path());
-        assert_eq!(found, [] as [std::path::PathBuf; 0]);
+        assert_eq!(found, [] as [PathBuf; 0]);
     }
 }

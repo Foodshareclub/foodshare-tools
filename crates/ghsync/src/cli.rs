@@ -322,7 +322,7 @@ mod tests {
     use super::*;
 
     fn argv(parts: &[&str]) -> Vec<String> {
-        parts.iter().map(std::string::ToString::to_string).collect()
+        parts.iter().map(ToString::to_string).collect()
     }
 
     #[test]

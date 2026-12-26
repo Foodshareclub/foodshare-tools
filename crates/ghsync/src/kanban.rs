@@ -46,7 +46,7 @@ impl LinkedIssue {
 }
 
 /// A kanban card as ghsync needs it.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Card {
     /// Data structure.
     pub id: String,
@@ -236,7 +236,7 @@ impl RealKanban {
             "--board".to_string(),
             self.board.clone(),
         ];
-        args.extend(subcommand.iter().map(std::string::ToString::to_string));
+        args.extend(subcommand.iter().map(ToString::to_string));
         if json {
             args.push("--json".to_string());
         }

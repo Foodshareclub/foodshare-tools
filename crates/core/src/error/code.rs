@@ -102,13 +102,13 @@ pub enum ErrorCode {
 impl ErrorCode {
     /// Get the numeric code
     #[must_use]
-    pub fn code(&self) -> u32 {
+    pub const fn code(&self) -> u32 {
         *self as u32
     }
 
     /// Get a human-readable category
     #[must_use]
-    pub fn category(&self) -> &'static str {
+    pub const fn category(&self) -> &'static str {
         match self.code() / 1000 {
             1 => "General",
             2 => "IO",

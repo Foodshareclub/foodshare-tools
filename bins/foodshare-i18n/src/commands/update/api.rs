@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 /// Response from the update-translations endpoint
 #[derive(Debug, Deserialize)]
-pub(crate) struct UpdateResponse {
+pub(super) struct UpdateResponse {
     pub success: bool,
     pub added: Option<usize>,
     pub total: Option<usize>,
@@ -15,7 +15,7 @@ pub(crate) struct UpdateResponse {
 }
 
 /// Send translations to the API
-pub(crate) async fn update_locale(
+pub(super) async fn update_locale(
     locale: &str,
     translations: &serde_json::Value,
 ) -> Result<UpdateResponse> {

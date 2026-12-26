@@ -39,7 +39,7 @@ pub enum Commands {
 
 impl Commands {
     /// The domain the command runs, or `None` for the whole plan.
-    pub fn domain(self) -> Option<DomainKind> {
+    pub(crate) const fn domain(self) -> Option<DomainKind> {
         match self {
             Self::Verify => None,
             Self::Rust => Some(DomainKind::Rust),

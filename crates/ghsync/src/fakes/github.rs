@@ -360,7 +360,7 @@ impl GitHub for FakeGitHub {
         self.discussion_categories
             .insert(id.clone(), category.to_string());
         let d = Discussion {
-            id: id.clone(),
+            id,
             number,
             title: title.to_string(),
             body: body.to_string(),

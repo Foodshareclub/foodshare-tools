@@ -109,7 +109,7 @@ impl History {
 
     /// How many runs are kept.
     #[must_use]
-    pub fn limit(&self) -> usize {
+    pub const fn limit(&self) -> usize {
         self.limit
     }
 

@@ -102,11 +102,7 @@ fn test_quick_leaves_out_the_wasm_domain() {
             ..Options::default()
         },
     );
-    let covered: Vec<DomainKind> = plan
-        .phases
-        .iter()
-        .flat_map(crate::plan::phase::Phase::domains)
-        .collect();
+    let covered: Vec<DomainKind> = plan.phases.iter().flat_map(Phase::domains).collect();
     assert!(!covered.contains(&DomainKind::Wasm));
     assert!(covered.contains(&DomainKind::Rust));
     assert!(covered.contains(&DomainKind::Web));

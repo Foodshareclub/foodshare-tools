@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use super::error::ScanError;
 
 /// Default for `#[serde(default = "default_true")]` fields.
-pub(crate) fn default_true() -> bool {
+pub(super) const fn default_true() -> bool {
     true
 }
 
@@ -112,7 +112,7 @@ pub struct PatternDef {
 }
 
 /// Internal compiled pattern.
-pub(crate) struct CompiledPattern {
+pub(super) struct CompiledPattern {
     pub(crate) def: PatternDef,
     pub(crate) regex: Regex,
 }
@@ -209,7 +209,7 @@ impl ScanOutput {
 
     /// Check if any secrets were found.
     #[must_use]
-    pub fn has_secrets(&self) -> bool {
+    pub const fn has_secrets(&self) -> bool {
         !self.findings.is_empty()
     }
 
@@ -239,7 +239,7 @@ impl ScanOutput {
 
     /// Get scan statistics.
     #[must_use]
-    pub fn stats(&self) -> &ScanStats {
+    pub const fn stats(&self) -> &ScanStats {
         &self.stats
     }
 
@@ -251,12 +251,12 @@ impl ScanOutput {
 
     /// Check if scan completed without errors.
     #[must_use]
-    pub fn is_clean(&self) -> bool {
+    pub const fn is_clean(&self) -> bool {
         self.findings.is_empty() && self.errors.is_empty()
     }
 
     /// Merge another scan output into this one.
-    pub fn merge(&mut self, other: ScanOutput) {
+    pub fn merge(&mut self, other: Self) {
         self.findings.extend(other.findings);
         self.errors.extend(other.errors);
         self.stats.files_scanned += other.stats.files_scanned;

@@ -4,7 +4,7 @@
 //! GitHub calls, no clock.
 
 /// One state gesture applied to the board or to GitHub.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Gesture {
     /// Data structure.
     pub card: String,
@@ -29,7 +29,7 @@ pub struct Drift {
 }
 
 /// The outcome of one push.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PushReport {
     /// Cards whose issues were created this run.
     pub created: Vec<String>,
@@ -46,7 +46,7 @@ pub struct PushReport {
 }
 
 /// One project field transition.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FieldWrite {
     /// "owner/repo#n".
     pub issue: String,
@@ -60,7 +60,7 @@ pub struct FieldWrite {
 }
 
 /// The outcome of the project-fields half of a push.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ProjectReport {
     /// Field writes actually applied.
     pub writes: Vec<FieldWrite>,

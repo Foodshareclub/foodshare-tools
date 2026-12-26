@@ -56,7 +56,7 @@ impl Default for RetryConfig {
 impl RetryConfig {
     /// Create a config for quick retries
     #[must_use]
-    pub fn quick() -> Self {
+    pub const fn quick() -> Self {
         Self {
             max_attempts: 3,
             initial_delay: Duration::from_millis(50),
@@ -69,7 +69,7 @@ impl RetryConfig {
 
     /// Create a config for patient retries
     #[must_use]
-    pub fn patient() -> Self {
+    pub const fn patient() -> Self {
         Self {
             max_attempts: 5,
             initial_delay: Duration::from_millis(500),
@@ -82,7 +82,7 @@ impl RetryConfig {
 
     /// Create a config with no retries
     #[must_use]
-    pub fn no_retry() -> Self {
+    pub const fn no_retry() -> Self {
         Self {
             max_attempts: 1,
             initial_delay: Duration::ZERO,
@@ -107,7 +107,7 @@ impl RetryConfig {
 
         let final_delay = if self.jitter {
             // Add up to 25% jitter
-            let jitter_factor = 1.0 + (rand_simple() * 0.25);
+            let jitter_factor = rand_simple().mul_add(0.25, 1.0);
             delay_secs * jitter_factor
         } else {
             delay_secs
@@ -250,7 +250,7 @@ impl Default for CircuitBreakerConfig {
 impl CircuitBreaker {
     /// Create a new circuit breaker
     #[must_use]
-    pub fn new(config: CircuitBreakerConfig) -> Self {
+    pub const fn new(config: CircuitBreakerConfig) -> Self {
         Self {
             config,
             state: std::sync::RwLock::new(CircuitState::Closed),
@@ -393,8 +393,8 @@ pub enum CircuitBreakerError<E> {
 impl<E: std::fmt::Display> std::fmt::Display for CircuitBreakerError<E> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            CircuitBreakerError::CircuitOpen => write!(f, "Circuit breaker is open"),
-            CircuitBreakerError::ExecutionFailed(e) => write!(f, "Execution failed: {e}"),
+            Self::CircuitOpen => write!(f, "Circuit breaker is open"),
+            Self::ExecutionFailed(e) => write!(f, "Execution failed: {e}"),
         }
     }
 }
@@ -402,8 +402,8 @@ impl<E: std::fmt::Display> std::fmt::Display for CircuitBreakerError<E> {
 impl<E: std::error::Error + 'static> std::error::Error for CircuitBreakerError<E> {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            CircuitBreakerError::CircuitOpen => None,
-            CircuitBreakerError::ExecutionFailed(e) => Some(e),
+            Self::CircuitOpen => None,
+            Self::ExecutionFailed(e) => Some(e),
         }
     }
 }

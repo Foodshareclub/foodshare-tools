@@ -311,7 +311,7 @@ mod tests {
         );
         assert_eq!(
             capture_args([("PARITY_CAPTURE".into(), String::new())]),
-            [] as [std::string::String; 0]
+            [] as [String; 0]
         );
     }
 

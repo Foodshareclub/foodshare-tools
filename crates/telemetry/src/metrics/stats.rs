@@ -18,7 +18,7 @@ use super::types::HistogramStats;
 /// Prometheus allows `[a-zA-Z_:]` followed by `[a-zA-Z0-9_:]*`. Anything
 /// else becomes an underscore, so a caller can pass a human-readable name
 /// and still get a valid metric.
-pub(crate) fn sanitize(name: &str) -> String {
+pub(super) fn sanitize(name: &str) -> String {
     let mut out = String::with_capacity(name.len());
     for (index, ch) in name.chars().enumerate() {
         let valid = if index == 0 {
@@ -34,15 +34,15 @@ pub(crate) fn sanitize(name: &str) -> String {
     out
 }
 
-pub(crate) fn counter_help() -> String {
+pub(super) fn counter_help() -> String {
     "Foodshare tools counter".to_string()
 }
 
-pub(crate) fn gauge_help() -> String {
+pub(super) fn gauge_help() -> String {
     "Foodshare tools gauge".to_string()
 }
 
-pub(crate) fn histogram_help() -> String {
+pub(super) fn histogram_help() -> String {
     "Foodshare tools histogram".to_string()
 }
 
@@ -52,7 +52,7 @@ pub(crate) fn histogram_help() -> String {
 /// Prometheus' own `histogram_quantile` does. The bounds are the edges of
 /// the outermost populated buckets, so `min` and `max` are bounds rather
 /// than exact observations.
-pub(crate) fn histogram_stats(histogram: &Histogram) -> HistogramStats {
+pub(super) fn histogram_stats(histogram: &Histogram) -> HistogramStats {
     let collected = histogram.collect();
     let Some(proto) = collected
         .first()
@@ -119,7 +119,7 @@ pub(crate) fn histogram_stats(histogram: &Histogram) -> HistogramStats {
 /// Mirrors Prometheus' `histogram_quantile`: the target rank is
 /// `q * count`, the bucket that contains it is found, and the value is
 /// interpolated between that bucket's upper bound and the previous one.
-pub(crate) fn quantile(buckets: &[(f64, u64)], count: u64, q: f64) -> f64 {
+pub(super) fn quantile(buckets: &[(f64, u64)], count: u64, q: f64) -> f64 {
     if count == 0 || buckets.is_empty() {
         return 0.0;
     }
@@ -133,7 +133,7 @@ pub(crate) fn quantile(buckets: &[(f64, u64)], count: u64, q: f64) -> f64 {
                 return *upper_bound;
             }
             let within = (rank - previous_cumulative as f64) / span;
-            return previous_bound + (upper_bound - previous_bound) * within;
+            return f64::mul_add(upper_bound - previous_bound, within, previous_bound);
         }
         previous_bound = *upper_bound;
         previous_cumulative = *cumulative;

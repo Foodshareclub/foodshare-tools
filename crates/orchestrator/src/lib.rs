@@ -141,7 +141,7 @@ impl Orchestrator {
     /// Build an orchestrator, with a configuration file's changes applied.
     #[must_use]
     pub fn with_config(workspace: Workspace, options: Options, config: &plan::PlanConfig) -> Self {
-        let plan = plan::Plan::build_with(&workspace, options, config);
+        let plan = Plan::build_with(&workspace, options, config);
         let policy = RetryPolicy {
             max_retries: options
                 .max_retries
@@ -161,14 +161,14 @@ impl Orchestrator {
 
     /// Give the orchestrator a retry policy.
     #[must_use]
-    pub fn with_retry_policy(mut self, policy: RetryPolicy) -> Self {
+    pub const fn with_retry_policy(mut self, policy: RetryPolicy) -> Self {
         self.policy = policy;
         self
     }
 
     /// The retry policy the orchestrator runs with.
     #[must_use]
-    pub fn retry_policy(&self) -> RetryPolicy {
+    pub const fn retry_policy(&self) -> RetryPolicy {
         self.policy
     }
 
@@ -199,13 +199,13 @@ impl Orchestrator {
 
     /// The workspace being orchestrated.
     #[must_use]
-    pub fn workspace(&self) -> &Workspace {
+    pub const fn workspace(&self) -> &Workspace {
         &self.workspace
     }
 
     /// The plan that will be run.
     #[must_use]
-    pub fn plan(&self) -> &Plan {
+    pub const fn plan(&self) -> &Plan {
         &self.plan
     }
 

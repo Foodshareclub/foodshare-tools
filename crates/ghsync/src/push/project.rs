@@ -21,7 +21,7 @@ use crate::link::LinkMap;
 /// Last-written project field values, per issue. The only on-disk state
 /// ghsync keeps. A missing or corrupt file degrades to "first sight" for
 /// every pair (one extra idempotent read each), never to a wrong write.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cursor {
     /// "owner/repo#n" -> field name -> last written value (the single-
     /// select option id, or the text value).
@@ -32,7 +32,7 @@ pub struct Cursor {
 impl Cursor {
     /// Load from `path`; missing or corrupt files start empty.
     #[must_use]
-    pub fn load(path: &Path) -> Cursor {
+    pub fn load(path: &Path) -> Self {
         std::fs::read_to_string(path)
             .ok()
             .and_then(|t| serde_json::from_str(&t).ok())

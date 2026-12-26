@@ -34,10 +34,7 @@ fn config_with(profiles: &[&str]) -> Config {
             default_milestone: "Rust + TypeScript".into(),
             ..Default::default()
         }],
-        profiles: profiles
-            .iter()
-            .map(std::string::ToString::to_string)
-            .collect(),
+        profiles: profiles.iter().map(ToString::to_string).collect(),
         ..Config::default()
     };
     // The operator login the seeded issues are authored by.
@@ -128,10 +125,7 @@ async fn form_issue_creates_one_card_with_key_assignee_and_milestone() {
             .copied(),
         Some(3)
     );
-    assert_eq!(
-        report.skipped,
-        [] as [(std::string::String, std::string::String); 0]
-    );
+    assert_eq!(report.skipped, [] as [(String, String); 0]);
 }
 
 #[tokio::test]

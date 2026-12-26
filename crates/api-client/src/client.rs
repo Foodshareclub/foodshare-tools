@@ -155,7 +155,7 @@ impl FoodshareClient {
 
     /// Access semantic & vector search endpoints
     #[must_use]
-    pub fn search(&self) -> crate::endpoints::SearchApi<'_> {
+    pub const fn search(&self) -> crate::endpoints::SearchApi<'_> {
         crate::endpoints::SearchApi { client: self }
     }
 
