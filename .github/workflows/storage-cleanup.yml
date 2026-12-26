@@ -3,11 +3,14 @@ name: Storage cleanup
 # Keeps GitHub Actions storage under the org's 0.5 GB included quota.
 # Deletes every Actions cache (all caches are rebuildable; one Rust or Bun
 # cache entry is 400-500 MB, more than the whole quota) and artifacts older
-# than three hours. Runs hourly and on demand.
+# than three hours.
+#
+# On demand only: the hourly sweep is covered by storage-cleanup-central.yml
+# (:53 UTC), which already wipes caches and old artifacts for every repo in
+# the estate, this one included. Two hourly cleanups of the same repo spent
+# Actions minutes for nothing.
 
 on:
-  schedule:
-    - cron: "23 * * * *"
   workflow_dispatch:
 
 permissions:

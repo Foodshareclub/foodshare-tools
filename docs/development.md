@@ -23,6 +23,21 @@ foodshare-tools/
 └── docs/             # Documentation
 ```
 
+## Actions minutes are a shared budget
+
+The org has 2,000 GitHub Actions minutes per month for private-repo and
+scheduled usage. One full CI matrix run on this repo costs ~40 runner-minutes
+(Coverage 12, Test 10, the two cross-builds 8.5, docs 3.6, audit 3.3) and
+CodeQL ~8 more — so:
+
+- **Batch work into one push.** Fifteen push-triggered runs in one day
+  exhausted the entire 2026-12 allowance.
+- Docs-only changes do not run CI (`paths-ignore` in ci.yml).
+- Do not re-push to re-roll an infra flake; that duplicates a 40-minute run.
+- Heavy jobs (Coverage, cross-builds) run on `schedule` and `push`; keep the
+  nightly/weekly crons lean and prefer the self-hosted `[self-hosted, Linux]`
+  pool (free) for anything that does not need a hosted runner.
+
 ## Development Commands
 
 ```bash
