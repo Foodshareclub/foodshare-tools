@@ -9,6 +9,7 @@ use owo_colors::OwoColorize;
 // CODE PROTECTION COMMANDS
 // ============================================================================
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn run_protect(action: ProtectAction) -> i32 {
     use fs_app::code_protection::{
         CommitGuard, OperationHistory, ProtectionConfig, PushGuard, SnapshotManager,
@@ -23,7 +24,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             let manager = match SnapshotManager::new(config) {
                 Ok(m) => m,
                 Err(e) => {
-                    Status::error(&format!("Failed to initialize snapshot manager: {}", e));
+                    Status::error(&format!("Failed to initialize snapshot manager: {e}"));
                     return exit_codes::FAILURE;
                 }
             };
@@ -35,7 +36,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to list snapshots: {}", e));
+                    Status::error(&format!("Failed to list snapshots: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -45,7 +46,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             let manager = match SnapshotManager::new(config) {
                 Ok(m) => m,
                 Err(e) => {
-                    Status::error(&format!("Failed to initialize snapshot manager: {}", e));
+                    Status::error(&format!("Failed to initialize snapshot manager: {e}"));
                     return exit_codes::FAILURE;
                 }
             };
@@ -58,7 +59,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                 {
                     Ok(f) => f,
                     Err(e) => {
-                        Status::error(&format!("Failed to get modified files: {}", e));
+                        Status::error(&format!("Failed to get modified files: {e}"));
                         return exit_codes::FAILURE;
                     }
                 }
@@ -93,7 +94,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to create snapshot: {}", e));
+                    Status::error(&format!("Failed to create snapshot: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -108,7 +109,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             let manager = match SnapshotManager::new(config) {
                 Ok(m) => m,
                 Err(e) => {
-                    Status::error(&format!("Failed to initialize snapshot manager: {}", e));
+                    Status::error(&format!("Failed to initialize snapshot manager: {e}"));
                     return exit_codes::FAILURE;
                 }
             };
@@ -122,7 +123,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                         return exit_codes::FAILURE;
                     }
                     Err(e) => {
-                        Status::error(&format!("Failed to get latest snapshot: {}", e));
+                        Status::error(&format!("Failed to get latest snapshot: {e}"));
                         return exit_codes::FAILURE;
                     }
                 }
@@ -130,11 +131,11 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                 match manager.get_snapshot(&id) {
                     Ok(Some(s)) => s,
                     Ok(None) => {
-                        Status::error(&format!("Snapshot not found: {}", id));
+                        Status::error(&format!("Snapshot not found: {id}"));
                         return exit_codes::FAILURE;
                     }
                     Err(e) => {
-                        Status::error(&format!("Failed to get snapshot: {}", e));
+                        Status::error(&format!("Failed to get snapshot: {e}"));
                         return exit_codes::FAILURE;
                     }
                 }
@@ -162,7 +163,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to restore: {}", e));
+                    Status::error(&format!("Failed to restore: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -172,7 +173,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             let guard = match CommitGuard::new() {
                 Ok(g) => g,
                 Err(e) => {
-                    Status::error(&format!("Failed to initialize commit guard: {}", e));
+                    Status::error(&format!("Failed to initialize commit guard: {e}"));
                     return exit_codes::FAILURE;
                 }
             };
@@ -187,7 +188,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to analyze pending commit: {}", e));
+                    Status::error(&format!("Failed to analyze pending commit: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -197,7 +198,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             let guard = match PushGuard::new() {
                 Ok(g) => g,
                 Err(e) => {
-                    Status::error(&format!("Failed to initialize push guard: {}", e));
+                    Status::error(&format!("Failed to initialize push guard: {e}"));
                     return exit_codes::FAILURE;
                 }
             };
@@ -218,7 +219,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to analyze pending push: {}", e));
+                    Status::error(&format!("Failed to analyze pending push: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -232,13 +233,13 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                     println!();
                     println!("{}", "Build errors:".red().bold());
                     for error in result.errors.iter().take(10) {
-                        println!("  {}", error);
+                        println!("  {error}");
                     }
                     exit_codes::FAILURE
                 }
             }
             Err(e) => {
-                Status::error(&format!("Build verification failed: {}", e));
+                Status::error(&format!("Build verification failed: {e}"));
                 exit_codes::FAILURE
             }
         },
@@ -248,7 +249,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             let history = match OperationHistory::new(data_dir) {
                 Ok(h) => h,
                 Err(e) => {
-                    Status::error(&format!("Failed to load history: {}", e));
+                    Status::error(&format!("Failed to load history: {e}"));
                     return exit_codes::FAILURE;
                 }
             };
@@ -284,7 +285,7 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to load history: {}", e));
+                    Status::error(&format!("Failed to load history: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -314,9 +315,9 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             } else {
                 "○".dimmed().to_string()
             };
-            println!("    Snapshots enabled: {}", snap_status);
-            println!("    Build verification: {}", build_status);
-            println!("    Interactive approval: {}", interactive_status);
+            println!("    Snapshots enabled: {snap_status}");
+            println!("    Build verification: {build_status}");
+            println!("    Interactive approval: {interactive_status}");
             println!("    Max snapshots: {}", config.max_snapshots);
             println!();
 
@@ -327,16 +328,16 @@ pub(crate) fn run_protect(action: ProtectAction) -> i32 {
             println!();
 
             // Count snapshots
-            if let Ok(manager) = SnapshotManager::new(config.clone()) {
-                if let Ok(snapshots) = manager.list_snapshots() {
-                    println!("  Snapshots: {} stored", snapshots.len());
-                    if let Some(latest) = snapshots.first() {
-                        println!(
-                            "  Latest: {} ({})",
-                            latest.id,
-                            latest.timestamp.format("%Y-%m-%d %H:%M")
-                        );
-                    }
+            if let Ok(manager) = SnapshotManager::new(config)
+                && let Ok(snapshots) = manager.list_snapshots()
+            {
+                println!("  Snapshots: {} stored", snapshots.len());
+                if let Some(latest) = snapshots.first() {
+                    println!(
+                        "  Latest: {} ({})",
+                        latest.id,
+                        latest.timestamp.format("%Y-%m-%d %H:%M")
+                    );
                 }
             }
 

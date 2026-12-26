@@ -1,4 +1,4 @@
-//! Integration and unit tests for FoodShare Search API client.
+//! Integration and unit tests for `FoodShare` Search API client.
 
 use foodshare_api_client::FoodshareClient;
 use foodshare_api_client::config::ClientConfig;

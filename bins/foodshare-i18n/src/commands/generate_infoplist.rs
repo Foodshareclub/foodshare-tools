@@ -187,12 +187,11 @@ fn print_preview(response: &GenerateInfoPlistStringsResponse) {
     for code in preview_codes {
         if let Some(translations) = response.locales.get(code) {
             let info = locales.iter().find(|l| l.code == code);
-            let flag = info.map(|l| l.flag).unwrap_or("");
+            let flag = info.map_or("", |l| l.flag);
             let folder = response
                 .lproj_folders
                 .get(code)
-                .map(|s| s.as_str())
-                .unwrap_or(code);
+                .map_or(code, String::as_str);
 
             println!();
             println!("    {} {} ({}.lproj):", flag, code.cyan(), folder);
@@ -229,10 +228,9 @@ fn write_files(response: &GenerateInfoPlistStringsResponse) -> Result<()> {
         let folder = response
             .lproj_folders
             .get(locale)
-            .map(|s| s.as_str())
-            .unwrap_or(locale);
+            .map_or(locale.as_str(), String::as_str);
 
-        let lproj = resources_path.join(format!("{}.lproj", folder));
+        let lproj = resources_path.join(format!("{folder}.lproj"));
         let file_path = lproj.join("InfoPlist.strings");
 
         // Create directory if needed
@@ -253,18 +251,18 @@ fn write_files(response: &GenerateInfoPlistStringsResponse) -> Result<()> {
 
         // Verify write
         let verify = std::fs::read_to_string(&file_path)?;
-        if verify != *content {
-            println!(
-                "    {} {}.lproj - verification failed!",
-                "⚠".yellow(),
-                folder
-            );
-        } else {
+        if verify == *content {
             print!("    {} {}.lproj", "✓".green(), folder);
             if backed_up > 0 && file_path.with_extension("strings.bak").exists() {
                 print!(" {}", "(backed up)".dimmed());
             }
             println!();
+        } else {
+            println!(
+                "    {} {}.lproj - verification failed!",
+                "⚠".yellow(),
+                folder
+            );
         }
     }
 
@@ -274,7 +272,7 @@ fn write_files(response: &GenerateInfoPlistStringsResponse) -> Result<()> {
         "✓".green(),
         written.to_string().cyan(),
         if backed_up > 0 {
-            format!(" ({} backed up)", backed_up)
+            format!(" ({backed_up} backed up)")
         } else {
             String::new()
         }
@@ -331,10 +329,9 @@ fn default_strings() -> HashMap<String, String> {
 
 fn load_strings_from_file(path: &str) -> Result<HashMap<String, String>> {
     let content = std::fs::read_to_string(path)
-        .with_context(|| format!("Failed to read strings file: {}", path))?;
+        .with_context(|| format!("Failed to read strings file: {path}"))?;
 
-    serde_json::from_str(&content)
-        .with_context(|| format!("Invalid JSON in strings file: {}", path))
+    serde_json::from_str(&content).with_context(|| format!("Invalid JSON in strings file: {path}"))
 }
 
 fn truncate(s: &str, max: usize) -> String {
@@ -363,10 +360,9 @@ async fn run_json(
             let folder = response
                 .lproj_folders
                 .get(locale)
-                .map(|s| s.as_str())
-                .unwrap_or(locale);
+                .map_or(locale.as_str(), String::as_str);
 
-            let lproj = resources_path.join(format!("{}.lproj", folder));
+            let lproj = resources_path.join(format!("{folder}.lproj"));
             let file_path = lproj.join("InfoPlist.strings");
 
             if !lproj.exists() {

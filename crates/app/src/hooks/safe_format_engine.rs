@@ -20,13 +20,21 @@ pub struct SafeFormat {
 }
 
 impl SafeFormat {
-    /// Create a new SafeFormat instance
+    /// Create a new `SafeFormat` instance
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the backup state cannot be read or the format run fails.
     pub fn new(config: SafeFormatConfig) -> Result<Self> {
         let repo = GitRepo::open_current()?;
         Ok(Self { config, repo })
     }
 
     /// Format files with safety features
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the backup state cannot be read or the format run fails.
     pub fn format(&self, files: &[PathBuf]) -> Result<SafeFormatResult> {
         let start = Instant::now();
         let mut result = SafeFormatResult {
@@ -55,29 +63,30 @@ impl SafeFormat {
         }
 
         // Step 0: Create snapshot if enabled (Code Protection System)
-        if self.config.create_snapshot && !self.config.preview {
-            if let Ok(manager) = SnapshotManager::new(ProtectionConfig::default()) {
-                match manager.create_snapshot(
-                    &swift_files,
-                    SnapshotTrigger::PreFormat,
-                    "Pre-format snapshot (auto)",
-                ) {
-                    Ok(snapshot) => {
-                        result.snapshot_id = Some(snapshot.id.clone());
-                        println!(
-                            "  {} Snapshot created: {} ({} files)",
-                            "📸".green(),
-                            snapshot.id.dimmed(),
-                            snapshot.files.len()
-                        );
-                    }
-                    Err(e) => {
-                        println!(
-                            "  {} Snapshot failed (continuing): {}",
-                            "⚠".yellow(),
-                            e.to_string().dimmed()
-                        );
-                    }
+        if self.config.create_snapshot
+            && !self.config.preview
+            && let Ok(manager) = SnapshotManager::new(ProtectionConfig::default())
+        {
+            match manager.create_snapshot(
+                &swift_files,
+                SnapshotTrigger::PreFormat,
+                "Pre-format snapshot (auto)",
+            ) {
+                Ok(snapshot) => {
+                    result.snapshot_id = Some(snapshot.id.clone());
+                    println!(
+                        "  {} Snapshot created: {} ({} files)",
+                        "📸".green(),
+                        snapshot.id.dimmed(),
+                        snapshot.files.len()
+                    );
+                }
+                Err(e) => {
+                    println!(
+                        "  {} Snapshot failed (continuing): {}",
+                        "⚠".yellow(),
+                        e.to_string().dimmed()
+                    );
                 }
             }
         }
@@ -93,10 +102,10 @@ impl SafeFormat {
         // Step 2: Capture original content for diff
         let mut original_contents: HashMap<PathBuf, String> = HashMap::new();
         for file in &swift_files {
-            if file.exists() {
-                if let Ok(content) = fs::read_to_string(file) {
-                    original_contents.insert(file.clone(), content);
-                }
+            if file.exists()
+                && let Ok(content) = fs::read_to_string(file)
+            {
+                original_contents.insert(file.clone(), content);
             }
         }
 
@@ -124,7 +133,7 @@ impl SafeFormat {
     /// Create a stash backup before formatting
     fn create_backup(&self) -> Result<Option<String>> {
         let timestamp = Local::now().format("%Y%m%d-%H%M%S");
-        let stash_msg = format!("foodshare-hooks-backup-{}", timestamp);
+        let stash_msg = format!("foodshare-hooks-backup-{timestamp}");
 
         // Check if there are changes to stash
         if !self.repo.has_uncommitted_changes()? {
@@ -149,9 +158,8 @@ impl SafeFormat {
         result: &mut SafeFormatResult,
     ) -> Result<()> {
         for file in files {
-            let original = match original_contents.get(file) {
-                Some(c) => c,
-                None => continue,
+            let Some(original) = original_contents.get(file) else {
+                continue;
             };
 
             // Run swiftformat with --lint to check for changes
@@ -165,8 +173,8 @@ impl SafeFormat {
                 println!("  {} {} (no changes)", "○".dimmed(), file.display());
             } else {
                 // Would have changes - get what they would be
-                let formatted = self.get_formatted_content(file)?;
-                let diff = self.compute_diff(original, &formatted);
+                let formatted = Self::get_formatted_content(file)?;
+                let diff = Self::compute_diff(original, &formatted);
 
                 result.formatted_files.push(file.clone());
                 result.lines_changed += diff.insertions + diff.deletions;
@@ -228,7 +236,7 @@ impl SafeFormat {
                 result.unchanged_files.push(file.clone());
                 println!("  {} {} (no changes)", "○".dimmed(), file.display());
             } else {
-                let diff = self.compute_diff(&original, &formatted);
+                let diff = Self::compute_diff(&original, &formatted);
                 result.formatted_files.push(file.clone());
                 result.lines_changed += diff.insertions + diff.deletions;
 
@@ -260,7 +268,7 @@ impl SafeFormat {
     }
 
     /// Get formatted content without modifying file
-    fn get_formatted_content(&self, file: &Path) -> Result<String> {
+    fn get_formatted_content(file: &Path) -> Result<String> {
         // Read original
         let original = fs::read_to_string(file)?;
 
@@ -282,7 +290,7 @@ impl SafeFormat {
     }
 
     /// Compute diff between two strings
-    fn compute_diff(&self, original: &str, formatted: &str) -> FileDiff {
+    fn compute_diff(original: &str, formatted: &str) -> FileDiff {
         let original_lines: Vec<_> = original.lines().collect();
         let formatted_lines: Vec<_> = formatted.lines().collect();
 
@@ -358,13 +366,17 @@ impl SafeFormat {
     }
 
     /// Restore from backup
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the backup state cannot be read or the format run fails.
     pub fn restore_backup(backup_ref: &str) -> Result<bool> {
         // Find the stash by message
         let result = run_command("git", &["stash", "list"])?;
 
         for (idx, line) in result.stdout.lines().enumerate() {
             if line.contains(backup_ref) {
-                let stash_ref = format!("stash@{{{}}}", idx);
+                let stash_ref = format!("stash@{{{idx}}}");
                 let pop_result = run_command("git", &["stash", "pop", &stash_ref])?;
                 return Ok(pop_result.success);
             }

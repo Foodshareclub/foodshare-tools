@@ -14,12 +14,16 @@ use super::schema::{Config, DEFAULT_FEED_CATEGORY, ProjConfig, RepoConfig, Statu
 #[derive(Debug, Error)]
 pub enum ConfigError {
     #[error("config not found at {0}; copy ghsync.example.toml there and fill in the token")]
+    /// The target does not exist.
     NotFound(PathBuf),
     #[error("config parse error: {0}")]
+    /// The file could not be parsed.
     Parse(String),
     #[error("no token configured; set `token` or `token_command` in the config")]
+    /// No GitHub token was configured.
     NoToken,
     #[error("token_command failed: {0}")]
+    /// The token command failed to produce a token.
     TokenCommand(String),
 }
 
@@ -63,7 +67,8 @@ struct RawRepo {
     discussion_labels_enabled: bool,
 }
 
-fn is_false(b: &bool) -> bool {
+#[allow(clippy::trivially_copy_pass_by_ref)]
+const fn is_false(b: &bool) -> bool {
     !*b
 }
 
@@ -140,6 +145,10 @@ impl Config {
     /// The token to authenticate with: the stdout of `token_command` when
     /// configured (run now, so it is fresh), else the static `token`.
     /// Neither the token nor the command's stderr is included in errors.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a GitHub request fails or the response cannot be decoded.
     pub fn resolve_token(&self) -> Result<String, ConfigError> {
         let Some((program, args)) = self.token_command.split_first() else {
             return self
@@ -171,6 +180,10 @@ impl Config {
 
     /// Load the TOML config at `path`; missing keys fall back to the
     /// defaults above.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a GitHub request fails or the response cannot be decoded.
     pub fn load(path: &Path) -> Result<Self, ConfigError> {
         let text =
             std::fs::read_to_string(path).map_err(|_| ConfigError::NotFound(path.to_path_buf()))?;
@@ -183,6 +196,10 @@ impl Config {
     /// (random name, `0600` on unix) and rename it into place, so the
     /// config never exists on disk with a loose mode or a predictable
     /// temp name.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a GitHub request fails or the response cannot be decoded.
     pub fn save(&self, path: &Path) -> Result<(), ConfigError> {
         let text = toml::to_string_pretty(&Raw::from(self))
             .map_err(|e| ConfigError::Parse(e.to_string()))?;

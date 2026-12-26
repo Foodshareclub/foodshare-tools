@@ -1,4 +1,12 @@
 //! Reciprocal Rank Fusion (RRF) for combining multiple ranked search results (semantic + keyword).
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use std::collections::HashMap;
 use std::hash::Hash;
@@ -23,6 +31,7 @@ pub struct RankedResult<T> {
 ///
 /// # Returns
 /// A single merged and descending-sorted vector of results with their aggregated RRF score.
+#[must_use]
 pub fn apply_rrf<T: Clone + Eq + Hash>(ranked_lists: &[Vec<T>], k: f32) -> Vec<RankedResult<T>> {
     let mut scores: HashMap<T, f32> = HashMap::new();
 

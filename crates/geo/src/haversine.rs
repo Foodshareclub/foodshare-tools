@@ -33,6 +33,7 @@ pub const EARTH_RADIUS_M: f64 = 6_371_000.0;
 /// assert!((distance - 878.0).abs() < 10.0);
 /// ```
 #[inline]
+#[must_use]
 pub fn haversine_distance(from: &Coordinate, to: &Coordinate) -> f64 {
     haversine_distance_with_radius(from, to, EARTH_RADIUS_KM)
 }
@@ -46,6 +47,7 @@ pub fn haversine_distance(from: &Coordinate, to: &Coordinate) -> f64 {
 /// # Returns
 /// Distance in meters
 #[inline]
+#[must_use]
 pub fn haversine_distance_meters(from: &Coordinate, to: &Coordinate) -> f64 {
     haversine_distance_with_radius(from, to, EARTH_RADIUS_M)
 }
@@ -59,7 +61,10 @@ fn haversine_distance_with_radius(from: &Coordinate, to: &Coordinate, radius: f6
     let d_lat = lat2 - lat1;
     let d_lon = lon2 - lon1;
 
-    let a = (d_lat / 2.0).sin().powi(2) + lat1.cos() * lat2.cos() * (d_lon / 2.0).sin().powi(2);
+    let a = (d_lat / 2.0).sin().mul_add(
+        (d_lat / 2.0).sin(),
+        lat1.cos() * lat2.cos() * (d_lon / 2.0).sin().powi(2),
+    );
 
     let c = 2.0 * a.sqrt().atan2((1.0 - a).sqrt());
 
@@ -79,14 +84,14 @@ fn haversine_distance_with_radius(from: &Coordinate, to: &Coordinate, radius: f6
 /// Approximate distance in kilometers
 #[inline]
 #[allow(dead_code)]
-pub fn approximate_distance(from: &Coordinate, to: &Coordinate) -> f64 {
+pub(crate) fn approximate_distance(from: &Coordinate, to: &Coordinate) -> f64 {
     let (lat1, lon1) = from.to_radians();
     let (lat2, lon2) = to.to_radians();
 
-    let x = (lon2 - lon1) * ((lat1 + lat2) / 2.0).cos();
+    let x = (lon2 - lon1) * f64::midpoint(lat1, lat2).cos();
     let y = lat2 - lat1;
 
-    (x * x + y * y).sqrt() * EARTH_RADIUS_KM
+    x.hypot(y) * EARTH_RADIUS_KM
 }
 
 #[cfg(test)]
@@ -115,14 +120,14 @@ mod tests {
     fn test_berlin_to_paris() {
         let distance = haversine_distance(&BERLIN, &PARIS);
         // Expected: ~878 km
-        assert!((distance - 878.0).abs() < 5.0, "Berlin-Paris: {}", distance);
+        assert!((distance - 878.0).abs() < 5.0, "Berlin-Paris: {distance}");
     }
 
     #[test]
     fn test_new_york_to_tokyo() {
         let distance = haversine_distance(&NEW_YORK, &TOKYO);
         // Expected: ~10,838 km
-        assert!((distance - 10838.0).abs() < 50.0, "NYC-Tokyo: {}", distance);
+        assert!((distance - 10838.0).abs() < 50.0, "NYC-Tokyo: {distance}");
     }
 
     #[test]
@@ -142,7 +147,7 @@ mod tests {
     fn test_meters_conversion() {
         let km = haversine_distance(&BERLIN, &PARIS);
         let meters = haversine_distance_meters(&BERLIN, &PARIS);
-        assert!((meters - km * 1000.0).abs() < 1.0);
+        assert!(km.mul_add(-1000.0, meters).abs() < 1.0);
     }
 
     #[test]

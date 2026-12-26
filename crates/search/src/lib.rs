@@ -1,4 +1,4 @@
-//! High-performance search and ranking algorithms for FoodShare.
+//! High-performance search and ranking algorithms for `FoodShare`.
 //!
 //! This crate provides:
 //! - Multi-level relevance scoring
@@ -7,8 +7,6 @@
 //! - Dimension normalization (384d / 1536d)
 //! - Reciprocal Rank Fusion (RRF) for hybrid search
 //! - Unicode-aware tokenization
-
-#![warn(missing_docs)]
 
 mod error;
 mod fuzzy;

@@ -13,6 +13,7 @@ use subtle::ConstantTimeEq;
 ///
 /// # Returns
 /// true if slices are equal, false otherwise
+#[must_use]
 pub fn constant_time_compare(a: &[u8], b: &[u8]) -> bool {
     if a.len() != b.len() {
         return false;

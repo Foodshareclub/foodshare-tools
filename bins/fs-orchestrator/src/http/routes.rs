@@ -15,7 +15,7 @@ use super::AppState;
 use super::SERVICE_NAME;
 
 /// The health report.
-pub(crate) async fn healthz(State(state): State<AppState>) -> Response {
+pub(super) async fn healthz(State(state): State<AppState>) -> Response {
     let report = HealthChecker::new()
         .with_standard_checks()
         .with_web_checks()
@@ -47,7 +47,7 @@ pub(crate) async fn healthz(State(state): State<AppState>) -> Response {
 }
 
 /// Whether the daemon can do work.
-pub(crate) async fn readyz(State(state): State<AppState>) -> Response {
+pub(super) async fn readyz(State(state): State<AppState>) -> Response {
     let workspace = state.orchestrator.workspace();
     let tools = workspace.tools();
     let ready = tools.is_dir();
@@ -65,7 +65,7 @@ pub(crate) async fn readyz(State(state): State<AppState>) -> Response {
 }
 
 /// The Prometheus exposition format.
-pub(crate) async fn metrics() -> Response {
+pub(super) async fn metrics() -> Response {
     (
         StatusCode::OK,
         [(
@@ -78,7 +78,7 @@ pub(crate) async fn metrics() -> Response {
 }
 
 /// The runs that have finished.
-pub(crate) async fn runs(State(state): State<AppState>) -> Response {
+pub(super) async fn runs(State(state): State<AppState>) -> Response {
     (
         StatusCode::OK,
         Json(serde_json::json!({
@@ -89,12 +89,12 @@ pub(crate) async fn runs(State(state): State<AppState>) -> Response {
 }
 
 /// The plan that will run.
-pub(crate) async fn plan(State(state): State<AppState>) -> Response {
+pub(super) async fn plan(State(state): State<AppState>) -> Response {
     (StatusCode::OK, Json(state.orchestrator.plan())).into_response()
 }
 
 /// The state of every domain.
-pub(crate) async fn status(State(state): State<AppState>) -> Response {
+pub(super) async fn status(State(state): State<AppState>) -> Response {
     let snapshot = state.orchestrator.snapshot();
     let body = foodshare_orchestrator::StatusResponse {
         service: SERVICE_NAME.to_string(),
@@ -109,14 +109,14 @@ pub(crate) async fn status(State(state): State<AppState>) -> Response {
 
 /// Whether the caller wants the result of the run.
 #[derive(Debug, Clone, Default, Deserialize)]
-pub(crate) struct RunQuery {
+pub(super) struct RunQuery {
     /// Wait for the run to finish and return its outcome.
     #[serde(default)]
     pub wait: bool,
 }
 
 /// Start a domain, or the whole plan when the domain is `all`.
-pub(crate) async fn run_domain(
+pub(super) async fn run_domain(
     State(state): State<AppState>,
     Path(domain): Path<String>,
     Query(query): Query<RunQuery>,
@@ -168,7 +168,7 @@ pub(crate) async fn run_domain(
 }
 
 /// Stop the run in progress.
-pub(crate) async fn cancel(State(state): State<AppState>) -> Response {
+pub(super) async fn cancel(State(state): State<AppState>) -> Response {
     state.orchestrator.cancel();
     (
         StatusCode::OK,
@@ -177,7 +177,7 @@ pub(crate) async fn cancel(State(state): State<AppState>) -> Response {
         .into_response()
 }
 
-pub(crate) fn accepted_response(domain: &str) -> Response {
+pub(super) fn accepted_response(domain: &str) -> Response {
     (
         StatusCode::ACCEPTED,
         Json(serde_json::json!({
@@ -189,7 +189,7 @@ pub(crate) fn accepted_response(domain: &str) -> Response {
         .into_response()
 }
 
-pub(crate) fn domain_response(outcome: DomainOutcome) -> Response {
+pub(super) fn domain_response(outcome: DomainOutcome) -> Response {
     let status = if outcome.success {
         StatusCode::OK
     } else {
@@ -198,7 +198,7 @@ pub(crate) fn domain_response(outcome: DomainOutcome) -> Response {
     (status, Json(outcome)).into_response()
 }
 
-pub(crate) fn plan_response(outcome: PlanOutcome) -> Response {
+pub(super) fn plan_response(outcome: PlanOutcome) -> Response {
     let status = if outcome.success {
         StatusCode::OK
     } else {
@@ -207,6 +207,6 @@ pub(crate) fn plan_response(outcome: PlanOutcome) -> Response {
     (status, Json(outcome)).into_response()
 }
 
-pub(crate) fn error_response(status: StatusCode, message: &str) -> Response {
+pub(super) fn error_response(status: StatusCode, message: &str) -> Response {
     (status, Json(serde_json::json!({ "error": message }))).into_response()
 }

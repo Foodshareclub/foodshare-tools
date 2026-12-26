@@ -68,6 +68,10 @@ impl History {
     /// A file that is not there is not an error: the history starts
     /// empty. A file that cannot be read *is* an error, because silently
     /// starting again would lose the record of what happened.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub fn load(path: Option<PathBuf>, limit: usize) -> Result<Self> {
         let records = match &path {
             Some(path) if path.is_file() => {
@@ -99,20 +103,27 @@ impl History {
     pub fn records(&self) -> Vec<RunRecord> {
         self.records
             .read()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
     }
 
     /// How many runs are kept.
     #[must_use]
-    pub fn limit(&self) -> usize {
+    pub const fn limit(&self) -> usize {
         self.limit
     }
 
     /// Add a run, and write the history out.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub fn record(&self, record: RunRecord) -> Result<()> {
         {
-            let mut records = self.records.write().unwrap_or_else(|e| e.into_inner());
+            let mut records = self
+                .records
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             records.insert(0, record);
             records.truncate(self.limit);
         }
@@ -180,7 +191,7 @@ mod tests {
     fn test_a_missing_file_is_an_empty_history() {
         let dir = tempfile::tempdir().expect("temp dir");
         let history = History::load(Some(dir.path().join("runs.json")), 5).expect("loaded");
-        assert!(history.records().is_empty());
+        assert_eq!(history.records().len(), 0);
     }
 
     #[test]

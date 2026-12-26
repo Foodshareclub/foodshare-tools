@@ -51,6 +51,7 @@ pub use types::{
 mod tests {
     use super::*;
 
+    #[allow(clippy::too_many_lines)]
     /// The Project v2 strings are the contract with the live API; pin the
     /// load-bearing parts so any drift fails CI, not the live run.
     #[test]

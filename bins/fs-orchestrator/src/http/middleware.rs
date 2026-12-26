@@ -13,7 +13,7 @@ use super::SERVICE_NAME;
 ///
 /// The route is the template, not the concrete path: `/run/{domain}` has
 /// to stay one label however many domains are run.
-pub(crate) async fn observe_request(
+pub(super) async fn observe_request(
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> Response {
@@ -21,8 +21,7 @@ pub(crate) async fn observe_request(
     let route = request
         .extensions()
         .get::<axum::extract::MatchedPath>()
-        .map(|path| path.as_str().to_string())
-        .unwrap_or_else(|| "unmatched".to_string());
+        .map_or_else(|| "unmatched".to_string(), |path| path.as_str().to_string());
     let started = std::time::Instant::now();
 
     let response = next.run(request).await;
@@ -44,7 +43,7 @@ pub(crate) async fn observe_request(
 ///
 /// The comparison is constant time, so a caller cannot learn the token
 /// one byte at a time from the response timing.
-pub(crate) async fn require_token(
+pub(super) async fn require_token(
     State(token): State<Option<String>>,
     headers: HeaderMap,
     request: axum::extract::Request,
@@ -72,7 +71,7 @@ pub(crate) async fn require_token(
 }
 
 /// The response to a request without the token.
-pub(crate) fn unauthorized() -> Response {
+pub(super) fn unauthorized() -> Response {
     (
         StatusCode::UNAUTHORIZED,
         [(header::CONTENT_TYPE, "application/json")],
@@ -85,12 +84,13 @@ pub(crate) fn unauthorized() -> Response {
 ///
 /// The comparison is the one the crypto crate has: a hand-written copy of
 /// it is a copy that can drift from the one that was reviewed.
-pub(crate) fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
+pub(super) fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {
     foodshare_crypto::constant_time_compare(a, b)
 }
 
+#[allow(clippy::needless_pass_by_value)]
 /// Turn a panic into a 500 rather than a dead process.
-pub(crate) fn panic_response(panic: Box<dyn std::any::Any + Send + 'static>) -> Response {
+pub(super) fn panic_response(panic: Box<dyn std::any::Any + Send + 'static>) -> Response {
     let detail = panic
         .downcast_ref::<String>()
         .cloned()

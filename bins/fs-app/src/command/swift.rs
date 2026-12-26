@@ -1,5 +1,5 @@
 //! The `swift-build`, `swift-java` and `swift-core` commands: Swift for
-//! Android builds, bindings generation and the FoodshareCore library.
+//! Android builds, bindings generation and the `FoodshareCore` library.
 
 use clap::Subcommand;
 use foodshare_cli::output::Status;
@@ -11,15 +11,15 @@ use std::path::PathBuf;
 pub enum SwiftCoreAction {
     /// Check prerequisites for building Swift for Android
     Check,
-    /// Build FoodshareCore for Android
+    /// Build `FoodshareCore` for Android
     Build {
-        /// Target: arm64, x86_64, all
+        /// Target: arm64, `x86_64`, all
         #[arg(long, default_value = "all")]
         target: String,
         /// Configuration: debug, release
         #[arg(long, default_value = "debug")]
         configuration: String,
-        /// FoodshareCore project directory
+        /// `FoodshareCore` project directory
         #[arg(long, default_value = "../foodshare-core")]
         project_dir: PathBuf,
         /// Output directory for built libraries
@@ -57,15 +57,12 @@ pub(crate) fn run_swift_build(target: &str, configuration: &str) -> i32 {
         "arm64" => AndroidTarget::Arm64,
         "x86_64" => AndroidTarget::X86_64,
         _ => {
-            Status::error(&format!("Unknown target: {}", target));
+            Status::error(&format!("Unknown target: {target}"));
             return exit_codes::FAILURE;
         }
     };
 
-    Status::info(&format!(
-        "Building Swift for {} ({})...",
-        target, configuration
-    ));
+    Status::info(&format!("Building Swift for {target} ({configuration})..."));
 
     match swift_android::build(
         std::path::Path::new("swift-core"),
@@ -84,7 +81,7 @@ pub(crate) fn run_swift_build(target: &str, configuration: &str) -> i32 {
             }
         }
         Err(e) => {
-            Status::error(&format!("Build error: {}", e));
+            Status::error(&format!("Build error: {e}"));
             exit_codes::FAILURE
         }
     }
@@ -130,18 +127,19 @@ pub(crate) fn run_swift_java(action: &str, config: &Config) -> i32 {
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Generation error: {}", e));
+                    Status::error(&format!("Generation error: {e}"));
                     exit_codes::FAILURE
                 }
             }
         }
         _ => {
-            Status::error(&format!("Unknown action: {}", action));
+            Status::error(&format!("Unknown action: {action}"));
             exit_codes::FAILURE
         }
     }
 }
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
     use fs_app::swift_core::{self, BuildConfig, SwiftAndroidTarget};
     use owo_colors::OwoColorize;
@@ -162,7 +160,7 @@ pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
                 }
             }
             Err(e) => {
-                Status::error(&format!("Check failed: {}", e));
+                Status::error(&format!("Check failed: {e}"));
                 exit_codes::FAILURE
             }
         },
@@ -175,8 +173,8 @@ pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
             copy,
         } => {
             println!("{}", "Building FoodshareCore for Android".bold());
-            println!("Architecture: {}", target);
-            println!("Configuration: {}", configuration);
+            println!("Architecture: {target}");
+            println!("Configuration: {configuration}");
             println!();
 
             // Check prerequisites first
@@ -191,7 +189,7 @@ pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Prerequisite check failed: {}", e));
+                    Status::error(&format!("Prerequisite check failed: {e}"));
                     return exit_codes::FAILURE;
                 }
             }
@@ -223,8 +221,7 @@ pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
                 "all" => swift_core::build_all(&config),
                 _ => {
                     Status::error(&format!(
-                        "Unknown target: {}. Use arm64, x86_64, or all",
-                        target
+                        "Unknown target: {target}. Use arm64, x86_64, or all"
                     ));
                     return exit_codes::FAILURE;
                 }
@@ -237,7 +234,7 @@ pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
                     let total = build_results.len();
 
                     if success_count == total {
-                        Status::success(&format!("Built {} target(s) successfully", total));
+                        Status::success(&format!("Built {total} target(s) successfully"));
                         println!();
                         println!("{}", "Build complete!".green().bold());
                         exit_codes::SUCCESS
@@ -255,7 +252,7 @@ pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Build failed: {}", e));
+                    Status::error(&format!("Build failed: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -272,7 +269,7 @@ pub(crate) fn run_swift_core(action: SwiftCoreAction) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Copy failed: {}", e));
+                    Status::error(&format!("Copy failed: {e}"));
                     exit_codes::FAILURE
                 }
             }

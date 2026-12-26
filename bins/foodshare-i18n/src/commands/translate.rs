@@ -47,10 +47,7 @@ pub async fn run(locale: &str, apply: bool, limit: usize, format: &str) -> Resul
         "{}",
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━".blue()
     );
-    println!(
-        "  {}",
-        format!("🌐 Auto-Translate: {}", locale).blue().bold()
-    );
+    println!("  {}", format!("🌐 Auto-Translate: {locale}").blue().bold());
     println!(
         "{}",
         "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━".blue()
@@ -116,7 +113,7 @@ pub async fn run(locale: &str, apply: bool, limit: usize, format: &str) -> Resul
                         translated.to_string().green()
                     );
                     if let Some(version) = resp.new_version {
-                        println!("    └─ New version: {}", version);
+                        println!("    └─ New version: {version}");
                     }
                 } else {
                     println!(
@@ -210,6 +207,7 @@ async fn run_json(client: &ApiClient, locale: &str, apply: bool, limit: usize) -
     Ok(())
 }
 
+#[allow(clippy::too_many_lines)]
 /// Sync all locales
 pub async fn sync_all(apply: bool, format: &str) -> Result<()> {
     let client = ApiClient::new()?;
@@ -243,7 +241,7 @@ pub async fn sync_all(apply: bool, format: &str) -> Result<()> {
     let mut error_count = 0;
 
     for locale in SUPPORTED_LOCALES {
-        print!("  {:<5}: ", locale);
+        print!("  {locale:<5}: ");
 
         // Audit locale
         match client.audit_locale(locale, 50).await {

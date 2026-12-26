@@ -23,10 +23,7 @@ pub(crate) fn run_lint(
     if lang == "kotlin" || lang == "both" || lang == "android" {
         use fs_app::kotlin_tools;
 
-        if !kotlin_tools::has_ktlint() {
-            Status::error("ktlint not found");
-            exit_code = exit_codes::FAILURE;
-        } else {
+        if kotlin_tools::has_ktlint() {
             Status::info("Linting Kotlin files...");
             match kotlin_tools::check_directory(std::path::Path::new("app")) {
                 Ok(result) => {
@@ -41,10 +38,13 @@ pub(crate) fn run_lint(
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Lint error: {}", e));
+                    Status::error(&format!("Lint error: {e}"));
                     exit_code = exit_codes::FAILURE;
                 }
             }
+        } else {
+            Status::error("ktlint not found");
+            exit_code = exit_codes::FAILURE;
         }
     }
 
@@ -78,7 +78,7 @@ pub(crate) fn run_lint(
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Swift lint error: {}", e));
+                    Status::error(&format!("Swift lint error: {e}"));
                     exit_code = exit_codes::FAILURE;
                 }
             }

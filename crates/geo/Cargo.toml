@@ -42,3 +42,6 @@ harness = false
 
 [lib]
 crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true

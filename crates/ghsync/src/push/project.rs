@@ -21,7 +21,7 @@ use crate::link::LinkMap;
 /// Last-written project field values, per issue. The only on-disk state
 /// ghsync keeps. A missing or corrupt file degrades to "first sight" for
 /// every pair (one extra idempotent read each), never to a wrong write.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Cursor {
     /// "owner/repo#n" -> field name -> last written value (the single-
     /// select option id, or the text value).
@@ -31,7 +31,8 @@ pub struct Cursor {
 
 impl Cursor {
     /// Load from `path`; missing or corrupt files start empty.
-    pub fn load(path: &Path) -> Cursor {
+    #[must_use]
+    pub fn load(path: &Path) -> Self {
         std::fs::read_to_string(path)
             .ok()
             .and_then(|t| serde_json::from_str(&t).ok())
@@ -41,6 +42,10 @@ impl Cursor {
     /// Save atomically (fresh temp file + rename) so a killed run can
     /// never leave a torn cursor behind, and the temp name is never
     /// predictable.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a GitHub request fails or the response cannot be decoded.
     pub fn save(&self, path: &Path) -> Result<()> {
         let dir = path.parent().filter(|p| !p.as_os_str().is_empty());
         let mut tmp = match dir {
@@ -73,6 +78,7 @@ impl Cursor {
     }
 }
 
+#[allow(clippy::too_many_lines)]
 /// Push the project fields (Status/Assignee/Phase) for every linked card
 /// (part 2).
 ///
@@ -81,6 +87,10 @@ impl Cursor {
 /// entry) reads the current value once via the GraphQL node query and
 /// records it — a matching read costs no write. Steady state therefore
 /// costs zero GraphQL calls at all.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn push_project_fields(
     gh: &mut impl GitHub,
     cfg: &Config,
@@ -120,14 +130,11 @@ pub async fn push_project_fields(
             ));
             continue;
         }
-        let status = match Status::from_kanban(&card.status) {
-            Some(s) => s,
-            None => {
-                report
-                    .skipped
-                    .push((card.id.clone(), "unknown-status".into()));
-                continue;
-            }
+        let Some(status) = Status::from_kanban(&card.status) else {
+            report
+                .skipped
+                .push((card.id.clone(), "unknown-status".into()));
+            continue;
         };
         if status == Status::Archived {
             report.skipped.push((card.id.clone(), "archived".into()));
@@ -228,26 +235,24 @@ pub async fn push_project_fields(
                 });
                 continue;
             }
-            let item = match &item_id {
-                Some(id) => id.clone(),
-                None => {
-                    let id = match gh
-                        .project_item_for_issue(&project_id, &linked.repo, linked.number)
-                        .await?
-                    {
-                        Some(id) => id,
-                        None => {
-                            // Not in the project yet: fetch the issue for
-                            // its node id, then add it.
-                            let issue = gh.get_issue(&linked.repo, linked.number).await?;
-                            let id = gh.add_project_item(&project_id, &issue.node_id).await?;
-                            report.items_added.push(issue_key.clone());
-                            id
-                        }
-                    };
-                    item_id = Some(id.clone());
+            let item = if let Some(id) = &item_id {
+                id.clone()
+            } else {
+                let id = if let Some(id) = gh
+                    .project_item_for_issue(&project_id, &linked.repo, linked.number)
+                    .await?
+                {
                     id
-                }
+                } else {
+                    // Not in the project yet: fetch the issue for
+                    // its node id, then add it.
+                    let issue = gh.get_issue(&linked.repo, linked.number).await?;
+                    let id = gh.add_project_item(&project_id, &issue.node_id).await?;
+                    report.items_added.push(issue_key.clone());
+                    id
+                };
+                item_id = Some(id.clone());
+                id
             };
             let from = if last.is_none() {
                 // First sight: read the current value once.
@@ -287,6 +292,7 @@ pub async fn push_project_fields(
 /// vocabulary: single-select readbacks are option names (labels) and map
 /// to their option id; anything else (text values, already-id values)
 /// compares as-is.
+#[must_use]
 pub fn normalize_value(field: &str, raw: &str, proj: &ProjConfig) -> String {
     let ids = match field {
         "Status" => Some(&proj.status_option_ids),

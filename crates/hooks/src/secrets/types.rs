@@ -1,6 +1,6 @@
 //! Core data shapes: severities, categories, patterns, findings, stats, output.
 //!
-//! Fixture note (t_e8d89df3): this module is scanner data shapes, not
+//! Fixture note (`t_e8d89df3)`: this module is scanner data shapes, not
 //! secrets. The hook's security scan skips this file by path (see
 //! `fixtures.rs`).
 
@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use super::error::ScanError;
 
 /// Default for `#[serde(default = "default_true")]` fields.
-pub(crate) fn default_true() -> bool {
+pub(super) const fn default_true() -> bool {
     true
 }
 
@@ -53,7 +53,7 @@ impl std::str::FromStr for Severity {
             "high" => Ok(Self::High),
             "medium" => Ok(Self::Medium),
             "low" => Ok(Self::Low),
-            _ => Err(format!("Unknown severity: {}", s)),
+            _ => Err(format!("Unknown severity: {s}")),
         }
     }
 }
@@ -69,17 +69,17 @@ pub enum PatternCategory {
     SourceControl,
     /// Database connection strings.
     Database,
-    /// Payment processors (Stripe, PayPal).
+    /// Payment processors (Stripe, `PayPal`).
     Payment,
     /// Communication services (Slack, Discord, Twilio).
     Communication,
-    /// Email services (SendGrid, Mailchimp).
+    /// Email services (`SendGrid`, Mailchimp).
     Email,
     /// Authentication (JWT, OAuth, passwords).
     Authentication,
     /// Cryptographic keys.
     Cryptography,
-    /// Package registries (npm, PyPI).
+    /// Package registries (npm, `PyPI`).
     PackageRegistry,
     /// Debugging and logging.
     Debug,
@@ -112,7 +112,7 @@ pub struct PatternDef {
 }
 
 /// Internal compiled pattern.
-pub(crate) struct CompiledPattern {
+pub(super) struct CompiledPattern {
     pub(crate) def: PatternDef,
     pub(crate) regex: Regex,
 }
@@ -202,13 +202,14 @@ pub struct ScanOutput {
 
 impl ScanOutput {
     /// Create a new empty scan output.
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }
 
     /// Check if any secrets were found.
     #[must_use]
-    pub fn has_secrets(&self) -> bool {
+    pub const fn has_secrets(&self) -> bool {
         !self.findings.is_empty()
     }
 
@@ -238,7 +239,7 @@ impl ScanOutput {
 
     /// Get scan statistics.
     #[must_use]
-    pub fn stats(&self) -> &ScanStats {
+    pub const fn stats(&self) -> &ScanStats {
         &self.stats
     }
 
@@ -250,12 +251,12 @@ impl ScanOutput {
 
     /// Check if scan completed without errors.
     #[must_use]
-    pub fn is_clean(&self) -> bool {
+    pub const fn is_clean(&self) -> bool {
         self.findings.is_empty() && self.errors.is_empty()
     }
 
     /// Merge another scan output into this one.
-    pub fn merge(&mut self, other: ScanOutput) {
+    pub fn merge(&mut self, other: Self) {
         self.findings.extend(other.findings);
         self.errors.extend(other.errors);
         self.stats.files_scanned += other.stats.files_scanned;

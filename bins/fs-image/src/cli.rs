@@ -71,7 +71,9 @@ pub enum Commands {
         #[arg(long, short = 'w')]
         width: Option<u32>,
         /// Target height in pixels
-        #[arg(long, short = 'h')]
+        // `-h` is clap's auto-generated `--help`; `-H` keeps height short
+        // and avoids the duplicate-short-flag assertion in debug builds.
+        #[arg(long, short = 'H')]
         height: Option<u32>,
         /// Preset dimensions (e.g., "iphone-6.5-portrait" for 1242x2688)
         #[arg(long, short = 'p')]

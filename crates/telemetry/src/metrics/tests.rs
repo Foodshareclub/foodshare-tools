@@ -3,8 +3,6 @@
 use super::stats::{quantile, sanitize};
 use super::*;
 
-use super::*;
-
 #[test]
 fn test_sanitize_keeps_valid_names() {
     assert_eq!(sanitize("files_processed"), "files_processed");
@@ -58,7 +56,7 @@ fn test_type_change_is_ignored() {
     t.gauge("shared_name", 5);
     // The counter keeps its identity; the gauge request is dropped.
     assert_eq!(t.counters().get("shared_name").copied(), Some(1));
-    assert!(t.gauges().get("shared_name").is_none());
+    assert!(!t.gauges().contains_key("shared_name"));
 }
 
 #[test]

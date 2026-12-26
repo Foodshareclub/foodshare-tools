@@ -5,14 +5,14 @@ use crate::swift_tools;
 
 /// What one pre-push check ended up doing.
 #[derive(Debug)]
-pub enum CheckOutcome {
+pub(super) enum CheckOutcome {
     /// The check ran and passed.
     Passed,
     /// The check could not run, and why.
     Skipped(String),
 }
 
-pub fn check_lint(config: &PrePushConfig) -> std::result::Result<CheckOutcome, String> {
+pub(super) fn check_lint(config: &PrePushConfig) -> Result<CheckOutcome, String> {
     check_lint_with(config, swift_tools::has_swiftlint())
 }
 
@@ -21,10 +21,7 @@ pub fn check_lint(config: &PrePushConfig) -> std::result::Result<CheckOutcome, S
 /// The answer is a parameter so the two cases can both be tested: a
 /// machine with the linter and a machine without it are two different
 /// machines, and the check has to be honest on both.
-fn check_lint_with(
-    config: &PrePushConfig,
-    installed: bool,
-) -> std::result::Result<CheckOutcome, String> {
+fn check_lint_with(config: &PrePushConfig, installed: bool) -> Result<CheckOutcome, String> {
     if !installed {
         // The linter is not installed, so the check did not run. Saying
         // it passed would be a check that reports and does nothing.
@@ -59,7 +56,7 @@ fn lint_paths(config: &PrePushConfig) -> Vec<String> {
     }
 }
 
-pub fn check_build(config: &PrePushConfig) -> std::result::Result<CheckOutcome, String> {
+pub(super) fn check_build(config: &PrePushConfig) -> Result<CheckOutcome, String> {
     let configuration = if config.release { "Release" } else { "Debug" };
 
     let result = crate::xcode::build_with_timeout(
@@ -78,7 +75,7 @@ pub fn check_build(config: &PrePushConfig) -> std::result::Result<CheckOutcome, 
     }
 }
 
-pub fn check_tests(config: &PrePushConfig) -> std::result::Result<CheckOutcome, String> {
+pub(super) fn check_tests(config: &PrePushConfig) -> Result<CheckOutcome, String> {
     let result = crate::xcode::test_with_timeout(
         &scheme_of(config),
         &destination_of(config),

@@ -68,11 +68,16 @@ mod humantime_serde {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
     use std::time::Duration;
 
-    pub fn serialize<S: Serializer>(duration: &Duration, serializer: S) -> Result<S::Ok, S::Error> {
+    pub(super) fn serialize<S: Serializer>(
+        duration: &Duration,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
         duration.as_secs().serialize(serializer)
     }
 
-    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Duration, D::Error> {
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Duration, D::Error> {
         let secs = u64::deserialize(deserializer)?;
         Ok(Duration::from_secs(secs))
     }
@@ -103,6 +108,10 @@ impl ClientConfig {
     /// - `SUPABASE_SERVICE_ROLE_KEY`: Service role key for admin endpoints
     /// - `FOODSHARE_ENV`: Environment (development/staging/production)
     /// - `FOODSHARE_TIMEOUT_SECS`: Request timeout in seconds
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a required environment variable is missing or a value cannot be parsed.
     pub fn from_env() -> ApiResult<Self> {
         let environment = Environment::from_env();
 
@@ -233,26 +242,30 @@ impl ClientConfig {
 
     /// Builder-style method to set timeout
     #[must_use]
-    pub fn with_timeout(mut self, timeout: Duration) -> Self {
+    pub const fn with_timeout(mut self, timeout: Duration) -> Self {
         self.timeout = timeout;
         self
     }
 
     /// Builder-style method to set retry config
     #[must_use]
-    pub fn with_retry(mut self, retry: RetryConfig) -> Self {
+    pub const fn with_retry(mut self, retry: RetryConfig) -> Self {
         self.retry = retry;
         self
     }
 
     /// Builder-style method to set rate limit config
     #[must_use]
-    pub fn with_rate_limit(mut self, rate_limit: RateLimitConfig) -> Self {
+    pub const fn with_rate_limit(mut self, rate_limit: RateLimitConfig) -> Self {
         self.rate_limit = rate_limit;
         self
     }
 
     /// Validate the configuration
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a required setting is missing or malformed.
     pub fn validate(&self) -> ApiResult<()> {
         if self.base_url.is_empty() {
             return Err(ApiError::config("base_url cannot be empty"));

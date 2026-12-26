@@ -7,12 +7,12 @@ use serde::Serialize;
 ///
 /// The Prometheus defaults assume seconds; the tools measure in
 /// milliseconds, so the buckets are chosen for that unit.
-pub(crate) const DURATION_BUCKETS_MS: &[f64] = &[
+pub(super) const DURATION_BUCKETS_MS: &[f64] = &[
     1.0, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1_000.0, 2_500.0, 5_000.0, 10_000.0,
 ];
 
 /// A metric registered in the registry.
-pub(crate) enum Entry {
+pub(super) enum Entry {
     /// A monotonically increasing counter.
     Counter(IntCounter),
     /// A value that can move in either direction.

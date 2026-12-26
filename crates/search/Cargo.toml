@@ -15,10 +15,6 @@ exclude = ["pkg/"]
 [dependencies]
 thiserror = { workspace = true }
 serde = { workspace = true }
-serde_json = { workspace = true }
-unicode-segmentation = { workspace = true }
-once_cell = { workspace = true }
-rayon = { workspace = true, optional = true }
 
 # WASM dependencies (feature-gated)
 wasm-bindgen = { workspace = true, optional = true }
@@ -29,8 +25,7 @@ proptest = { workspace = true }
 criterion = { workspace = true }
 
 [features]
-default = ["parallel"]
-parallel = ["rayon"]
+default = []
 wasm = ["wasm-bindgen", "serde-wasm-bindgen"]
 
 [[bench]]
@@ -42,3 +37,6 @@ wasm-opt = ["-Oz", "--enable-bulk-memory", "--enable-nontrapping-float-to-int"]
 
 [lib]
 crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true

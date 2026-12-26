@@ -41,6 +41,10 @@ pub struct TestOutcome {
 /// The hierarchy is written by Maestro itself, so this is the one place
 /// that knows how to ask for it: the arguments, the device flag and the
 /// exit code all live here rather than in a caller.
+///
+/// # Errors
+///
+/// Returns an error when the operation fails.
 pub async fn hierarchy(device_id: Option<&str>) -> std::io::Result<i32> {
     let mut command = Command::new("maestro");
     command.arg("hierarchy").stdin(Stdio::null());
@@ -68,7 +72,7 @@ pub async fn check_syntax(flows: &[PathBuf]) -> Vec<SyntaxResult> {
             .stderr(Stdio::null())
             .status()
             .await;
-        let passed = status.map(|s| s.success()).unwrap_or(false);
+        let passed = status.is_ok_and(|s| s.success());
         results.push(SyntaxResult {
             path: flow.clone(),
             passed,
@@ -195,7 +199,7 @@ async fn run_test_with(
     TestOutcome {
         device: device.clone(),
         passed,
-        duration_ms: started.elapsed().as_millis() as u64,
+        duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
         log_file: log_file.map(Path::to_path_buf),
         error,
     }
@@ -305,7 +309,10 @@ mod tests {
                 "LOCATION_ERROR_CAPTURE=reports/location",
             ]
         );
-        assert!(capture_args([("PARITY_CAPTURE".into(), String::new())]).is_empty());
+        assert_eq!(
+            capture_args([("PARITY_CAPTURE".into(), String::new())]),
+            [] as [String; 0]
+        );
     }
 
     #[tokio::test]

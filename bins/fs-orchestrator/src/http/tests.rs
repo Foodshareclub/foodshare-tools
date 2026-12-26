@@ -93,7 +93,7 @@ async fn test_metrics_are_prometheus_text() {
     let (status, body) = get("/metrics").await;
     assert_eq!(status, StatusCode::OK);
     // The registry always has at least the session's own metrics.
-    assert!(!body.is_empty());
+    assert_ne!(body, "");
 }
 
 #[tokio::test]

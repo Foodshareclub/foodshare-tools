@@ -10,6 +10,7 @@ use super::builders::{build_all, build_single};
 use super::targets::DEFAULT_API_LEVEL;
 use super::types::{BuildConfig, BuildResult};
 
+/// Print the steps a developer needs to set up a Swift SDK for Android.
 pub fn print_setup_instructions() {
     println!();
     println!("{}", "Swift SDK for Android Setup".bold());
@@ -35,15 +36,19 @@ pub fn print_setup_instructions() {
 
 /// Main entry point matching shell script behavior
 ///
-/// Equivalent to: ./scripts/build-android.sh [arm64|x86_64|all] [debug|release]
+/// Equivalent to: `./scripts/build-android.sh arm64|x86_64|all debug|release`
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn build_android(
     arch: &str,
     configuration: &str,
     project_dir: &Path,
 ) -> Result<Vec<BuildResult>> {
     println!("{}", "Building FoodshareCore for Android...".bold());
-    println!("Architecture: {}", arch);
-    println!("Configuration: {}", configuration);
+    println!("Architecture: {arch}");
+    println!("Configuration: {configuration}");
     println!();
 
     let output_dir = project_dir.join("android-libs");

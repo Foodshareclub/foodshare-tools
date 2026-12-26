@@ -1,7 +1,8 @@
 //! Benchmarks for image processing.
 
-use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, criterion_group, criterion_main};
 use foodshare_image::{calculate_target_width, detect_format};
+use std::hint::black_box;
 
 fn bench_format_detection(c: &mut Criterion) {
     // JPEG magic bytes
@@ -10,11 +11,11 @@ fn bench_format_detection(c: &mut Criterion) {
     let png_data = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00];
 
     c.bench_function("detect_jpeg", |b| {
-        b.iter(|| detect_format(black_box(&jpeg_data)))
+        b.iter(|| detect_format(black_box(&jpeg_data)));
     });
 
     c.bench_function("detect_png", |b| {
-        b.iter(|| detect_format(black_box(&png_data)))
+        b.iter(|| detect_format(black_box(&png_data)));
     });
 }
 
@@ -26,7 +27,7 @@ fn bench_target_width(c: &mut Criterion) {
                 black_box(4000),
                 black_box(3000),
             )
-        })
+        });
     });
 }
 

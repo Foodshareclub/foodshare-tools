@@ -3,14 +3,22 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+/// Configuration for the Swift toolchain tool.
 pub struct SwiftConfig {
+    /// Data structure.
     pub required_version: String,
+    /// Data structure.
     pub toolchain_path: Option<PathBuf>,
+    /// Data structure.
     pub auto_configure: bool,
 }
 
 impl SwiftConfig {
     /// Load configuration from .swift-version file
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn from_swift_version_file(project_root: &Path) -> Result<Self> {
         let swift_version_file = project_root.join(".swift-version");
 
@@ -38,6 +46,7 @@ impl SwiftConfig {
     }
 
     /// Generate shell export commands for environment configuration
+    #[must_use]
     pub fn generate_env_exports(&self, toolchain_path: &Path) -> Vec<String> {
         vec![
             "export TOOLCHAINS=swift".to_string(),

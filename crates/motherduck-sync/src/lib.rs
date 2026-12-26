@@ -1,1 +1,1 @@
-//! MotherDuck sync utilities (placeholder)
+//! `MotherDuck` sync utilities (placeholder)

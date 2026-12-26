@@ -4,10 +4,10 @@
 //! stdout and stderr line by line to a channel, and reports how it ended.
 //!
 //! Layout:
-//! - [`outcomes`] — [`StepOutcome`] and [`CommandOutcome`].
-//! - [`timeout`] — the step timeout: the default, the environment
+//! - `outcomes` — [`StepOutcome`] and [`CommandOutcome`].
+//! - `timeout` — the step timeout: the default, the environment
 //!   override and the parser.
-//! - [`exec`] — the command runner: spawning, streaming, cancellation
+//! - `exec` — the command runner: spawning, streaming, cancellation
 //!   and the retry back-off.
 //!
 //! This file is the facade: it re-exports everything the old

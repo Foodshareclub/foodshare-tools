@@ -42,8 +42,9 @@ jobs:
     # build if Node creeps back in, or if Deno spreads past the edge functions
     # it is allowed in.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -112,8 +113,9 @@ jobs:
     # against an API that had been renamed, importing a name that no longer
     # existed -- the browser would have thrown on it the first time it ran.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -150,24 +152,26 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           components: rustfmt, clippy
       - run: cargo fmt --all -- --check
-      - run: cargo clippy --workspace --all-targets -- -D clippy::correctness -D clippy::suspicious
-        # TODO(debt): crates/core enables clippy::pedantic but ~150
-        # doc-lint violations remain (missing_errors_doc etc.). Burn them
-        # down, then tighten this gate to plain `-D warnings`.
+      # Every warning in the workspace is an error: the clippy debt is
+      # paid down, including the pedantic doc lints in crates/core and
+      # crates/api-client.
+      - run: cargo clippy --workspace --all-targets -- -D warnings
 
   security:
     name: Security Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # Full history: the secret gate below scans every commit, not just
@@ -208,10 +212,54 @@ jobs:
       - run: cargo install cargo-audit --locked --version 0.23.0
       - run: cargo audit
 
+  detect-changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.classifier.outputs.mode }}
+      test-command: ${{ steps.classifier.outputs.test-command }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+          no-cache: true
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - id: classifier
+        # Event fields reach the shell through env indirection, never direct
+        # template expansion: zizmor (and common sense) forbid scripting a
+        # `run:` block straight out of the event payload.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          # Affected-crate classifier (decision t_cd312ef5 comment 4810).
+          # PR events only get scoping; every other event and any classifier
+          # error fails safe to FULL workspace. Never fails the build itself.
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            BASE=""
+          else
+            BASE="origin/$BASE_REF"
+          fi
+          bun scripts/detect-affected-crates.ts --event "$EVENT_NAME" --base "$BASE" --head HEAD > /tmp/classifier.json 2>/dev/null || true
+          if [ ! -s /tmp/classifier.json ]; then
+            echo '{"mode":"full","crates":[],"testCommand":"cargo test --workspace"}' > /tmp/classifier.json
+          fi
+          MODE=$(bun -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/classifier.json","utf8")).mode)' 2>/dev/null || echo full)
+          CMD=$(bun -e 'console.log(JSON.parse(require("fs").readFileSync("/tmp/classifier.json","utf8")).testCommand || "cargo test --workspace")' 2>/dev/null || echo "cargo test --workspace")
+          [ -z "$CMD" ] && CMD="cargo test --workspace"
+          echo "mode=$MODE"
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "test-command=$CMD" >> "$GITHUB_OUTPUT"
+
   test:
     name: Test (${{ matrix.os }})
-    needs: [lint]
+    needs: [lint, detect-changes]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       # macOS legs (macos-latest, macos-14) were dropped: GitHub cancels them
@@ -220,18 +268,23 @@ jobs:
       matrix:
         os: [ubuntu-latest]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-      - run: cargo test --workspace
+      - name: Run tests
+        if: needs.detect-changes.outputs.mode != 'skip'
+        env:
+          TEST_COMMAND: ${{ github.event_name == 'pull_request' && needs.detect-changes.outputs.test-command || 'cargo test --workspace' }}
+        run: $TEST_COMMAND
 
   coverage:
     name: Coverage
     needs: [test]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
@@ -247,6 +300,7 @@ jobs:
     name: Build (${{ matrix.target }})
     needs: [test]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       matrix:
         include:
@@ -258,7 +312,7 @@ jobs:
           # cancels the macOS legs ("The configuration 'macos-14-arm64-us-default'
           # is not supported") and the estate uses ghrunner-only runners.
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
@@ -343,12 +397,17 @@ jobs:
   docs:
     name: Documentation
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      # Intra-doc link and HTML warnings are errors so the published docs
+      # cannot regress into broken links.
       - run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
 
       # The CLI reference is generated from the binaries' own help, so it
       # cannot describe a command that does not exist. This fails when it
@@ -367,8 +426,9 @@ jobs:
   msrv:
     name: MSRV (1.88)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@b0370f15e7a32973a9170f1a645263f87c5f1d19 # 1.88

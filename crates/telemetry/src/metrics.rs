@@ -12,11 +12,11 @@
 //! character set Prometheus accepts before they reach the registry.
 //!
 //! Layout:
-//! - [`types`] — metric names, bucket boundaries, the shared [`Entry`]
+//! - `types` — metric names, bucket boundaries, the shared `Entry`
 //!   enum and the [`HistogramStats`] summary type.
-//! - [`stats`] — the `sanitize`, help-string and histogram-statistics
+//! - `stats` — the `sanitize`, help-string and histogram-statistics
 //!   helpers.
-//! - [`telemetry`] — the [`Telemetry`] registry API.
+//! - `telemetry` — the [`Telemetry`] registry API.
 //!
 //! This file is the facade: it re-exports everything the old single-module
 //! file exposed so `crate::metrics::{...}` keeps working unchanged.

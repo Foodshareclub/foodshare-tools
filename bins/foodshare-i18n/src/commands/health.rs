@@ -47,10 +47,10 @@ async fn run_summary(client: &ApiClient) -> Result<()> {
     println!("Locales:  {}", locales.locales.len());
 
     // English keys
-    if let Ok((en_trans, _)) = client.fetch_direct_translations("en").await {
-        if let Some(data) = en_trans.data {
-            println!("Keys:     {}", count_keys(&data.messages));
-        }
+    if let Ok((en_trans, _)) = client.fetch_direct_translations("en").await
+        && let Some(data) = en_trans.data
+    {
+        println!("Keys:     {}", count_keys(&data.messages));
     }
 
     // Features
@@ -65,7 +65,7 @@ async fn run_summary(client: &ApiClient) -> Result<()> {
         } else {
             "off"
         };
-        println!("Features: delta={}, prefetch={}", delta, prefetch);
+        println!("Features: delta={delta}, prefetch={prefetch}");
     }
 
     println!();
@@ -87,24 +87,23 @@ async fn run_detailed(client: &ApiClient) -> Result<()> {
 
     // BFF
     print!("BFF               ");
-    match client.bff_info().await {
-        Ok((info, elapsed)) => println!(
+    if let Ok((info, elapsed)) = client.bff_info().await {
+        println!(
             "{} v{} ({}ms)",
             "OK".green(),
             info.version,
             elapsed.as_millis()
-        ),
-        Err(_) => {
-            println!("{}", "FAIL".red());
-            all_healthy = false;
-        }
+        );
+    } else {
+        println!("{}", "FAIL".red());
+        all_healthy = false;
     }
 
     // BFF translations
     print!("BFF/translations  ");
     match client.fetch_bff_translations("en", None).await {
         Ok((resp, elapsed)) if resp.success => {
-            println!("{} ({}ms)", "OK".green(), elapsed.as_millis())
+            println!("{} ({}ms)", "OK".green(), elapsed.as_millis());
         }
         _ => {
             println!("{}", "FAIL".red());
@@ -199,52 +198,48 @@ async fn run_json(client: &ApiClient, detailed: bool) -> Result<()> {
     let mut all_healthy = true;
 
     // BFF
-    match client.bff_info().await {
-        Ok((info, elapsed)) => endpoints.push(EndpointHealth {
+    if let Ok((info, elapsed)) = client.bff_info().await {
+        endpoints.push(EndpointHealth {
             name: "bff".to_string(),
             status: "ok".to_string(),
             version: Some(info.version),
-            response_time_ms: Some(elapsed.as_millis() as u64),
+            response_time_ms: Some(u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)),
             features: None,
-        }),
-        Err(_) => {
-            all_healthy = false;
-            endpoints.push(EndpointHealth {
-                name: "bff".to_string(),
-                status: "error".to_string(),
-                version: None,
-                response_time_ms: None,
-                features: None,
-            });
-        }
+        });
+    } else {
+        all_healthy = false;
+        endpoints.push(EndpointHealth {
+            name: "bff".to_string(),
+            status: "error".to_string(),
+            version: None,
+            response_time_ms: None,
+            features: None,
+        });
     }
 
     // get-translations
-    match client.health_check().await {
-        Ok((health, elapsed)) => {
-            let mut features = HashMap::new();
-            if let Some(f) = health.features {
-                features.insert("deltaSync".to_string(), f.delta_sync.unwrap_or(false));
-                features.insert("prefetch".to_string(), f.prefetch.unwrap_or(false));
-            }
-            endpoints.push(EndpointHealth {
-                name: "get-translations".to_string(),
-                status: health.status,
-                version: Some(health.version),
-                response_time_ms: Some(elapsed.as_millis() as u64),
-                features: if detailed { Some(features) } else { None },
-            });
+    if let Ok((health, elapsed)) = client.health_check().await {
+        let mut features = HashMap::new();
+        if let Some(f) = health.features {
+            features.insert("deltaSync".to_string(), f.delta_sync.unwrap_or(false));
+            features.insert("prefetch".to_string(), f.prefetch.unwrap_or(false));
         }
-        Err(_) => {
-            all_healthy = false;
-            endpoints.push(EndpointHealth {
-                name: "get-translations".to_string(),
-                status: "error".to_string(),
-                version: None,
-                response_time_ms: None,
-                features: None,
-            });
-        }
+        endpoints.push(EndpointHealth {
+            name: "get-translations".to_string(),
+            status: health.status,
+            version: Some(health.version),
+            response_time_ms: Some(u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX)),
+            features: if detailed { Some(features) } else { None },
+        });
+    } else {
+        all_healthy = false;
+        endpoints.push(EndpointHealth {
+            name: "get-translations".to_string(),
+            status: "error".to_string(),
+            version: None,
+            response_time_ms: None,
+            features: None,
+        });
     }
 
     // Summary info
@@ -252,8 +247,7 @@ async fn run_json(client: &ApiClient, detailed: bool) -> Result<()> {
         .get_locales()
         .await
         .ok()
-        .map(|l| l.locales.len())
-        .unwrap_or(0);
+        .map_or(0, |l| l.locales.len());
     let english_keys = client
         .fetch_direct_translations("en")
         .await

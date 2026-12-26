@@ -3,12 +3,12 @@
 //! The original `config.rs` was a single 669-line file mixing three
 //! concerns; it is now split into:
 //!
-//! - [`schema`] — the semantic data model: the kanban status table, the
+//! - `schema` — the semantic data model: the kanban status table, the
 //!   link-comment grammar, the label set, the `RepoConfig` / `ProjConfig`
 //!   / `Config` data types. Pure — no I/O.
-//! - [`loader`] — TOML I/O: the raw (de)serialization schema, the
+//! - `loader` — TOML I/O: the raw (de)serialization schema, the
 //!   `Config` <-> `Raw` mapping, `Config::load` / `save` / `resolve_token`.
-//! - [`defaults`] — the default plan: `RepoConfig` / `Config` `Default`
+//! - `defaults` — the default plan: `RepoConfig` / `Config` `Default`
 //!   impls and the default state path.
 //!
 //! This file re-exports everything the old module exported so

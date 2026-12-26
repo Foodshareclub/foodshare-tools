@@ -35,7 +35,7 @@ fn source_files(path: &Path) -> Vec<PathBuf> {
             let name = e.file_name().to_string_lossy();
             name != ".git" && name != "node_modules" && name != ".build"
         })
-        .filter_map(std::result::Result::ok)
+        .filter_map(Result::ok)
     {
         if !entry.file_type().is_file() {
             continue;
@@ -54,6 +54,7 @@ fn source_files(path: &Path) -> Vec<PathBuf> {
 }
 
 /// Count the markers in the source files below a path.
+#[must_use]
 pub fn analyze(path: &Path) -> Analysis {
     let mut analysis = Analysis::default();
 
@@ -99,7 +100,7 @@ fn count_force_unwraps(line: &str) -> usize {
                 continue;
             }
             // A `!` in a string is not an unwrap.
-            if in_string(&line, index) {
+            if in_string(line, index) {
                 index += 1;
                 continue;
             }
@@ -188,8 +189,10 @@ mod tests {
 
     /// Analyze a piece of text as if it were one file.
     fn analyze_text(text: &str) -> Analysis {
-        let mut analysis = Analysis::default();
-        analysis.files_scanned = 1;
+        let mut analysis = Analysis {
+            files_scanned: 1,
+            ..Analysis::default()
+        };
 
         for line in text.lines() {
             analysis.lines_scanned += 1;

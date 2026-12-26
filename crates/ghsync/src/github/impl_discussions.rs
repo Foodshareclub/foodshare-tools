@@ -67,7 +67,7 @@ impl RealGitHub {
                         }
                         Some(Discussion {
                             id: d.get("id")?.as_str()?.to_string(),
-                            number: d.get("number")?.as_u64()? as u32,
+                            number: u32::try_from(d.get("number")?.as_u64()?).ok()?,
                             title: d.get("title")?.as_str()?.to_string(),
                             body: d
                                 .get("body")
@@ -149,7 +149,10 @@ impl RealGitHub {
                 .and_then(|i| i.as_str())
                 .unwrap_or_default()
                 .to_string(),
-            number: d.get("number").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+            number: d
+                .get("number")
+                .and_then(serde_json::Value::as_u64)
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
             title: d
                 .get("title")
                 .and_then(|t| t.as_str())

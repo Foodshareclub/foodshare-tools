@@ -157,7 +157,7 @@ impl BuildAttributes {
     pub fn glyph(&self) -> &'static str {
         match self.completion_status.as_deref() {
             Some("SUCCEEDED") => "✅",
-            Some("FAILED") | Some("ERRORED") => "❌",
+            Some("FAILED" | "ERRORED") => "❌",
             Some("CANCELED") => "⏹️",
             _ => match self.execution_progress.as_deref() {
                 Some("RUNNING") => "🔄",

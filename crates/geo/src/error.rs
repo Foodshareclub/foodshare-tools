@@ -36,11 +36,12 @@ pub enum GeoErrorCode {
 
 impl GeoError {
     /// Returns the error code for this error.
-    pub fn code(&self) -> GeoErrorCode {
+    #[must_use]
+    pub const fn code(&self) -> GeoErrorCode {
         match self {
-            GeoError::InvalidWkt(_) => GeoErrorCode::InvalidWkt,
-            GeoError::InvalidCoordinate(_) => GeoErrorCode::InvalidCoordinate,
-            GeoError::JsonError(_) => GeoErrorCode::JsonParsing,
+            Self::InvalidWkt(_) => GeoErrorCode::InvalidWkt,
+            Self::InvalidCoordinate(_) => GeoErrorCode::InvalidCoordinate,
+            Self::JsonError(_) => GeoErrorCode::JsonParsing,
         }
     }
 }

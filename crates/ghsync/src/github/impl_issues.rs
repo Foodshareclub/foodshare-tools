@@ -70,7 +70,7 @@ impl RealGitHub {
                 .map_err(|e| GitHubError::Io(e.to_string()))?;
             for c in &arr {
                 out.push(Comment {
-                    id: c.get("id").and_then(|i| i.as_u64()).unwrap_or(0),
+                    id: c.get("id").and_then(serde_json::Value::as_u64).unwrap_or(0),
                     user: c
                         .pointer("/login")
                         .and_then(|u| u.as_str())
@@ -113,14 +113,23 @@ impl RealGitHub {
             .await
             .map_err(|e| GitHubError::Io(e.to_string()))?;
         Ok(Milestone {
-            number: v.get("number").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+            number: v
+                .get("number")
+                .and_then(serde_json::Value::as_u64)
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
             title: v
                 .get("title")
                 .and_then(|t| t.as_str())
                 .unwrap_or_default()
                 .to_string(),
-            open_issues: v.get("open_issues").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
-            closed_issues: v.get("closed_issues").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+            open_issues: v
+                .get("open_issues")
+                .and_then(serde_json::Value::as_u64)
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
+            closed_issues: v
+                .get("closed_issues")
+                .and_then(serde_json::Value::as_u64)
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
         })
     }
 
@@ -142,14 +151,23 @@ impl RealGitHub {
         Ok(arr
             .into_iter()
             .map(|v| Milestone {
-                number: v.get("number").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+                number: v
+                    .get("number")
+                    .and_then(serde_json::Value::as_u64)
+                    .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
                 title: v
                     .get("title")
                     .and_then(|t| t.as_str())
                     .unwrap_or_default()
                     .to_string(),
-                open_issues: v.get("open_issues").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
-                closed_issues: v.get("closed_issues").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+                open_issues: v
+                    .get("open_issues")
+                    .and_then(serde_json::Value::as_u64)
+                    .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
+                closed_issues: v
+                    .get("closed_issues")
+                    .and_then(serde_json::Value::as_u64)
+                    .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
             })
             .collect())
     }

@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 
 impl XcodeProject {
     /// Get all file references
+    #[must_use]
     pub fn file_references(&self) -> Vec<FileReference> {
         self.objects
             .values()
@@ -29,7 +30,9 @@ impl XcodeProject {
             .collect()
     }
 
+    #[allow(clippy::missing_panics_doc)]
     /// Get all targets
+    #[must_use]
     pub fn targets(&self) -> Vec<Target> {
         self.objects
             .values()
@@ -37,7 +40,7 @@ impl XcodeProject {
             .map(|obj| {
                 let name = obj.properties.get("name").cloned().unwrap_or_default();
                 // Parse buildPhases array
-                let phases_re = Regex::new(r#"([A-F0-9]{24})"#).unwrap();
+                let phases_re = Regex::new(r"([A-F0-9]{24})").unwrap();
                 let phases_str = obj
                     .properties
                     .get("buildPhases")
@@ -58,47 +61,49 @@ impl XcodeProject {
     }
 
     /// Find target by name
+    #[must_use]
     pub fn find_target(&self, name: &str) -> Option<Target> {
         self.targets().into_iter().find(|t| t.name == name)
     }
 
+    #[allow(clippy::missing_panics_doc)]
     /// Get build files for a source build phase
+    #[must_use]
     pub fn build_files_for_phase(&self, phase_id: &str) -> Vec<BuildFile> {
-        if let Some(phase) = self.objects.get(phase_id) {
-            if phase.isa == "PBXSourcesBuildPhase" {
-                let files_re = Regex::new(r#"([A-F0-9]{24})"#).unwrap();
-                let files_str = phase.properties.get("files").cloned().unwrap_or_default();
-                return files_re
-                    .captures_iter(&files_str)
-                    .filter_map(|c| {
-                        let bf_id = c[1].to_string();
-                        self.objects.get(&bf_id).map(|bf| BuildFile {
-                            id: bf_id,
-                            file_ref_id: bf.properties.get("fileRef").cloned().unwrap_or_default(),
-                        })
+        if let Some(phase) = self.objects.get(phase_id)
+            && phase.isa == "PBXSourcesBuildPhase"
+        {
+            let files_re = Regex::new(r"([A-F0-9]{24})").unwrap();
+            let files_str = phase.properties.get("files").cloned().unwrap_or_default();
+            return files_re
+                .captures_iter(&files_str)
+                .filter_map(|c| {
+                    let bf_id = c[1].to_string();
+                    self.objects.get(&bf_id).map(|bf| BuildFile {
+                        id: bf_id,
+                        file_ref_id: bf.properties.get("fileRef").cloned().unwrap_or_default(),
                     })
-                    .collect();
-            }
+                })
+                .collect();
         }
         Vec::new()
     }
 
     /// Get all Swift files in the build phase for a target
+    #[must_use]
     pub fn swift_files_in_build(&self, target_name: &str) -> Vec<PathBuf> {
-        let target = match self.find_target(target_name) {
-            Some(t) => t,
-            None => return Vec::new(),
+        let Some(target) = self.find_target(target_name) else {
+            return Vec::new();
         };
 
         let mut files = Vec::new();
         for phase_id in &target.build_phases {
             for build_file in self.build_files_for_phase(phase_id) {
-                if let Some(file_ref) = self.objects.get(&build_file.file_ref_id) {
-                    if let Some(path) = file_ref.properties.get("path") {
-                        if path.ends_with(".swift") {
-                            files.push(PathBuf::from(path));
-                        }
-                    }
+                if let Some(file_ref) = self.objects.get(&build_file.file_ref_id)
+                    && let Some(path) = file_ref.properties.get("path")
+                    && path.to_ascii_lowercase().ends_with(".swift")
+                {
+                    files.push(PathBuf::from(path));
                 }
             }
         }
@@ -106,6 +111,10 @@ impl XcodeProject {
     }
 
     /// Find all Swift files on disk in a directory
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Xcode project cannot be read, parsed or written.
     pub fn find_swift_files_on_disk(&self, source_dir: &str) -> Result<Vec<PathBuf>> {
         let dir = self.project_dir.join(source_dir);
         let mut files = Vec::new();
@@ -136,6 +145,10 @@ impl XcodeProject {
     }
 
     /// Find missing files (on disk but not in build phase)
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Xcode project cannot be read, parsed or written.
     pub fn find_missing_files(&self, target_name: &str, source_dir: &str) -> Result<Vec<PathBuf>> {
         let disk_files = self.find_swift_files_on_disk(source_dir)?;
         let build_files: HashSet<_> = self
@@ -165,6 +178,7 @@ impl XcodeProject {
     }
 
     /// Find broken references (in project but file doesn't exist)
+    #[must_use]
     pub fn find_broken_references(&self) -> Vec<FileReference> {
         self.file_references()
             .into_iter()
@@ -183,10 +197,10 @@ impl XcodeProject {
     }
 
     /// Find duplicate build file references
+    #[must_use]
     pub fn find_duplicate_build_files(&self, target_name: &str) -> Vec<(String, Vec<BuildFile>)> {
-        let target = match self.find_target(target_name) {
-            Some(t) => t,
-            None => return Vec::new(),
+        let Some(target) = self.find_target(target_name) else {
+            return Vec::new();
         };
 
         let mut file_refs: HashMap<String, Vec<BuildFile>> = HashMap::new();
@@ -207,6 +221,10 @@ impl XcodeProject {
     }
 
     /// Get project status summary
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Xcode project cannot be read, parsed or written.
     pub fn status(&self, target_name: &str, source_dir: &str) -> Result<ProjectStatus> {
         let missing = self.find_missing_files(target_name, source_dir)?;
         let broken = self.find_broken_references();

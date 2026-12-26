@@ -32,6 +32,10 @@ pub struct MigrationsCheck {
 }
 
 /// Check for migration files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the check fails or the configuration cannot be parsed.
 pub fn check_migrations(
     migrations_dir: &Path,
     check_uncommitted: bool,
@@ -47,7 +51,7 @@ pub fn check_migrations(
     // Find all migration files
     let migration_files: Vec<_> = WalkDir::new(migrations_dir)
         .into_iter()
-        .filter_map(|e| e.ok())
+        .filter_map(Result::ok)
         .filter(|e| e.file_type().is_file() && e.path().extension().is_some_and(|ext| ext == "sql"))
         .collect();
 
@@ -64,10 +68,10 @@ pub fn check_migrations(
         let uncommitted = repo.uncommitted_files()?;
         for entry in &migration_files {
             let path = entry.path();
-            if uncommitted.iter().any(|u| path.ends_with(u)) {
-                if let Some(migration) = parse_migration_file(path) {
-                    result.uncommitted.push(migration);
-                }
+            if uncommitted.iter().any(|u| path.ends_with(u))
+                && let Some(migration) = parse_migration_file(path)
+            {
+                result.uncommitted.push(migration);
             }
         }
     }
@@ -76,10 +80,10 @@ pub fn check_migrations(
         let staged = repo.staged_files()?;
         for entry in &migration_files {
             let path = entry.path();
-            if staged.iter().any(|s| path.ends_with(s)) {
-                if let Some(migration) = parse_migration_file(path) {
-                    result.staged.push(migration);
-                }
+            if staged.iter().any(|s| path.ends_with(s))
+                && let Some(migration) = parse_migration_file(path)
+            {
+                result.staged.push(migration);
             }
         }
     }
@@ -96,8 +100,7 @@ fn parse_migration_file(path: &Path) -> Option<MigrationFile> {
     let timestamp = parts.first().unwrap_or(&"").to_string();
     let name = parts
         .get(1)
-        .map(|s| s.trim_end_matches(".sql"))
-        .unwrap_or("")
+        .map_or("", |s| s.trim_end_matches(".sql"))
         .to_string();
 
     Some(MigrationFile {
@@ -108,6 +111,7 @@ fn parse_migration_file(path: &Path) -> Option<MigrationFile> {
 }
 
 /// Print migrations check results
+#[must_use]
 pub fn print_results(check: &MigrationsCheck) -> i32 {
     println!(
         "{} Found {} migration(s) in {}",

@@ -34,16 +34,22 @@ pub enum EmulatorStatus {
 }
 
 /// Check if emulator command is available
+#[must_use]
 pub fn is_emulator_available() -> bool {
     command_exists("emulator")
 }
 
 /// Check if adb is available
+#[must_use]
 pub fn is_adb_available() -> bool {
     command_exists("adb")
 }
 
 /// List running emulators
+///
+/// # Errors
+///
+/// Returns an error when the emulator command fails or cannot be spawned.
 pub fn list_running() -> Result<Vec<String>> {
     Ok(list_running_emulators()?
         .into_iter()
@@ -52,28 +58,48 @@ pub fn list_running() -> Result<Vec<String>> {
 }
 
 /// Boot an emulator by AVD name
+///
+/// # Errors
+///
+/// Returns an error when the emulator command fails or cannot be spawned.
 pub fn boot(avd_name: &str) -> Result<CommandResult> {
     boot_emulator(avd_name)
 }
 
 /// Shutdown an emulator
+///
+/// # Errors
+///
+/// Returns an error when the emulator command fails or cannot be spawned.
 pub fn shutdown(serial: &str) -> Result<CommandResult> {
     shutdown_emulator(serial)
 }
 
 /// Shutdown all emulators
+///
+/// # Errors
+///
+/// Returns an error when the emulator command fails or cannot be spawned.
 pub fn shutdown_all() -> Result<CommandResult> {
     shutdown_all_emulators()
 }
 
 /// Launch an app on an emulator
+///
+/// # Errors
+///
+/// Returns an error when the emulator command fails or cannot be spawned.
 pub fn launch_app(serial: &str, package: &str, activity: &str) -> Result<CommandResult> {
     launch_android_app(serial, package, activity)
 }
 
 /// Take a screenshot
+///
+/// # Errors
+///
+/// Returns an error when the emulator command fails or cannot be spawned.
 pub fn screenshot(serial: &str, output_path: &str) -> Result<CommandResult> {
-    foodshare_device::screenshot_android(serial, output_path)
+    screenshot_android(serial, output_path)
 }
 
 #[cfg(test)]

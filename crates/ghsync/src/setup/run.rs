@@ -15,7 +15,12 @@ use super::types::{PROJECT_TITLE, SetupError, SetupReport, VIEW_BOARD, VIEW_PHAS
 /// Label color (decorative).
 const LABEL_COLOR: &str = "0ea4a5";
 
+#[allow(clippy::too_many_lines)]
 /// Run every provisioning step against `gh` for `cfg`.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn run_setup(gh: &mut impl GitHub, cfg: &Config) -> Result<SetupReport, SetupError> {
     let mut report = SetupReport::default();
 
@@ -85,7 +90,7 @@ pub async fn run_setup(gh: &mut impl GitHub, cfg: &Config) -> Result<SetupReport
         }
         let more = pv
             .pointer("/pageInfo/hasNextPage")
-            .and_then(|h| h.as_bool())
+            .and_then(serde_json::Value::as_bool)
             .unwrap_or(false);
         let next = pv
             .pointer("/pageInfo/endCursor")
@@ -96,31 +101,28 @@ pub async fn run_setup(gh: &mut impl GitHub, cfg: &Config) -> Result<SetupReport
         }
         cursor = next;
     }
-    let project_id = match project_id {
-        Some(id) => id.to_string(),
-        None => {
-            let org_id = org_id.ok_or_else(|| {
-                GitHubError::Io("organization id missing from projects list response".into())
-            })?;
-            let data = gh
-                .graphql(
-                    GHSYNC_CREATE_PROJECT_MUTATION,
-                    serde_json::json!({
-                        "input": {
-                            "ownerId": org_id,
-                            "title": PROJECT_TITLE
-                        }
-                    }),
-                )
-                .await?;
-            report.project_created = true;
-            data.pointer("/createProjectV2/projectV2/id")
-                .and_then(|v| v.as_str())
-                .map(str::to_string)
-                .ok_or_else(|| {
-                    GitHubError::Io("createProjectV2: response missing project id".into())
-                })?
-        }
+    let project_id = if let Some(id) = project_id {
+        id.clone()
+    } else {
+        let org_id = org_id.ok_or_else(|| {
+            GitHubError::Io("organization id missing from projects list response".into())
+        })?;
+        let data = gh
+            .graphql(
+                GHSYNC_CREATE_PROJECT_MUTATION,
+                serde_json::json!({
+                    "input": {
+                        "ownerId": org_id,
+                        "title": PROJECT_TITLE
+                    }
+                }),
+            )
+            .await?;
+        report.project_created = true;
+        data.pointer("/createProjectV2/projectV2/id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
+            .ok_or_else(|| GitHubError::Io("createProjectV2: response missing project id".into()))?
     };
     report.project_id = project_id.clone();
 
@@ -196,22 +198,19 @@ pub async fn run_setup(gh: &mut impl GitHub, cfg: &Config) -> Result<SetupReport
     let assignee_name = proj.assignee_field.clone();
     let phase_name = proj.phase_field.clone();
     let existing_status = resolve_field(&status_name, &by_id, &by_name)?;
-    let assignee_field = match resolve_field(&assignee_name, &by_id, &by_name)? {
-        Some((id, _)) => id,
-        None => {
-            let data = gh
-                .graphql(
-                    GHSYNC_CREATE_TEXT_FIELD_MUTATION,
-                    serde_json::json!({ "projectId": project_id, "name": assignee_name }),
-                )
-                .await?;
-            data.pointer("/createProjectV2Field/projectV2Field/id")
-                .and_then(|v| v.as_str())
-                .map(str::to_string)
-                .ok_or_else(|| {
-                    GitHubError::Io("createProjectV2Field(Assignee): missing id".into())
-                })?
-        }
+    let assignee_field = if let Some((id, _)) = resolve_field(&assignee_name, &by_id, &by_name)? {
+        id
+    } else {
+        let data = gh
+            .graphql(
+                GHSYNC_CREATE_TEXT_FIELD_MUTATION,
+                serde_json::json!({ "projectId": project_id, "name": assignee_name }),
+            )
+            .await?;
+        data.pointer("/createProjectV2Field/projectV2Field/id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
+            .ok_or_else(|| GitHubError::Io("createProjectV2Field(Assignee): missing id".into()))?
     };
     report.assignee_field = assignee_field;
     let existing_phase = resolve_field(&phase_name, &by_id, &by_name)?;
@@ -239,12 +238,12 @@ pub async fn run_setup(gh: &mut impl GitHub, cfg: &Config) -> Result<SetupReport
     // 5. Per-repo default milestones.
     for repo in &cfg.repos {
         let ms = gh.list_milestones(&repo.name).await?;
-        if !ms.iter().any(|m| m.title == repo.default_milestone) {
+        if ms.iter().any(|m| m.title == repo.default_milestone) {
+            report.milestones_created.push((repo.name.clone(), 0));
+        } else {
             gh.create_milestone(&repo.name, &repo.default_milestone)
                 .await?;
             report.milestones_created.push((repo.name.clone(), 1));
-        } else {
-            report.milestones_created.push((repo.name.clone(), 0));
         }
     }
 

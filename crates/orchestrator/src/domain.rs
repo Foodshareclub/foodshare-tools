@@ -25,17 +25,17 @@ pub enum DomainKind {
 
 impl DomainKind {
     /// Every domain, in verification order.
-    pub const ALL: [DomainKind; 5] = [
-        DomainKind::Rust,
-        DomainKind::Wasm,
-        DomainKind::Web,
-        DomainKind::Backend,
-        DomainKind::Mobile,
+    pub const ALL: [Self; 5] = [
+        Self::Rust,
+        Self::Wasm,
+        Self::Web,
+        Self::Backend,
+        Self::Mobile,
     ];
 
     /// The stable name used in the status payload and on the command line.
     #[must_use]
-    pub fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
             Self::Rust => "rust",
             Self::Wasm => "wasm",
@@ -47,7 +47,7 @@ impl DomainKind {
 
     /// The label used in human-facing output.
     #[must_use]
-    pub fn label(self) -> &'static str {
+    pub const fn label(self) -> &'static str {
         match self {
             Self::Rust => "Rust",
             Self::Wasm => "WASM",
@@ -59,7 +59,7 @@ impl DomainKind {
 
     /// The glyph used in the TUI.
     #[must_use]
-    pub fn icon(self) -> &'static str {
+    pub const fn icon(self) -> &'static str {
         match self {
             Self::Rust => "🦀",
             Self::Wasm => "📦",
@@ -71,7 +71,7 @@ impl DomainKind {
 
     /// A one-line description of what the domain checks.
     #[must_use]
-    pub fn detail(self) -> &'static str {
+    pub const fn detail(self) -> &'static str {
         match self {
             Self::Rust => "cargo test --workspace, benches, clippy",
             Self::Wasm => "5 WASM modules: search/geo/crypto/compression/image",
@@ -173,7 +173,7 @@ mod tests {
         assert_eq!(step.domain, DomainKind::Rust);
         assert_eq!(step.args, vec!["test", "--workspace"]);
         assert_eq!(step.cwd, "/tmp");
-        assert!(step.env.is_empty());
+        assert_eq!(step.env.len(), 0);
     }
 
     #[test]

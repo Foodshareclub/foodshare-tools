@@ -16,6 +16,19 @@ Enterprise-grade Rust CLI workspace for git hooks, code quality, and development
 - 🎯 **Unified**: Single codebase for all platforms with platform-specific extensions
 - ✅ **Tested**: Comprehensive test suite with property-based testing
 
+## Quality gates
+
+CI enforces the workspace's lint and documentation standards on every push:
+
+```bash
+cargo clippy --workspace --all-targets -- -D warnings   # clippy, pedantic everywhere
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps   # docs, no broken links
+cargo test --workspace                                  # tests
+```
+
+The lint levels live in `[workspace.lints]` in the root `Cargo.toml`; every
+crate inherits them via `[lints] workspace = true`.
+
 ## Quick Start
 
 ```bash

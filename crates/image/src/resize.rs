@@ -1,4 +1,12 @@
 //! Image resizing with the image crate.
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use crate::{ImageError, ImageFormat, Result, detect_format, smart_width::calculate_dimensions};
 use image::DynamicImage;
@@ -34,6 +42,10 @@ impl Default for ResizeOptions {
 ///
 /// # Returns
 /// Resized image data
+///
+/// # Errors
+///
+/// Returns an error when the image bytes cannot be decoded, processed or encoded.
 pub fn resize_image(data: &[u8], options: &ResizeOptions) -> Result<Vec<u8>> {
     let input_format = detect_format(data)?;
     let img = image::load_from_memory(data)?;
@@ -46,10 +58,10 @@ pub fn resize_image(data: &[u8], options: &ResizeOptions) -> Result<Vec<u8>> {
         calculate_dimensions(current_width, current_height, options.width);
 
     // Resize if needed
-    let resized = if new_width != current_width {
-        img.resize(new_width, new_height, image::imageops::FilterType::Lanczos3)
-    } else {
+    let resized = if new_width == current_width {
         img
+    } else {
+        img.resize(new_width, new_height, image::imageops::FilterType::Lanczos3)
     };
 
     // Encode to output format
@@ -87,6 +99,10 @@ impl Default for FitOptions {
 /// the bounds, and no further. An image whose aspect ratio already
 /// matches the bounds is scaled to them exactly, so a screenshot that is
 /// already the right shape is not letterboxed.
+///
+/// # Errors
+///
+/// Returns an error when the image bytes cannot be decoded, processed or encoded.
 pub fn fit_within(data: &[u8], options: &FitOptions) -> Result<Vec<u8>> {
     let input_format = detect_format(data)?;
     let img = image::load_from_memory(data)?;
@@ -122,7 +138,7 @@ pub fn fit_within(data: &[u8], options: &FitOptions) -> Result<Vec<u8>> {
     encode_image(&resized, output_format, options.quality)
 }
 
-/// Encode a DynamicImage to bytes.
+/// Encode a `DynamicImage` to bytes.
 fn encode_image(img: &DynamicImage, format: ImageFormat, quality: u8) -> Result<Vec<u8>> {
     let mut buffer = Cursor::new(Vec::new());
 
@@ -141,8 +157,7 @@ fn encode_image(img: &DynamicImage, format: ImageFormat, quality: u8) -> Result<
         }
         _ => {
             return Err(ImageError::ResizeError(format!(
-                "Unsupported output format: {:?}",
-                format
+                "Unsupported output format: {format:?}"
             )));
         }
     }

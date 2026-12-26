@@ -1,7 +1,9 @@
-use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
+//! Benchmarks for this crate.
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use foodshare_hooks::{PatternCategory, PatternDef, SecretScanner, Severity};
+use std::hint::black_box;
 
-const SAMPLE_CONTENT: &str = r#"
+const SAMPLE_CONTENT: &str = r"
 # Configuration
 AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
 AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
@@ -16,13 +18,13 @@ NPM_TOKEN=npm_abcdefghijklmnopqrstuvwxyz0123456789
 DEBUG=true
 LOG_LEVEL=info
 APP_NAME=foodshare
-"#;
+";
 
 fn bench_scan_str(c: &mut Criterion) {
     let scanner = SecretScanner::new();
 
     c.bench_function("scan_str_mixed", |b| {
-        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"))
+        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"));
     });
 }
 
@@ -30,7 +32,7 @@ fn bench_scanner_high_severity(c: &mut Criterion) {
     let scanner = SecretScanner::new().min_severity(Severity::High);
 
     c.bench_function("scanner_high_severity", |b| {
-        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"))
+        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"));
     });
 }
 
@@ -39,22 +41,22 @@ fn bench_clean_content(c: &mut Criterion) {
     let clean = "DEBUG=true\nLOG_LEVEL=info\n".repeat(100);
 
     c.bench_function("scan_clean_content", |b| {
-        b.iter(|| scanner.scan_str(black_box(&clean), "test.env"))
+        b.iter(|| scanner.scan_str(black_box(&clean), "test.env"));
     });
 }
 
 fn bench_entropy_detection(c: &mut Criterion) {
     let scanner = SecretScanner::new().with_entropy_detection();
-    let content = r#"
+    let content = r"
 SECRET_KEY=aB3xY9mK2pQwE8rT5nZvL4cGhJk
 RANDOM_TOKEN=Xy7mN3pK9qW2eR8tY5uI0oP6aS1dF
 ANOTHER_SECRET=Qw3rTy7Ui0pAs2Df5Gh8Jk1Lz4Xc
 DEBUG=true
 NORMAL_VALUE=hello_world
-"#;
+";
 
     c.bench_function("scan_with_entropy", |b| {
-        b.iter(|| scanner.scan_str(black_box(content), "test.env"))
+        b.iter(|| scanner.scan_str(black_box(content), "test.env"));
     });
 }
 
@@ -80,7 +82,7 @@ fn bench_custom_patterns(c: &mut Criterion) {
         });
 
     c.bench_function("scan_with_custom_patterns", |b| {
-        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"))
+        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"));
     });
 }
 
@@ -91,7 +93,7 @@ fn bench_with_exclusions(c: &mut Criterion) {
         .allowlist_value("EXAMPLE");
 
     c.bench_function("scan_with_exclusions", |b| {
-        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"))
+        b.iter(|| scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env"));
     });
 }
 
@@ -99,10 +101,10 @@ fn bench_scaling(c: &mut Criterion) {
     let scanner = SecretScanner::new();
 
     let mut group = c.benchmark_group("scaling");
-    for size in [10, 100, 1000].iter() {
+    for size in &[10, 100, 1000] {
         let content = SAMPLE_CONTENT.repeat(*size);
         group.bench_with_input(BenchmarkId::from_parameter(size), &content, |b, content| {
-            b.iter(|| scanner.scan_str(black_box(content), "test.env"))
+            b.iter(|| scanner.scan_str(black_box(content), "test.env"));
         });
     }
     group.finish();
@@ -123,7 +125,7 @@ fn bench_finding_callback(c: &mut Criterion) {
         b.iter(|| {
             count.store(0, Ordering::Relaxed);
             scanner.scan_str(black_box(SAMPLE_CONTENT), "test.env")
-        })
+        });
     });
 }
 

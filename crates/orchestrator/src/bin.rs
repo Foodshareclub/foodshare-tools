@@ -78,7 +78,7 @@ mod tests {
             invocation.program,
             release.join("fs-wasm").display().to_string()
         );
-        assert!(invocation.args.is_empty());
+        assert_eq!(invocation.args.len(), 0);
     }
 
     #[test]

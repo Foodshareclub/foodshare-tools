@@ -134,7 +134,7 @@ async fn refused_unblock_is_drift_and_push_continues() {
         "gestures: {:?}",
         r.gestures
     );
-    assert!(kb.unblocked.is_empty());
+    assert_eq!(kb.unblocked, [] as [(String, String); 0]);
 }
 #[tokio::test]
 async fn linked_issue_is_operated_in_the_linked_repo() {
@@ -164,7 +164,7 @@ async fn linked_issue_is_operated_in_the_linked_repo() {
     let issue = &gh.issues[&("foodshare-app".to_string(), n)];
     assert_eq!(issue.milestone.as_deref(), Some("Next.js 16 + Bun 1.4.4"));
     // Nothing was created or touched in tools.
-    assert!(r.created.is_empty());
+    assert_eq!(r.created, [] as [String; 0]);
     assert!(!gh.issues.contains_key(&("foodshare-tools".to_string(), n)));
 }
 
@@ -200,5 +200,5 @@ async fn link_to_unmanaged_repo_is_drift_not_operation() {
         r.created.is_empty(),
         "no issue may be created in a managed repo"
     );
-    assert!(r.gestures.is_empty());
+    assert_eq!(r.gestures, [] as [ghsync::push::Gesture; 0]);
 }

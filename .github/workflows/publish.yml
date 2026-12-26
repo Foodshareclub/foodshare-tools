@@ -25,16 +25,22 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
+concurrency:
+  # Serialize overlapping runs; never cancel a run that is mid-maintenance.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   publish:
     name: Publish
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: crates-io
     permissions:
       id-token: write
       contents: read
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 

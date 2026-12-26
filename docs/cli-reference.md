@@ -39,7 +39,7 @@ Commands:
   emulator     Manage Android emulators
   swift-build  Build Swift for Android
   swift-java   Generate Swift-Java bindings
-  swift-core   Build FoodshareCore Swift library for Android
+  swift-core   Build `FoodshareCore` Swift library for Android
   supabase     Supabase backend operations
   help         Print this message or the help of the given subcommand(s)
 
@@ -392,7 +392,7 @@ Usage: fs-app swift-build [OPTIONS]
 
 Options:
   -c, --config <CONFIG>                Config file path
-      --target <TARGET>                Target: arm64, x86_64, all [default: arm64]
+      --target <TARGET>                Target: arm64, `x86_64`, all [default: arm64]
       --configuration <CONFIGURATION>  Configuration: debug, release [default: debug]
   -v, --verbose...                     Increase output verbosity
   -q, --quiet                          Suppress non-error output
@@ -421,13 +421,13 @@ Options:
 ### fs-app swift-core
 
 ```
-Build FoodshareCore Swift library for Android
+Build `FoodshareCore` Swift library for Android
 
 Usage: fs-app swift-core [OPTIONS] <COMMAND>
 
 Commands:
   check  Check prerequisites for building Swift for Android
-  build  Build FoodshareCore for Android
+  build  Build `FoodshareCore` for Android
   copy   Copy built libraries to Android project
   setup  Print setup instructions
   help   Print this message or the help of the given subcommand(s)
@@ -1068,7 +1068,7 @@ Arguments:
 
 Options:
   -w, --width <WIDTH>      Target width in pixels
-  -h, --height <HEIGHT>    Target height in pixels
+  -H, --height <HEIGHT>    Target height in pixels
   -p, --preset <PRESET>    Preset dimensions (e.g., "iphone-6.5-portrait" for 1242x2688)
   -o, --output <OUTPUT>    Output directory (required)
   -r, --recursive          Process directory recursively

@@ -22,14 +22,14 @@ pub enum HealthStatus {
 impl HealthStatus {
     /// Returns true if status is healthy
     #[must_use]
-    pub fn is_healthy(&self) -> bool {
-        matches!(self, HealthStatus::Healthy)
+    pub const fn is_healthy(&self) -> bool {
+        matches!(self, Self::Healthy)
     }
 
     /// Returns true if status is healthy or degraded (still operational)
     #[must_use]
-    pub fn is_operational(&self) -> bool {
-        matches!(self, HealthStatus::Healthy | HealthStatus::Degraded)
+    pub const fn is_operational(&self) -> bool {
+        matches!(self, Self::Healthy | Self::Degraded)
     }
 }
 
@@ -85,15 +85,21 @@ impl CheckResult {
     /// Set the duration of the check
     #[must_use]
     pub fn with_duration(mut self, duration: Duration) -> Self {
-        self.duration_ms = duration.as_millis() as u64;
+        self.duration_ms = duration_millis(duration);
         self
     }
 
     /// Add a detail key-value pair
+    #[must_use]
     pub fn with_detail(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
         self.details.insert(key.into(), value.into());
         self
     }
+}
+
+/// Number of milliseconds in a duration, saturating at `u64::MAX`.
+pub(super) fn duration_millis(duration: Duration) -> u64 {
+    u64::try_from(duration.as_millis()).unwrap_or(u64::MAX)
 }
 
 /// Overall health report containing all check results
@@ -126,7 +132,7 @@ impl HealthReport {
         Self {
             status,
             checks,
-            total_duration_ms: duration.as_millis() as u64,
+            total_duration_ms: duration_millis(duration),
             timestamp: chrono::Utc::now().to_rfc3339(),
             version: env!("CARGO_PKG_VERSION").to_string(),
         }
@@ -134,7 +140,7 @@ impl HealthReport {
 
     /// Returns true if overall status is healthy
     #[must_use]
-    pub fn is_healthy(&self) -> bool {
+    pub const fn is_healthy(&self) -> bool {
         self.status.is_healthy()
     }
 

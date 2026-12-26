@@ -11,6 +11,10 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 /// Verify that code still builds after modifications
+///
+/// # Errors
+///
+/// Returns an error when the repository state cannot be read or the operation fails.
 pub fn verify_build(quick: bool) -> Result<BuildVerification> {
     let start = Instant::now();
 
@@ -91,6 +95,10 @@ pub struct BuildVerification {
 }
 
 /// Show changes and get user approval
+///
+/// # Errors
+///
+/// Returns an error when the repository state cannot be read or the operation fails.
 pub fn get_interactive_approval(changes: &[FileChange]) -> Result<ApprovalDecision> {
     println!();
     println!("{}", "═".repeat(60));
@@ -145,7 +153,6 @@ pub fn get_interactive_approval(changes: &[FileChange]) -> Result<ApprovalDecisi
 
     match input.trim().to_lowercase().as_str() {
         "y" | "yes" => Ok(ApprovalDecision::Approve),
-        "n" | "no" => Ok(ApprovalDecision::Reject),
         "p" | "preview" => Ok(ApprovalDecision::PreviewAll),
         "r" | "revert" => Ok(ApprovalDecision::Revert),
         _ => Ok(ApprovalDecision::Reject),
@@ -179,7 +186,7 @@ pub enum ChangeType {
 }
 
 /// User's decision when prompted for change approval
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum ApprovalDecision {
     /// Proceed with the changes
     Approve,

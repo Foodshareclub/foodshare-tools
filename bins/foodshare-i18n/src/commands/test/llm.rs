@@ -45,8 +45,8 @@ pub async fn run_llm(
     println!("{}", "Testing LLM Translation".bold().cyan());
     println!("{}", "=".repeat(40).dimmed());
     println!("Endpoint: {}", endpoint.cyan());
-    println!("Text: \"{}\"", text);
-    println!("{} -> {}", source, target);
+    println!("Text: \"{text}\"");
+    println!("{source} -> {target}");
     println!();
 
     let start = Instant::now();
@@ -125,7 +125,7 @@ async fn send_llm_request(
     if !response.status().is_success() {
         let status = response.status();
         let body = response.text().await.unwrap_or_default();
-        anyhow::bail!("HTTP {}: {}", status, body);
+        anyhow::bail!("HTTP {status}: {body}");
     }
     response.json().await.context("Failed to parse response")
 }

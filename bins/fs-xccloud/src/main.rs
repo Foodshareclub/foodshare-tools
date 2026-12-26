@@ -3,12 +3,14 @@
 //! Replaces the Bun script that used to drive the App Store Connect API.
 //!
 //! Usage:
-//!   fs-xccloud status              # the recent build runs
-//!   fs-xccloud start [workflowId]   # queue a build and watch it
-//!   fs-xccloud watch [buildId]      # watch a build
-//!   fs-xccloud logs [buildId]       # the actions, issues and artefacts
-//!   fs-xccloud jwt                  # print a signed token
-//!   fs-xccloud local                # the local build summaries
+//! ```text
+//! fs-xccloud status              # the recent build runs
+//! fs-xccloud start [workflowId]  # queue a build and watch it
+//! fs-xccloud watch [buildId]     # watch a build
+//! fs-xccloud logs [buildId]      # the actions, issues and artefacts
+//! fs-xccloud jwt                 # print a signed token
+//! fs-xccloud local               # the local build summaries
+//! ```
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -84,8 +86,7 @@ async fn main() -> Result<()> {
             let credentials = require_credentials(&locations)?;
             let now = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_secs() as i64)
-                .unwrap_or(0);
+                .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX));
             println!(
                 "{}",
                 auth::create_token(&credentials, now)
@@ -230,12 +231,12 @@ async fn show_build_runs(client: &api::Client) -> Result<()> {
             );
             println!("   Status: {}", attributes.status());
             println!("   ID: {}", run.id);
-            if let Some(commit) = &attributes.source_commit {
-                if let Some(sha) = &commit.commit_sha {
-                    let short: String = sha.chars().take(7).collect();
-                    let message = commit.message.as_deref().unwrap_or_default().trim();
-                    println!("   Commit: {short} (\"{message}\")");
-                }
+            if let Some(commit) = &attributes.source_commit
+                && let Some(sha) = &commit.commit_sha
+            {
+                let short: String = sha.chars().take(7).collect();
+                let message = commit.message.as_deref().unwrap_or_default().trim();
+                println!("   Commit: {short} (\"{message}\")");
             }
             println!(
                 "   Started: {}",
@@ -247,15 +248,13 @@ async fn show_build_runs(client: &api::Client) -> Result<()> {
 
             if matches!(
                 attributes.completion_status.as_deref(),
-                Some("FAILED") | Some("ERRORED")
-            ) {
-                if let Ok(issues) = client.build_issues(&run.id).await {
-                    if !issues.data.is_empty() {
-                        println!("   ⚠️ Issues ({}):", issues.data.len());
-                        for issue in issues.data.iter().take(5) {
-                            print_issue(&issue.attributes);
-                        }
-                    }
+                Some("FAILED" | "ERRORED")
+            ) && let Ok(issues) = client.build_issues(&run.id).await
+                && !issues.data.is_empty()
+            {
+                println!("   ⚠️ Issues ({}):", issues.data.len());
+                for issue in issues.data.iter().take(5) {
+                    print_issue(&issue.attributes);
                 }
             }
             println!(
@@ -273,14 +272,14 @@ fn print_issue(issue: &foodshare_xccloud::IssueAttributes) {
         issue.issue_type.as_deref().unwrap_or("Error"),
         issue.message.as_deref().unwrap_or_default()
     );
-    if let Some(source) = &issue.file_source {
-        if let Some(path) = &source.path {
-            let line = source
-                .line_number
-                .map(|n| n.to_string())
-                .unwrap_or_default();
-            println!("        File: {path}:{line}");
-        }
+    if let Some(source) = &issue.file_source
+        && let Some(path) = &source.path
+    {
+        let line = source
+            .line_number
+            .map(|n| n.to_string())
+            .unwrap_or_default();
+        println!("        File: {path}:{line}");
     }
 }
 
@@ -310,35 +309,35 @@ async fn show_logs(client: &api::Client, build_id: &str) -> Result<()> {
             println!("   Finished: {finished}");
         }
 
-        if let Ok(issues) = client.action_issues(&action.id).await {
-            if !issues.data.is_empty() {
-                println!("\n   ⚠️ Action Issues ({}):", issues.data.len());
-                for issue in &issues.data {
-                    print_issue(&issue.attributes);
-                }
+        if let Ok(issues) = client.action_issues(&action.id).await
+            && !issues.data.is_empty()
+        {
+            println!("\n   ⚠️ Action Issues ({}):", issues.data.len());
+            for issue in &issues.data {
+                print_issue(&issue.attributes);
             }
         }
 
-        if let Ok(artifacts) = client.artifacts(&action.id).await {
-            if !artifacts.data.is_empty() {
-                println!("\n   📦 Artifacts ({}):", artifacts.data.len());
-                for artifact in &artifacts.data {
-                    println!(
-                        "      • {} ({})",
-                        artifact
-                            .attributes
-                            .file_name
-                            .as_deref()
-                            .unwrap_or("unnamed"),
-                        artifact
-                            .attributes
-                            .file_type
-                            .as_deref()
-                            .unwrap_or("unknown")
-                    );
-                    if let Some(url) = &artifact.attributes.download_url {
-                        println!("        Download URL: {url}");
-                    }
+        if let Ok(artifacts) = client.artifacts(&action.id).await
+            && !artifacts.data.is_empty()
+        {
+            println!("\n   📦 Artifacts ({}):", artifacts.data.len());
+            for artifact in &artifacts.data {
+                println!(
+                    "      • {} ({})",
+                    artifact
+                        .attributes
+                        .file_name
+                        .as_deref()
+                        .unwrap_or("unnamed"),
+                    artifact
+                        .attributes
+                        .file_type
+                        .as_deref()
+                        .unwrap_or("unknown")
+                );
+                if let Some(url) = &artifact.attributes.download_url {
+                    println!("        Download URL: {url}");
                 }
             }
         }
@@ -388,7 +387,7 @@ async fn watch(client: &api::Client, build_id: &str) -> Result<()> {
     }
 }
 
-/// The most recent build run of the FoodShare product.
+/// The most recent build run of the `FoodShare` product.
 async fn latest_build(client: &api::Client) -> Result<String> {
     let product = client
         .find_product("foodshare")
@@ -400,7 +399,7 @@ async fn latest_build(client: &api::Client) -> Result<String> {
         .ok_or_else(|| anyhow::anyhow!("No build run found."))
 }
 
-/// The first workflow of the FoodShare product.
+/// The first workflow of the `FoodShare` product.
 async fn first_workflow(client: &api::Client) -> Result<String> {
     let products = client.products().await?;
     let product = products

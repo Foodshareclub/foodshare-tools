@@ -19,7 +19,7 @@ pub(crate) fn run_build(
         if clean {
             Status::info("Cleaning...");
             if let Err(e) = gradle::clean(project_dir) {
-                Status::error(&format!("Clean failed: {}", e));
+                Status::error(&format!("Clean failed: {e}"));
                 return exit_codes::FAILURE;
             }
         }
@@ -54,7 +54,7 @@ pub(crate) fn run_build(
                 }
             }
             Err(e) => {
-                Status::error(&format!("Build error: {}", e));
+                Status::error(&format!("Build error: {e}"));
                 exit_codes::FAILURE
             }
         }
@@ -66,7 +66,7 @@ pub(crate) fn run_build(
             return exit_codes::FAILURE;
         }
 
-        Status::info(&format!("Building {} configuration...", configuration));
+        Status::info(&format!("Building {configuration} configuration..."));
 
         match xcode::build(
             &scheme_of(config),
@@ -85,7 +85,7 @@ pub(crate) fn run_build(
                 }
             }
             Err(e) => {
-                Status::error(&format!("Build error: {}", e));
+                Status::error(&format!("Build error: {e}"));
                 exit_codes::FAILURE
             }
         }
@@ -110,7 +110,7 @@ pub(crate) fn run_test(coverage: bool, platform: &str, config: &Config) -> i32 {
                 }
             }
             Err(e) => {
-                Status::error(&format!("Test error: {}", e));
+                Status::error(&format!("Test error: {e}"));
                 exit_codes::FAILURE
             }
         }
@@ -131,7 +131,7 @@ pub(crate) fn run_test(coverage: bool, platform: &str, config: &Config) -> i32 {
                 }
             }
             Err(e) => {
-                Status::error(&format!("Test error: {}", e));
+                Status::error(&format!("Test error: {e}"));
                 exit_codes::FAILURE
             }
         }

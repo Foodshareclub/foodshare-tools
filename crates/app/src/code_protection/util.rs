@@ -6,23 +6,23 @@ use sha2::{Digest, Sha256};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Generate a unique snapshot ID
-pub(crate) fn generate_snapshot_id() -> String {
+pub(super) fn generate_snapshot_id() -> String {
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_millis();
-    format!("snap-{:x}", timestamp)
+    format!("snap-{timestamp:x}")
 }
 
 /// Compute SHA256 hash of content
-pub(crate) fn compute_hash(content: &str) -> String {
+pub(super) fn compute_hash(content: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(content.as_bytes());
     format!("{:x}", hasher.finalize())
 }
 
 /// Get HEAD commit hash
-pub(crate) fn get_head_commit() -> Result<String> {
+pub(super) fn get_head_commit() -> Result<String> {
     let result = run_command("git", &["rev-parse", "HEAD"])?;
     Ok(result.stdout.trim().to_string())
 }

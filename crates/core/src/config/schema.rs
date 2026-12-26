@@ -158,15 +158,15 @@ fn default_commit_types() -> Vec<String> {
     .collect()
 }
 
-fn default_max_length() -> usize {
+const fn default_max_length() -> usize {
     72
 }
 
-fn default_min_length() -> usize {
+const fn default_min_length() -> usize {
     10
 }
 
-fn default_true() -> bool {
+const fn default_true() -> bool {
     true
 }
 
@@ -206,15 +206,15 @@ impl Default for AnalyzeConfig {
     }
 }
 
-fn default_threshold_todos() -> usize {
+const fn default_threshold_todos() -> usize {
     10
 }
 
-fn default_threshold_fixmes() -> usize {
+const fn default_threshold_fixmes() -> usize {
     5
 }
 
-fn default_threshold_force() -> usize {
+const fn default_threshold_force() -> usize {
     20
 }
 

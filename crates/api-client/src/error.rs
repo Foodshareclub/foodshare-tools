@@ -92,8 +92,9 @@ impl ApiError {
                 *status >= 500 || *status == 429
             }
             Self::Timeout(_) => true,
-            Self::CircuitOpen | Self::RateLimited => false,
-            Self::Config(_)
+            Self::CircuitOpen
+            | Self::RateLimited
+            | Self::Config(_)
             | Self::MissingEnvVar(_)
             | Self::Json(_)
             | Self::InvalidUrl(_)
@@ -109,7 +110,7 @@ impl ApiError {
 
     /// Check if this is a server error (5xx)
     #[must_use]
-    pub fn is_server_error(&self) -> bool {
+    pub const fn is_server_error(&self) -> bool {
         matches!(self, Self::ApiResponse { status, .. } if *status >= 500)
     }
 }

@@ -135,15 +135,12 @@ fn code_of(body: &str) -> String {
         let mut rest = line;
         loop {
             if in_block_comment {
-                match rest.find("*/") {
-                    Some(end) => {
-                        rest = &rest[end + 2..];
-                        in_block_comment = false;
-                    }
-                    None => {
-                        rest = "";
-                        break;
-                    }
+                if let Some(end) = rest.find("*/") {
+                    rest = &rest[end + 2..];
+                    in_block_comment = false;
+                } else {
+                    rest = "";
+                    break;
                 }
             } else {
                 match rest.find("/*") {

@@ -233,7 +233,7 @@ fn apply_db_migrations() -> Result<()> {
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         eprintln!("  {} Migration failed:", "✗".red());
-        eprintln!("{}", stderr);
+        eprintln!("{stderr}");
         anyhow::bail!("Database migration failed");
     }
 
@@ -259,13 +259,13 @@ fn deploy_edge_functions() -> Result<()> {
             ])
             .current_dir(&supabase_dir)
             .output()
-            .with_context(|| format!("Failed to deploy {}", func))?;
+            .with_context(|| format!("Failed to deploy {func}"))?;
 
         if !output.status.success() {
             let stderr = String::from_utf8_lossy(&output.stderr);
             eprintln!("  {} Failed to deploy {}:", "✗".red(), func);
-            eprintln!("{}", stderr);
-            anyhow::bail!("Failed to deploy {}", func);
+            eprintln!("{stderr}");
+            anyhow::bail!("Failed to deploy {func}");
         }
 
         println!("    {} {} deployed", "✓".green(), func);
@@ -285,8 +285,8 @@ async fn test_deployment() -> Result<()> {
     // Test localization endpoint
     println!("  Testing /localization...");
     let resp = client
-        .get(format!("{}/functions/v1/localization", base_url))
-        .header("Authorization", format!("Bearer {}", service_key))
+        .get(format!("{base_url}/functions/v1/localization"))
+        .header("Authorization", format!("Bearer {service_key}"))
         .send()
         .await
         .context("Failed to connect to localization endpoint")?;
@@ -304,8 +304,8 @@ async fn test_deployment() -> Result<()> {
     // Test BFF endpoint
     println!("  Testing /bff...");
     let resp = client
-        .get(format!("{}/functions/v1/bff", base_url))
-        .header("Authorization", format!("Bearer {}", service_key))
+        .get(format!("{base_url}/functions/v1/bff"))
+        .header("Authorization", format!("Bearer {service_key}"))
         .send()
         .await
         .context("Failed to connect to BFF endpoint")?;

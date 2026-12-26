@@ -37,8 +37,10 @@ use crate::push::{Cursor, normalize_value};
 #[derive(Debug, Error)]
 pub enum StatusError {
     #[error(transparent)]
+    /// The kanban call failed.
     Kanban(#[from] KanbanError),
     #[error(transparent)]
+    /// The GitHub call failed.
     GitHub(#[from] GitHubError),
     /// The stateless link resolution reports via `anyhow`.
     #[error(transparent)]
@@ -46,7 +48,7 @@ pub enum StatusError {
 }
 
 /// One row of the drift table.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct StatusRow {
     /// Card id, or `-` for orphan issues.
     pub task: String,
@@ -75,20 +77,22 @@ pub struct StatusRow {
 }
 
 impl StatusRow {
-    fn finish(mut self) -> Self {
+    const fn finish(mut self) -> Self {
         self.clean = self.drift.is_empty();
         self
     }
 
     /// Whether the pair is in sync.
-    pub fn ok(&self) -> bool {
+    #[must_use]
+    pub const fn ok(&self) -> bool {
         self.clean
     }
 }
 
 /// The drift table.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StatusReport {
+    /// Data structure.
     pub rows: Vec<StatusRow>,
     /// True when every row is clean.
     pub clean: bool,
@@ -109,7 +113,7 @@ impl StatusReport {
             "pr",
             "drift",
         ];
-        let mut rows: Vec<Vec<String>> = vec![header.iter().map(|h| h.to_string()).collect()];
+        let mut rows: Vec<Vec<String>> = vec![header.iter().map(ToString::to_string).collect()];
         for row in &self.rows {
             let cells = [
                 &row.task,
@@ -150,6 +154,10 @@ impl StatusReport {
 }
 
 /// Run the read-only drift scan.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn run_status(
     kb: &mut impl Kanban,
     gh: &mut impl GitHub,
@@ -192,7 +200,7 @@ pub async fn run_status(
                 status_field: "-".into(),
                 assignee_field: "-".into(),
                 phase_field: "-".into(),
-                milestone: iss.milestone.clone().unwrap_or_else(|| "-".into()),
+                milestone: iss.milestone.unwrap_or_else(|| "-".into()),
                 pr: "-".into(),
                 drift: vec!["orphan".into()],
                 clean: false,
@@ -204,6 +212,7 @@ pub async fn run_status(
     Ok(StatusReport { rows, clean })
 }
 
+#[allow(clippy::too_many_lines)]
 async fn card_row(
     view: &CardView,
     gh: &mut impl GitHub,
@@ -269,10 +278,7 @@ async fn card_row(
 
     // Closed issue, open card: the sanctioned gesture push will honor.
     if issue.state == "closed"
-        && !matches!(
-            card.status_enum(),
-            Some(Status::Done) | Some(Status::Archived)
-        )
+        && !matches!(card.status_enum(), Some(Status::Done | Status::Archived))
     {
         drift.push("closed-but-not-done".into());
     }
@@ -293,8 +299,7 @@ async fn card_row(
     let text = card
         .completion_contract
         .as_deref()
-        .map(|c| format!("{c}\n{}", card.body))
-        .unwrap_or_else(|| card.body.clone());
+        .map_or_else(|| card.body.clone(), |c| format!("{c}\n{}", card.body));
     if let Some((owner, repo, number)) = extract_pr_url(&text)
         && owner == cfg.org
         && cfg.repo(&repo).is_some()
@@ -385,9 +390,9 @@ async fn read_project_fields(
             continue;
         };
         match field_name {
-            "Status" => status_field = raw.clone(),
-            "Assignee" => assignee_field = raw.clone(),
-            _ => phase_field = raw.clone(),
+            "Status" => status_field.clone_from(&raw),
+            "Assignee" => assignee_field.clone_from(&raw),
+            _ => phase_field.clone_from(&raw),
         }
         if let Some(last) = cursor.written(&issue_key, field_name)
             && normalize_value(field_name, &raw, proj) != last

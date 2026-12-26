@@ -28,12 +28,18 @@ permissions:
 env:
   OSV_SCANNER_VERSION: "2.7.1"
 
+concurrency:
+  # Idempotent probe/scan: a newer run supersedes an older one still in flight.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   osv-provenance:
     name: OSV scan + provenance
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -41,11 +47,15 @@ jobs:
         run: |
           set -euo pipefail
           base="https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}"
-          curl -sSL --retry 3 -o osv-scanner "${base}/osv-scanner_linux_amd64"
+          # Download under the exact asset name SHA256SUMS lists (sha256sum -c
+          # matches filenames), verify, then rename. chmod must precede the
+          # version check: a curl-downloaded binary is not executable by default.
+          curl -sSL --retry 3 -o osv-scanner_linux_amd64 "${base}/osv-scanner_linux_amd64"
           curl -sSL --retry 3 -o osv-scanner_SHA256SUMS "${base}/osv-scanner_SHA256SUMS"
           grep " osv-scanner_linux_amd64$" osv-scanner_SHA256SUMS | sha256sum -c -
-          ./osv-scanner --version | grep -q "${OSV_SCANNER_VERSION}"
+          mv osv-scanner_linux_amd64 osv-scanner
           chmod +x osv-scanner
+          ./osv-scanner --version | grep -q "${OSV_SCANNER_VERSION}"
 
       - name: OSV scan (fail-closed, policy-gated)
         run: |

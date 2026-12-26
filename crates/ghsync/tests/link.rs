@@ -75,7 +75,7 @@ async fn resolution_builds_bidirectional_map() {
         .cloned()
         .unwrap_or_default();
     assert_eq!(back, vec![id.clone()]);
-    assert!(map.conflict_issues().is_empty());
+    assert_eq!(map.conflict_issues(), [] as [(LinkedIssue, Vec<String>); 0]);
 }
 
 #[tokio::test]
@@ -95,7 +95,7 @@ async fn unrelated_card_has_no_links() {
     )
     .await
     .unwrap();
-    assert!(map.by_card.values().all(|v| v.is_empty()));
+    assert!(map.by_card.values().all(Vec::is_empty));
     assert!(map.by_issue.is_empty());
 }
 
@@ -159,7 +159,7 @@ async fn footer_to_missing_card_is_ignored() {
     // recorded as unlinked, not attached to anything.
     let key = issue("Foodshareclub", "foodshare-app", iss.number);
     assert!(!map.by_issue.contains_key(&key));
-    assert!(map.conflict_issues().is_empty());
+    assert_eq!(map.conflict_issues(), [] as [(LinkedIssue, Vec<String>); 0]);
 }
 
 #[tokio::test]
@@ -226,7 +226,7 @@ async fn kanban_line_in_issue_comment_is_not_a_link() {
     .unwrap();
     let key = issue("Foodshareclub", "foodshare-app", iss.number);
     assert!(!map.by_issue.contains_key(&key));
-    assert!(map.by_card.get(&id).map(|v| v.is_empty()).unwrap_or(true));
+    assert!(map.by_card.get(&id).is_none_or(Vec::is_empty));
 }
 
 // ---------- card repo routing ----------
@@ -271,5 +271,5 @@ fn link_map_helpers_are_consistent() {
     let map = LinkMap { by_card, by_issue };
     assert_eq!(map.issue_for_card("t_1").map(|x| x.number), Some(1));
     assert!(map.issue_for_card("t_2").is_none());
-    assert!(map.conflict_issues().is_empty());
+    assert_eq!(map.conflict_issues(), [] as [(LinkedIssue, Vec<String>); 0]);
 }

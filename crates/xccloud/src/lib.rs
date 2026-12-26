@@ -22,9 +22,6 @@
 //! # }
 //! ```
 
-#![warn(missing_docs)]
-#![warn(clippy::all)]
-
 pub mod api;
 pub mod auth;
 pub mod diagnostics;

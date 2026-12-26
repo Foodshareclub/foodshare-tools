@@ -1,4 +1,4 @@
-//! Property-based geospatial tests for Haversine distances and PostGIS coordinates.
+//! Property-based geospatial tests for Haversine distances and `PostGIS` coordinates.
 
 use foodshare_geo::{Coordinate, haversine_distance, parse_postgis_point};
 use proptest::prelude::*;
@@ -54,7 +54,7 @@ proptest! {
         lat in -89.0f64..89.0f64,
         lon in -179.0f64..179.0f64,
     ) {
-        let val = serde_json::Value::String(format!("POINT({:.4} {:.4})", lon, lat));
+        let val = serde_json::Value::String(format!("POINT({lon:.4} {lat:.4})"));
         let parsed = parse_postgis_point(&val).expect("valid point");
         prop_assert!((parsed.latitude - lat).abs() < 1e-3);
         prop_assert!((parsed.longitude - lon).abs() < 1e-3);

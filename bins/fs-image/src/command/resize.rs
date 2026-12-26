@@ -8,13 +8,15 @@ use walkdir::WalkDir;
 
 use crate::command::shared::is_image_file;
 
+#[allow(clippy::too_many_lines)]
 /// Run the resize command.
+#[allow(clippy::too_many_arguments)]
 pub fn run(
-    path: PathBuf,
+    #[allow(clippy::needless_pass_by_value)] path: PathBuf,
     width: Option<u32>,
     height: Option<u32>,
     preset: Option<String>,
-    output: PathBuf,
+    #[allow(clippy::needless_pass_by_value)] output: PathBuf,
     recursive: bool,
     quality: u8,
     dry_run: bool,
@@ -29,8 +31,7 @@ pub fn run(
             "ipad-12.9-portrait" | "ipad129-portrait" => (2048, 2732),
             "ipad-12.9-landscape" | "ipad129-landscape" => (2732, 2048),
             _ => anyhow::bail!(
-                "Unknown preset: {}. Available: iphone-6.5-portrait, iphone-6.5-landscape, iphone-6.9-portrait, iphone-6.9-landscape, ipad-12.9-portrait, ipad-12.9-landscape",
-                preset_name
+                "Unknown preset: {preset_name}. Available: iphone-6.5-portrait, iphone-6.5-landscape, iphone-6.9-portrait, iphone-6.9-landscape, ipad-12.9-portrait, ipad-12.9-landscape"
             ),
         }
     } else if let (Some(w), Some(h)) = (width, height) {
@@ -49,13 +50,13 @@ pub fn run(
 
         walker
             .into_iter()
-            .filter_map(|e| e.ok())
+            .filter_map(Result::ok)
             .filter(|e| e.file_type().is_file())
             .filter(|e| is_image_file(e.path()))
             .map(|e| e.path().to_path_buf())
             .collect()
     } else if path.is_file() {
-        vec![path.clone()]
+        vec![path]
     } else {
         anyhow::bail!("Path does not exist: {}", path.display());
     };
@@ -66,7 +67,7 @@ pub fn run(
     }
 
     println!("Found {} image file(s)", files.len());
-    println!("Target dimensions: {}x{}", target_width, target_height);
+    println!("Target dimensions: {target_width}x{target_height}");
 
     if dry_run {
         println!("\nDry run - files that would be processed:");
@@ -127,7 +128,7 @@ pub fn run(
 
             let display_name = file_name.to_string_lossy();
             match result {
-                Ok(_) => {
+                Ok(()) => {
                     pb.set_message(format!("✓ {display_name}"));
                     Ok(file_path.clone())
                 }

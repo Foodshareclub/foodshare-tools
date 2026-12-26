@@ -13,7 +13,7 @@
 //! not installed is not an error — it just means that platform has no
 //! devices.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -32,7 +32,7 @@ pub enum Platform {
 impl Platform {
     /// The platform's short name, used in file names and labels.
     #[must_use]
-    pub fn name(self) -> &'static str {
+    pub const fn name(self) -> &'static str {
         match self {
             Self::Ios => "ios",
             Self::Android => "android",
@@ -118,7 +118,7 @@ pub fn resolve(requested: Option<&str>) -> Option<TargetDevice> {
 
 /// The reports directory for a Maestro directory.
 #[must_use]
-pub fn reports_dir(maestro_dir: &PathBuf) -> PathBuf {
+pub fn reports_dir(maestro_dir: &Path) -> PathBuf {
     maestro_dir.join("reports")
 }
 

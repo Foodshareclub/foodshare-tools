@@ -29,6 +29,10 @@ pub struct SimulatorDevice {
 }
 
 /// List available simulators
+///
+/// # Errors
+///
+/// Returns an error when the simulator command fails or cannot be spawned.
 pub fn list_devices() -> Result<Vec<SimulatorDevice>> {
     Ok(foodshare_device::simulators()?
         .into_iter()
@@ -47,26 +51,46 @@ pub fn list_devices() -> Result<Vec<SimulatorDevice>> {
 }
 
 /// Boot a simulator by name or UDID
+///
+/// # Errors
+///
+/// Returns an error when the simulator command fails or cannot be spawned.
 pub fn boot(device: &str) -> Result<CommandResult> {
     boot_simulator(device)
 }
 
 /// Shutdown a simulator
+///
+/// # Errors
+///
+/// Returns an error when the simulator command fails or cannot be spawned.
 pub fn shutdown(device: &str) -> Result<CommandResult> {
     shutdown_simulator(device)
 }
 
 /// Shutdown all simulators
+///
+/// # Errors
+///
+/// Returns an error when the simulator command fails or cannot be spawned.
 pub fn shutdown_all() -> Result<CommandResult> {
     shutdown_all_simulators()
 }
 
 /// Erase a simulator (reset to clean state)
+///
+/// # Errors
+///
+/// Returns an error when the simulator command fails or cannot be spawned.
 pub fn erase(device: &str) -> Result<CommandResult> {
     erase_simulator(device)
 }
 
 /// Get booted device UDID
+///
+/// # Errors
+///
+/// Returns an error when the simulator command fails or cannot be spawned.
 pub fn get_booted_device() -> Result<Option<String>> {
     booted_simulator_id()
 }

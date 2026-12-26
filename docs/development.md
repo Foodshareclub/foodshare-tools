@@ -37,14 +37,14 @@ cargo test -p foodshare-core         # Single crate
 cargo test -- --nocapture            # Show output
 
 # Lint
-cargo clippy --workspace --all-targets -- -D clippy::correctness -D clippy::suspicious
+cargo clippy --workspace --all-targets -- -D warnings
 
 # Format
 cargo fmt --all                      # Format code
 cargo fmt --all -- --check           # Check formatting
 
 # Documentation
-cargo doc --workspace --no-deps      # Generate docs
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps  # Generate docs
 cargo doc --open                     # Open in browser
 ```
 
@@ -69,7 +69,14 @@ license.workspace = true
 foodshare-core.workspace = true
 ```
 
-3. Add to workspace in root `Cargo.toml`:
+3. Inherit the workspace lints in your new `Cargo.toml`:
+
+```toml
+[lints]
+workspace = true
+```
+
+4. Add to workspace in root `Cargo.toml`:
 
 ```toml
 [workspace]
@@ -218,7 +225,7 @@ pub enum MyError {
 ## Pull Request Checklist
 
 - [ ] Tests pass: `cargo test --workspace`
-- [ ] Clippy clean: `cargo clippy --workspace --all-targets -- -D clippy::correctness -D clippy::suspicious`
+- [ ] Clippy clean: `cargo clippy --workspace --all-targets -- -D warnings`
 - [ ] Formatted: `cargo fmt --all`
 - [ ] Documentation updated
 - [ ] The CLI reference regenerated: `bun scripts/generate-cli-reference.ts`

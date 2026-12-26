@@ -23,10 +23,12 @@ pub struct Cli {
     pub config: PathBuf,
 
     #[command(subcommand)]
+    /// Data structure.
     pub command: Command,
 }
 
 #[derive(Subcommand, Debug)]
+/// CLI subcommand accepted by `ghsync`.
 pub enum Command {
     /// Verify the token and idempotently provision the org (labels, project, fields, milestones, views).
     Setup,
@@ -52,12 +54,14 @@ pub enum Command {
 
 impl Cli {
     /// The config path with a leading `~/` resolved against `$HOME`.
+    #[must_use]
     pub fn config_path(&self) -> PathBuf {
         expand_tilde(&self.config)
     }
 }
 
 /// Replace a leading `~/` with `$HOME`; pass the path through otherwise.
+#[must_use]
 pub fn expand_tilde(path: &Path) -> PathBuf {
     let s = path.to_string_lossy();
     if let Some(rest) = s.strip_prefix("~/")
@@ -72,6 +76,10 @@ pub fn expand_tilde(path: &Path) -> PathBuf {
 ///
 /// `--help` and `--version` are successful invocations: they print and
 /// exit 0, not an error.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub fn parse(args: &[String]) -> Result<Cli> {
     Cli::try_parse_from(args).map_err(|e| {
         if matches!(
@@ -85,7 +93,12 @@ pub fn parse(args: &[String]) -> Result<Cli> {
     })
 }
 
+#[allow(clippy::too_many_lines)]
 /// Run the parsed command to completion.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn run(args: Vec<String>) -> Result<()> {
     let cli = parse(&args)?;
     match cli.command {
@@ -309,7 +322,7 @@ mod tests {
     use super::*;
 
     fn argv(parts: &[&str]) -> Vec<String> {
-        parts.iter().map(|s| s.to_string()).collect()
+        parts.iter().map(ToString::to_string).collect()
     }
 
     #[test]

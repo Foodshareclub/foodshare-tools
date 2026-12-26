@@ -1,6 +1,6 @@
 //! Audit: persistent operation history.
 //!
-//! OperationHistory records hook operations for auditing and rollback.
+//! `OperationHistory` records hook operations for auditing and rollback.
 
 use chrono::{DateTime, Utc};
 use foodshare_core::error::Result;
@@ -64,6 +64,10 @@ pub struct OperationHistory {
 
 impl OperationHistory {
     /// Initialize the operation history manager with a data directory
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn new(data_dir: &Path) -> Result<Self> {
         let history_file = data_dir.join("operation-history.json");
         fs::create_dir_all(data_dir)?;
@@ -71,6 +75,10 @@ impl OperationHistory {
     }
 
     /// Record an operation
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn record(&self, record: OperationRecord) -> Result<()> {
         let mut history = self.load()?;
         history.push(record);
@@ -89,6 +97,10 @@ impl OperationHistory {
     }
 
     /// Load operation history
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn load(&self) -> Result<Vec<OperationRecord>> {
         if self.history_file.exists() {
             let content = fs::read_to_string(&self.history_file)?;
@@ -99,6 +111,10 @@ impl OperationHistory {
     }
 
     /// Get recent operations
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the repository state cannot be read or the operation fails.
     pub fn recent(&self, count: usize) -> Result<Vec<OperationRecord>> {
         let history = self.load()?;
         Ok(history.into_iter().rev().take(count).collect())

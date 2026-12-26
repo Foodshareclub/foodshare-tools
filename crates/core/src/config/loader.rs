@@ -20,8 +20,23 @@ pub struct Config {
     pub unknown_keys: Vec<String>,
 }
 
+impl Default for Config {
+    /// Defaults only, with no file read.
+    fn default() -> Self {
+        Self {
+            schema: ConfigSchema::default(),
+            path: None,
+            unknown_keys: Vec::new(),
+        }
+    }
+}
+
 impl Config {
     /// Load configuration from a file path or use defaults
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the configuration file cannot be read or parsed.
     pub fn load(path: Option<&str>) -> Result<Self> {
         let config_path = path.map(String::from).or_else(find_config_file);
 
@@ -36,16 +51,6 @@ impl Config {
             path: config_path,
             unknown_keys,
         })
-    }
-
-    /// Load with defaults only (no file)
-    #[must_use]
-    pub fn default() -> Self {
-        Self {
-            schema: ConfigSchema::default(),
-            path: None,
-            unknown_keys: Vec::new(),
-        }
     }
 
     /// The report of the keys this build did not implement.
@@ -64,7 +69,8 @@ impl Config {
             self.unknown_keys.len()
         );
         for key in &self.unknown_keys {
-            report.push_str(&format!("\n  {key}"));
+            report.push_str("\n  ");
+            report.push_str(key);
         }
         report
     }
