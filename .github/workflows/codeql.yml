@@ -11,9 +11,9 @@
 #
 name: "CodeQL Advanced"
 
+# CodeQL costs ~8 runner-minutes per push on top of the CI matrix. PR checks and
+# the weekly schedule give the same coverage without a run on every main push.
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
   schedule:

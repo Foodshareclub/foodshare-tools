@@ -1,12 +1,28 @@
 name: CI
 
+# Actions minutes are a scarce estate resource: the org has 2,000 included
+# minutes per month, and one full matrix run costs ~40 runner-minutes (Coverage
+# 12, Test 10, the two cross-builds 8.5, docs 3.6, audit 3.3). Triggers are
+# therefore kept lean: pushes and PRs only, docs-only changes skipped, and the
+# nightly full matrix reduced to a weekly safety net (pushes already run the
+# full matrix far more often than daily).
 on:
   push:
     branches: [main, develop]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
   schedule:
-    - cron: "0 6 * * *"
+    # Weekly (Monday 06:00 UTC) instead of nightly: keeps a drift check without
+    # spending ~1,200 minutes a month on runs no commit asked for.
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: read
