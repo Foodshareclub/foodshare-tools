@@ -1068,7 +1068,7 @@ Arguments:
 
 Options:
   -w, --width <WIDTH>      Target width in pixels
-  -h, --height <HEIGHT>    Target height in pixels
+  -H, --height <HEIGHT>    Target height in pixels
   -p, --preset <PRESET>    Preset dimensions (e.g., "iphone-6.5-portrait" for 1242x2688)
   -o, --output <OUTPUT>    Output directory (required)
   -r, --recursive          Process directory recursively
