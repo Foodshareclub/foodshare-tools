@@ -7,9 +7,9 @@
 //! - Network connectivity (optional)
 //!
 //! Layout:
-//! - [`types`] — [`HealthStatus`], [`CheckResult`] and [`HealthReport`].
-//! - [`checks`] — the [`HealthCheck`] trait and its concrete impls.
-//! - [`checker`] — the [`HealthChecker`] (configurable collection + run loop).
+//! - `types` — [`HealthStatus`], [`CheckResult`] and [`HealthReport`].
+//! - `checks` — the [`HealthCheck`] trait and its concrete impls.
+//! - `checker` — the [`HealthChecker`] (configurable collection + run loop).
 //!
 //! This file is the facade: it re-exports everything the old single-module
 //! file exposed so `crate::health::{...}` keeps working unchanged.

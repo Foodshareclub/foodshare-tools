@@ -7,10 +7,10 @@
 //! - Serializable error reports
 //!
 //! Layout:
-//! - [`code`] — the [`ErrorCode`] enum, its numeric codes and categories.
-//! - [`error`] — the [`Error`] type and its impls.
+//! - `code` — the [`ErrorCode`] enum, its numeric codes and categories.
+//! - `error` — the [`Error`] type and its impls.
 //! - [`exit_codes`] — the process exit codes a CLI maps errors onto.
-//! - [`report`] — the serializable [`ErrorReport`], the [`Result`] alias,
+//! - `report` — the serializable [`ErrorReport`], the [`Result`] alias,
 //!   the `exit_code_of` helper, the `From` impls and the `ResultExt` trait.
 //!
 //! This file is the facade: it re-exports everything the old single-module

@@ -135,7 +135,7 @@ pub struct GroupReference {
     pub path: Option<String>,
     /// List of IDs for children (files or sub-groups)
     pub children: Vec<String>,
-    /// Source tree reference (usually <group>)
+    /// Source tree reference (usually `<group>`)
     pub source_tree: String,
 }
 

@@ -150,7 +150,7 @@ pub fn scan_files_with_stats(
 /// credential convention: a line that declares itself
 /// fake/dummy/example/placeholder/redacted is a fixture, not a leak.
 /// Fixture paths (the secret-scanner crate's own test files and
-/// pattern-definition modules, see [`super::fixtures`]) are skipped
+/// pattern-definition modules, see `super::fixtures`) are skipped
 /// wholesale; every other file is scanned as before, minus fixture-marked
 /// lines.
 ///

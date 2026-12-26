@@ -5,14 +5,16 @@
 //! live in `foodshare-maestro`.
 //!
 //! Usage:
-//!   fs-maestro syntax            # check every flow in the suite
-//!   fs-maestro smoke             # run the flows tagged `smoke`
-//!   fs-maestro test              # run the whole suite
-//!   fs-maestro flow <file>       # run one flow
-//!   fs-maestro report [format]   # run the suite and write a report
-//!   fs-maestro hierarchy         # dump the UI hierarchy
-//!   fs-maestro matrix [tag]      # run the suite on every device at once
-//!   fs-maestro check             # show the target device
+//! ```text
+//! fs-maestro syntax            # check every flow in the suite
+//! fs-maestro smoke             # run the flows tagged `smoke`
+//! fs-maestro test              # run the whole suite
+//! fs-maestro flow <file>       # run one flow
+//! fs-maestro report [format]   # run the suite and write a report
+//! fs-maestro hierarchy         # dump the UI hierarchy
+//! fs-maestro matrix [tag]      # run the suite on every device at once
+//! fs-maestro check             # show the target device
+//! ```
 
 use std::path::{Path, PathBuf};
 

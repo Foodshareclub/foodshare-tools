@@ -3,12 +3,14 @@
 //! Replaces the Bun script that used to drive the App Store Connect API.
 //!
 //! Usage:
-//!   fs-xccloud status              # the recent build runs
-//!   fs-xccloud start [workflowId]   # queue a build and watch it
-//!   fs-xccloud watch [buildId]      # watch a build
-//!   fs-xccloud logs [buildId]       # the actions, issues and artefacts
-//!   fs-xccloud jwt                  # print a signed token
-//!   fs-xccloud local                # the local build summaries
+//! ```text
+//! fs-xccloud status              # the recent build runs
+//! fs-xccloud start [workflowId]  # queue a build and watch it
+//! fs-xccloud watch [buildId]     # watch a build
+//! fs-xccloud logs [buildId]      # the actions, issues and artefacts
+//! fs-xccloud jwt                 # print a signed token
+//! fs-xccloud local               # the local build summaries
+//! ```
 
 use std::path::PathBuf;
 use std::time::Duration;

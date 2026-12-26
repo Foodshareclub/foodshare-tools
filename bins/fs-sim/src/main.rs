@@ -4,12 +4,14 @@
 //! takes a screenshot, and runs the Maestro suite when asked.
 //!
 //! Usage:
-//!   fs-sim                 # boot, build, install, launch, screenshot
-//!   fs-sim --smoke         # and run the flows tagged `smoke`
-//!   fs-sim --test          # and run the whole Maestro suite
-//!   fs-sim --no-build      # reuse the existing app bundle
-//!   fs-sim --clean         # clean the artefacts first
-//!   fs-sim --device=<udid> # use a specific simulator
+//! ```text
+//! fs-sim                 # boot, build, install, launch, screenshot
+//! fs-sim --smoke         # and run the flows tagged `smoke`
+//! fs-sim --test          # and run the whole Maestro suite
+//! fs-sim --no-build      # reuse the existing app bundle
+//! fs-sim --clean         # clean the artefacts first
+//! fs-sim --device=<udid> # use a specific simulator
+//! ```
 
 use std::path::PathBuf;
 

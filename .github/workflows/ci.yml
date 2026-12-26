@@ -356,7 +356,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      # Intra-doc link and HTML warnings are errors so the published docs
+      # cannot regress into broken links.
       - run: cargo doc --workspace --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
 
       # The CLI reference is generated from the binaries' own help, so it
       # cannot describe a command that does not exist. This fails when it

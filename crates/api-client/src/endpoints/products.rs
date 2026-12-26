@@ -91,7 +91,7 @@ impl ProductsApi {
 
     /// Get a single product by ID
     ///
-    /// GET /api-v1-products?id=<id>
+    /// `GET /api-v1-products?id=<id>`
     ///
     /// # Errors
     ///
@@ -114,7 +114,7 @@ impl ProductsApi {
 
     /// Update an existing product
     ///
-    /// PUT /api-v1-products?id=<id>
+    /// `PUT /api-v1-products?id=<id>`
     ///
     /// # Errors
     ///
@@ -132,7 +132,7 @@ impl ProductsApi {
 
     /// Delete a product
     ///
-    /// DELETE /api-v1-products?id=<id>
+    /// `DELETE /api-v1-products?id=<id>`
     ///
     /// # Errors
     ///

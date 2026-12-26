@@ -1,6 +1,6 @@
 //! Prometheus rendering.
 //!
-//! The registry itself lives in [`crate::metrics`]. This module renders
+//! The registry itself lives in `crate::metrics`. This module renders
 //! it, and is what an HTTP handler serves on `/metrics`.
 //!
 //! The crate does not open a port. A service that wants to expose metrics
