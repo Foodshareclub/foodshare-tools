@@ -10,6 +10,9 @@ description = "CLI for Foodshare App development"
 [[bin]]
 name = "fs-app"
 path = "src/main.rs"
+# The library docs live in crates/app (`fs_app`); documenting this bin too
+# would collide on the same output file name.
+doc = false
 
 [dependencies]
 foodshare-core.workspace = true

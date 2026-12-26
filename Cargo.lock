@@ -1325,7 +1325,6 @@ version = "1.4.0"
 dependencies = [
  "criterion",
  "proptest",
- "rayon",
  "serde",
  "serde-wasm-bindgen",
  "thiserror 2.0.21",

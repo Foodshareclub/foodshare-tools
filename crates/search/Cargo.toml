@@ -19,15 +19,13 @@ serde = { workspace = true }
 # WASM dependencies (feature-gated)
 wasm-bindgen = { workspace = true, optional = true }
 serde-wasm-bindgen = { workspace = true, optional = true }
-rayon = { workspace = true, optional = true }
 
 [dev-dependencies]
 proptest = { workspace = true }
 criterion = { workspace = true }
 
 [features]
-default = ["parallel"]
-parallel = ["rayon"]
+default = []
 wasm = ["wasm-bindgen", "serde-wasm-bindgen"]
 
 [[bench]]
