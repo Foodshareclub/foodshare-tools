@@ -9,6 +9,9 @@ use std::sync::Arc;
 use super::config::ScannerConfig;
 use super::types::{CompiledPattern, Finding, PatternCategory, PatternDef, Severity};
 
+/// Callback invoked for every finding as it is discovered.
+pub(super) type FindingCallback = Arc<dyn Fn(&Finding) + Send + Sync>;
+
 /// Enterprise-grade secret scanner with fluent API.
 ///
 /// # Example
@@ -27,7 +30,7 @@ use super::types::{CompiledPattern, Finding, PatternCategory, PatternDef, Severi
 pub struct SecretScanner {
     config: ScannerConfig,
     custom_compiled: Vec<Arc<CompiledPattern>>,
-    on_finding: Option<Arc<dyn Fn(&Finding) + Send + Sync>>,
+    on_finding: Option<FindingCallback>,
     /// Skip lines that declare fixture status; see `exclude_fixture_lines`.
     skip_fixture_lines: bool,
 }
@@ -76,7 +79,7 @@ impl SecretScanner {
 
     /// Set minimum severity to report.
     #[must_use]
-    pub fn min_severity(mut self, severity: Severity) -> Self {
+    pub const fn min_severity(mut self, severity: Severity) -> Self {
         self.config.min_severity = Some(severity);
         self
     }
@@ -96,7 +99,7 @@ impl SecretScanner {
     }
 
     /// Skip lines that carry an estate fixture marker (the marker scope
-    /// of the hook's fixture exclusions, t_e8d89df3).
+    /// of the hook's fixture exclusions, `t_e8d89df3`).
     ///
     /// The markers are `fixtures::FIXTURE_LINE_MARKERS`: fake, dummy,
     /// example, placeholder, redacted, matched case-insensitively. A
@@ -108,7 +111,7 @@ impl SecretScanner {
     /// example keys they assert on. The hook path enables this via
     /// `legacy::scan_files_with_fixture_exclusions`.
     #[must_use]
-    pub fn exclude_fixture_lines(mut self) -> Self {
+    pub const fn exclude_fixture_lines(mut self) -> Self {
         self.skip_fixture_lines = true;
         self
     }
@@ -167,14 +170,14 @@ impl SecretScanner {
 
     /// Enable entropy-based detection.
     #[must_use]
-    pub fn with_entropy_detection(mut self) -> Self {
+    pub const fn with_entropy_detection(mut self) -> Self {
         self.config.enable_entropy = true;
         self
     }
 
     /// Set entropy threshold.
     #[must_use]
-    pub fn entropy_threshold(mut self, threshold: f64) -> Self {
+    pub const fn entropy_threshold(mut self, threshold: f64) -> Self {
         self.config.entropy_threshold = threshold;
         self
     }
@@ -191,7 +194,7 @@ impl SecretScanner {
 
     /// Get the current configuration.
     #[must_use]
-    pub fn config(&self) -> &ScannerConfig {
+    pub const fn config(&self) -> &ScannerConfig {
         &self.config
     }
 }

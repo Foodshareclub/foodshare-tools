@@ -18,9 +18,6 @@ anyhow.workspace = true
 clap.workspace = true
 tokio.workspace = true
 tracing.workspace = true
-indicatif.workspace = true
-owo-colors.workspace = true
-console.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 chrono.workspace = true
@@ -29,3 +26,6 @@ chrono.workspace = true
 assert_cmd.workspace = true
 predicates.workspace = true
 tempfile.workspace = true
+
+[lints]
+workspace = true

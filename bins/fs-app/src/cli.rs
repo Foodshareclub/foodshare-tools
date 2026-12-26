@@ -230,7 +230,7 @@ pub enum Commands {
     /// Build Swift for Android
     #[command(name = "swift-build")]
     SwiftBuild {
-        /// Target: arm64, x86_64, all
+        /// Target: arm64, `x86_64`, all
         #[arg(long, default_value = "arm64")]
         target: String,
         /// Configuration: debug, release
@@ -245,7 +245,7 @@ pub enum Commands {
         action: String,
     },
 
-    /// Build FoodshareCore Swift library for Android
+    /// Build `FoodshareCore` Swift library for Android
     #[command(name = "swift-core")]
     SwiftCore {
         #[command(subcommand)]

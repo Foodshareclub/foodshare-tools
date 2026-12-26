@@ -90,7 +90,7 @@ async fn unknown_live_field_id_fails_loud_instead_of_creating_a_ghost() {
         .filter(|q| q.starts_with("mutation"))
         .collect();
     assert!(creates.is_empty(), "unexpected mutations: {creates:?}");
-    assert!(gh.created_labels.is_empty());
+    assert_eq!(gh.created_labels, [] as [(String, String); 0]);
     assert_eq!(gh.milestones["foodshare-tools"].len(), 1);
     let _ = &cfg_path;
 }

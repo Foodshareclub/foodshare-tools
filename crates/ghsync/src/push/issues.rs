@@ -31,7 +31,13 @@ pub const REOPEN_REASON: &str = "issue reopened on GitHub (ghsync)";
 /// The note comment posted when a stripped footer is re-appended.
 pub const FOOTER_NOTE: &str = "ghsync: re-appended kanban footer";
 
+#[allow(clippy::missing_panics_doc)]
+#[allow(clippy::too_many_lines)]
 /// Run one push over the given card views. See the module docs.
+///
+/// # Errors
+///
+/// Returns an error when a GitHub request fails or the response cannot be decoded.
 pub async fn push_issues(
     kb: &mut impl Kanban,
     gh: &mut impl GitHub,
@@ -49,19 +55,16 @@ pub async fn push_issues(
 
     for view in sorted {
         let card = &view.card;
-        let status = match Status::from_kanban(&card.status) {
-            Some(s) => s,
-            None => {
-                report
-                    .skipped
-                    .push((card.id.clone(), "unknown-status".into()));
-                report.drift.push(Drift {
-                    card: card.id.clone(),
-                    kind: "unknown-status".into(),
-                    detail: card.status.clone(),
-                });
-                continue;
-            }
+        let Some(status) = Status::from_kanban(&card.status) else {
+            report
+                .skipped
+                .push((card.id.clone(), "unknown-status".into()));
+            report.drift.push(Drift {
+                card: card.id.clone(),
+                kind: "unknown-status".into(),
+                detail: card.status.clone(),
+            });
+            continue;
         };
         if status == Status::Archived {
             report.skipped.push((card.id.clone(), "archived".into()));
@@ -128,19 +131,16 @@ pub async fn push_issues(
                     });
                     continue;
                 };
-                let issue = match gh.get_issue(&linked.repo, linked.number).await {
-                    Ok(i) => i,
-                    Err(_) => {
-                        report
-                            .skipped
-                            .push((card.id.clone(), "issue-missing".into()));
-                        report.drift.push(Drift {
-                            card: card.id.clone(),
-                            kind: "issue-missing".into(),
-                            detail: linked.key(),
-                        });
-                        continue;
-                    }
+                let Ok(issue) = gh.get_issue(&linked.repo, linked.number).await else {
+                    report
+                        .skipped
+                        .push((card.id.clone(), "issue-missing".into()));
+                    report.drift.push(Drift {
+                        card: card.id.clone(),
+                        kind: "issue-missing".into(),
+                        detail: linked.key(),
+                    });
+                    continue;
                 };
 
                 // 1. The footer must live in the body.

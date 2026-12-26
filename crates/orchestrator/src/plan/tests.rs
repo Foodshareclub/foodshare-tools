@@ -102,11 +102,7 @@ fn test_quick_leaves_out_the_wasm_domain() {
             ..Options::default()
         },
     );
-    let covered: Vec<DomainKind> = plan
-        .phases
-        .iter()
-        .flat_map(|phase| phase.domains())
-        .collect();
+    let covered: Vec<DomainKind> = plan.phases.iter().flat_map(Phase::domains).collect();
     assert!(!covered.contains(&DomainKind::Wasm));
     assert!(covered.contains(&DomainKind::Rust));
     assert!(covered.contains(&DomainKind::Web));
@@ -189,8 +185,8 @@ fn test_a_configuration_file_is_read() {
 fn test_a_missing_configuration_file_is_the_built_in_plan() {
     let dir = tempfile::tempdir().expect("temp dir");
     let config = PlanConfig::load(dir.path()).expect("loaded");
-    assert!(config.skip.is_empty());
-    assert!(config.domain.is_empty());
+    assert_eq!(config.skip.len(), 0);
+    assert_eq!(config.domain.len(), 0);
 }
 #[test]
 fn test_a_broken_configuration_file_is_an_error() {

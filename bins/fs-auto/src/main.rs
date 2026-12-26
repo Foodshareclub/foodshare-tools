@@ -1,4 +1,4 @@
-//! fs-auto — FoodShare headless auto-orchestrator
+//! fs-auto — `FoodShare` headless auto-orchestrator
 //!
 //! Run-until-green, build, auto-close & clean.
 //!
@@ -17,6 +17,7 @@ use foodshare_orchestrator::{Options, Orchestrator, Workspace, disk};
     about = "FoodShare auto — run until green, build, close & clean",
     version
 )]
+#[allow(clippy::struct_excessive_bools)]
 struct Cli {
     /// Keep the build artefacts after a successful run.
     #[arg(long)]
@@ -102,11 +103,11 @@ async fn main() -> Result<()> {
     }
     println!("==========================================\n");
 
-    if !cli.keep {
+    if cli.keep {
+        println!("📦 Keeping artifacts (--keep)");
+    } else {
         let removed = disk::clean_artifacts(&root);
         println!("✨ Auto-closed & cleaned — repo neat ({removed:?})");
-    } else {
-        println!("📦 Keeping artifacts (--keep)");
     }
 
     if !outcome.success {

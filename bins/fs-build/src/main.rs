@@ -15,6 +15,14 @@
 //!   fs-build kotlin           # the Kotlin unit tests
 //!   fs-build bridge           # the Skip bridge tests
 //!   fs-build test             # every test suite
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use std::path::PathBuf;
 
@@ -31,6 +39,7 @@ use fs_app::build::{self, Configuration, Layout, Variant};
     version,
     about = "FoodShare cross-platform build engine"
 )]
+#[allow(clippy::struct_excessive_bools)]
 struct Cli {
     /// The app repository. Defaults to the directory that holds
     /// `foodshare-app`.
@@ -100,6 +109,7 @@ enum Action {
     Build,
 }
 
+#[allow(clippy::too_many_lines)]
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();

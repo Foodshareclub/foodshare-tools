@@ -5,7 +5,7 @@
 //! documentation example keys, truncated tokens, placeholder values. The
 //! built-in patterns match them, and the pre-commit hook refused a
 //! formatting-only commit over them: 23 findings, every one a fixture
-//! (t_e8d89df3).
+//! (`t_e8d89df3`).
 //!
 //! The hook chain's shell fallback already skipped pattern-definition
 //! files (`case "$f" in *.yml|*.yaml) continue`: they "contain pattern

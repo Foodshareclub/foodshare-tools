@@ -1,9 +1,9 @@
 //! Update translations commands
 //!
 //! Replaces the shell scripts:
-//! - fill_missing_translations.sh
-//! - update_translations.sh
-//! - update_ios_translations.sh
+//! - `fill_missing_translations.sh`
+//! - `update_translations.sh`
+//! - `update_ios_translations.sh`
 //!
 //! Split out of the original 521-line `update.rs` into a `update/`
 //! directory (no behavior change):
@@ -37,7 +37,7 @@ pub async fn run_from_file(locale: &str, file_path: &str, format: &str) -> Resul
     // Load translations from file
     let path = Path::new(file_path);
     if !path.exists() {
-        anyhow::bail!("Translation file not found: {}", file_path);
+        anyhow::bail!("Translation file not found: {file_path}");
     }
 
     println!("Locale: {}", locale.cyan());
@@ -45,14 +45,14 @@ pub async fn run_from_file(locale: &str, file_path: &str, format: &str) -> Resul
     println!();
 
     let content =
-        std::fs::read_to_string(path).with_context(|| format!("Failed to read {}", file_path))?;
+        std::fs::read_to_string(path).with_context(|| format!("Failed to read {file_path}"))?;
 
     let translations: serde_json::Value = serde_json::from_str(&content)
-        .with_context(|| format!("Failed to parse JSON from {}", file_path))?;
+        .with_context(|| format!("Failed to parse JSON from {file_path}"))?;
 
     // Count keys
     let key_count = count_keys(&translations);
-    println!("Keys to update: {}", key_count);
+    println!("Keys to update: {key_count}");
     println!();
 
     // Send to API
@@ -65,15 +65,15 @@ pub async fn run_from_file(locale: &str, file_path: &str, format: &str) -> Resul
             locale.green().bold()
         );
         if let Some(added) = result.added {
-            println!("   Added: {} keys", added);
+            println!("   Added: {added} keys");
         }
         if let Some(total) = result.total {
-            println!("   Total: {} keys", total);
+            println!("   Total: {total} keys");
         }
     } else {
         println!("{} {} failed:", "✗".red(), locale.red().bold());
         if let Some(err) = result.error {
-            println!("   {}", err);
+            println!("   {err}");
         }
     }
 
@@ -124,13 +124,12 @@ pub async fn run_preset(locale: &str, format: &str) -> Result<()> {
     println!();
 
     let translations = get_preset_translations(locale).context(format!(
-        "No preset translations available for locale: {}",
-        locale
+        "No preset translations available for locale: {locale}"
     ))?;
 
     // Count keys
     let key_count = count_keys(&translations);
-    println!("Keys to update: {}", key_count);
+    println!("Keys to update: {key_count}");
     println!();
 
     // Send to API
@@ -143,12 +142,12 @@ pub async fn run_preset(locale: &str, format: &str) -> Result<()> {
             locale.green().bold()
         );
         if let Some(added) = result.added {
-            println!("   Added: {} keys", added);
+            println!("   Added: {added} keys");
         }
     } else {
         println!("{} {} failed:", "✗".red(), locale.red().bold());
         if let Some(err) = result.error {
-            println!("   {}", err);
+            println!("   {err}");
         }
     }
 
@@ -187,6 +186,7 @@ async fn run_preset_json(locale: &str) -> Result<()> {
 /// Run the update command for multiple locales from inline data
 pub async fn _run_batch(locales: &[String], format: &str) -> Result<()> {
     if format == "json" {
+        #[allow(clippy::used_underscore_items)]
         return _run_batch_json(locales).await;
     }
 

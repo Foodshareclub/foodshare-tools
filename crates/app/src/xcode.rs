@@ -10,11 +10,16 @@ use std::path::Path;
 use std::time::Duration;
 
 /// Check if xcodebuild is available
+#[must_use]
 pub fn is_xcode_available() -> bool {
     command_exists("xcodebuild")
 }
 
 /// Get Xcode version
+///
+/// # Errors
+///
+/// Returns an error when the Xcode command fails or its output cannot be parsed.
 pub fn xcode_version() -> Result<String> {
     let result = run_command("xcodebuild", &["-version"])?;
     Ok(result
@@ -26,6 +31,10 @@ pub fn xcode_version() -> Result<String> {
 }
 
 /// Build an Xcode project
+///
+/// # Errors
+///
+/// Returns an error when the Xcode command fails or its output cannot be parsed.
 pub fn build(
     scheme: &str,
     configuration: &str,
@@ -39,6 +48,10 @@ pub fn build(
 ///
 /// A build that hangs is a worse failure than a build that fails: the
 /// caller waits forever and learns nothing.
+///
+/// # Errors
+///
+/// Returns an error when the Xcode command fails or its output cannot be parsed.
 pub fn build_with_timeout(
     scheme: &str,
     configuration: &str,
@@ -64,11 +77,19 @@ pub fn build_with_timeout(
 }
 
 /// Run tests for an Xcode project
+///
+/// # Errors
+///
+/// Returns an error when the Xcode command fails or its output cannot be parsed.
 pub fn test(scheme: &str, destination: &str, coverage: bool) -> Result<CommandResult> {
     test_with_timeout(scheme, destination, coverage, None)
 }
 
 /// Run tests for an Xcode project, giving up after `timeout`.
+///
+/// # Errors
+///
+/// Returns an error when the Xcode command fails or its output cannot be parsed.
 pub fn test_with_timeout(
     scheme: &str,
     destination: &str,
@@ -98,6 +119,10 @@ fn run_with_timeout(
 }
 
 /// Archive an Xcode project
+///
+/// # Errors
+///
+/// Returns an error when the Xcode command fails or its output cannot be parsed.
 pub fn archive(scheme: &str, archive_path: &Path) -> Result<CommandResult> {
     run_command(
         "xcodebuild",
@@ -112,6 +137,10 @@ pub fn archive(scheme: &str, archive_path: &Path) -> Result<CommandResult> {
 }
 
 /// Get list of available schemes
+///
+/// # Errors
+///
+/// Returns an error when the Xcode command fails or its output cannot be parsed.
 pub fn list_schemes(project_path: &Path) -> Result<Vec<String>> {
     let result = run_command(
         "xcodebuild",

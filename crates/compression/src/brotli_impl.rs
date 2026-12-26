@@ -11,6 +11,10 @@ use std::io::{Read, Write};
 ///
 /// # Returns
 /// Compressed data
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn brotli_compress(data: &[u8], quality: u32) -> Result<Vec<u8>> {
     let quality = quality.min(11);
     let mut output = Vec::new();
@@ -30,6 +34,10 @@ pub fn brotli_compress(data: &[u8], quality: u32) -> Result<Vec<u8>> {
 ///
 /// # Returns
 /// Decompressed data
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn brotli_decompress(data: &[u8]) -> Result<Vec<u8>> {
     let mut output = Vec::new();
     let mut decoder = brotli::Decompressor::new(data, 4096);

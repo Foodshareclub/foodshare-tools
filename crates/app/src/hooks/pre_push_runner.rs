@@ -6,7 +6,9 @@ use foodshare_core::error::exit_codes;
 use owo_colors::OwoColorize;
 use std::time::{Duration, Instant};
 
+#[allow(clippy::too_many_lines)]
 /// Run pre-push validation checks
+#[must_use]
 pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
     let mut results = Vec::new();
 
@@ -28,6 +30,7 @@ pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
         println!();
     }
 
+    #[allow(clippy::items_after_statements)]
     // Define checks as a struct-based approach for type safety
     struct CheckDef {
         name: &'static str,
@@ -94,8 +97,7 @@ pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
 
         // Run the check
         print!("  {} {}...", "●".blue(), check.description);
-        use std::io::Write;
-        std::io::stdout().flush().ok();
+        std::io::Write::flush(&mut std::io::stdout()).ok();
 
         let start = Instant::now();
         let check_result = match check.name {
@@ -154,19 +156,7 @@ pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
                     required: check.required,
                 });
                 print!("\r");
-                if !check.required {
-                    println!(
-                        "  {} {} {} {}",
-                        "⚠".yellow(),
-                        check.description.yellow(),
-                        format!("({:.1}s)", duration.as_secs_f32()).dimmed(),
-                        "(non-blocking)".dimmed()
-                    );
-
-                    for line in output.lines().take(3) {
-                        println!("    {}", line.dimmed());
-                    }
-                } else {
+                if check.required {
                     println!(
                         "  {} {} {}",
                         "✗".red(),
@@ -182,6 +172,18 @@ pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
                     if config.fail_fast {
                         break;
                     }
+                } else {
+                    println!(
+                        "  {} {} {} {}",
+                        "⚠".yellow(),
+                        check.description.yellow(),
+                        format!("({:.1}s)", duration.as_secs_f32()).dimmed(),
+                        "(non-blocking)".dimmed()
+                    );
+
+                    for line in output.lines().take(3) {
+                        println!("    {}", line.dimmed());
+                    }
                 }
             }
         }
@@ -191,6 +193,7 @@ pub fn run_pre_push_checks(config: &PrePushConfig) -> Vec<PrePushCheckResult> {
 }
 
 /// Print pre-push summary
+#[must_use]
 pub fn print_pre_push_summary(results: &[PrePushCheckResult]) -> i32 {
     println!();
     println!("{}", "─".repeat(50));

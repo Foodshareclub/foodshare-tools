@@ -1,7 +1,7 @@
 //! Small shared helpers for the Git Hooks module.
 
 /// Truncate string with ellipsis
-pub(crate) fn truncate(s: &str, max_len: usize) -> String {
+pub(super) fn truncate(s: &str, max_len: usize) -> String {
     if s.len() <= max_len {
         s.to_string()
     } else {

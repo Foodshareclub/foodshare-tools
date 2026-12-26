@@ -1,12 +1,10 @@
-//! Cryptographic utilities for FoodShare.
+//! Cryptographic utilities for `FoodShare`.
 //!
 //! This crate provides:
 //! - HMAC signature generation and verification (SHA256, SHA1)
 //! - Constant-time comparison for security against timing attacks
 //! - RFC 6238 Time-based One-Time Password (TOTP / MFA) verification & QR URI generation
 //! - Provider-specific webhook verification (Meta, Stripe, GitHub)
-
-#![warn(missing_docs)]
 
 mod error;
 mod hmac_impl;

@@ -1,4 +1,4 @@
-//! Image processing utilities for FoodShare.
+//! Image processing utilities for `FoodShare`.
 //!
 //! This crate provides:
 //! - Format detection from magic bytes
@@ -6,8 +6,6 @@
 //! - Metadata extraction
 //! - Smart width calculation for file size tiers
 //! - Alpha channel removal
-
-#![warn(missing_docs)]
 
 mod detect;
 mod error;

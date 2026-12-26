@@ -49,13 +49,13 @@ impl From<std::io::Error> for Error {
             std::io::ErrorKind::PermissionDenied => ErrorCode::PermissionDenied,
             _ => ErrorCode::IoError,
         };
-        Error::new(code, err.to_string()).with_source(err)
+        Self::new(code, err.to_string()).with_source(err)
     }
 }
 
 impl From<serde_json::Error> for Error {
     fn from(err: serde_json::Error) -> Self {
-        Error::new(
+        Self::new(
             ErrorCode::ConfigParseError,
             format!("JSON parse error: {err}"),
         )
@@ -65,7 +65,7 @@ impl From<serde_json::Error> for Error {
 
 impl From<toml::de::Error> for Error {
     fn from(err: toml::de::Error) -> Self {
-        Error::new(
+        Self::new(
             ErrorCode::ConfigParseError,
             format!("TOML parse error: {err}"),
         )
@@ -75,24 +75,32 @@ impl From<toml::de::Error> for Error {
 
 impl From<regex::Error> for Error {
     fn from(err: regex::Error) -> Self {
-        Error::new(ErrorCode::InvalidFormat, format!("Regex error: {err}")).with_source(err)
+        Self::new(ErrorCode::InvalidFormat, format!("Regex error: {err}")).with_source(err)
     }
 }
 
 /// Extension trait for adding context to Results
 pub trait ResultExt<T> {
     /// Add context to an error result
+    ///
+    /// # Errors
+    ///
+    /// Returns the original error with the context attached.
     fn context(self, context: impl Into<String>) -> Result<T>;
     /// Add a recovery suggestion to an error result
+    ///
+    /// # Errors
+    ///
+    /// Returns the original error with the recovery suggestion attached.
     fn with_suggestion(self, suggestion: impl Into<String>) -> Result<T>;
 }
 
 impl<T> ResultExt<T> for Result<T> {
-    fn context(self, context: impl Into<String>) -> Result<T> {
+    fn context(self, context: impl Into<String>) -> Self {
         self.map_err(|e| e.with_context(context))
     }
 
-    fn with_suggestion(self, suggestion: impl Into<String>) -> Result<T> {
+    fn with_suggestion(self, suggestion: impl Into<String>) -> Self {
         self.map_err(|e| e.with_suggestion(suggestion))
     }
 }

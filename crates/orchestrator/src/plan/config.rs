@@ -83,11 +83,19 @@ impl PlanConfig {
     ///
     /// A file that is not there is not an error: the built-in plan is
     /// the plan.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub fn load(root: &std::path::Path) -> crate::Result<Self> {
         Self::load_from(&root.join(CONFIG_FILE))
     }
 
     /// Read a configuration file.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub fn load_from(path: &std::path::Path) -> crate::Result<Self> {
         if !path.is_file() {
             return Ok(Self::default());
@@ -107,6 +115,7 @@ impl PlanConfig {
     }
 
     /// The domains the file leaves out.
+    #[must_use]
     pub fn skipped(&self) -> Vec<DomainKind> {
         self.skip
             .iter()
@@ -115,6 +124,7 @@ impl PlanConfig {
     }
 
     /// The steps the file gives a domain, if it gives it any.
+    #[must_use]
     pub fn steps_for(&self, kind: DomainKind) -> Option<&[StepConfig]> {
         self.domain
             .iter()

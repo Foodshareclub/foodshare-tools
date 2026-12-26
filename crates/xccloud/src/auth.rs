@@ -104,27 +104,27 @@ pub fn resolve(locations: &Locations) -> Option<Credentials> {
         }
 
         // Any `.p8` file will do, when the identifier is in the name.
-        if private_key.is_none() {
-            if let Some(dir) = locations.search_dirs.first() {
-                for entry in std::fs::read_dir(dir).ok().into_iter().flatten() {
-                    let Ok(entry) = entry else { continue };
-                    let path = entry.path();
-                    if path.extension().and_then(|e| e.to_str()) != Some("p8") {
-                        continue;
-                    }
-                    let Some(contents) = read_key(&path) else {
-                        continue;
-                    };
-                    let name = path
-                        .file_name()
-                        .and_then(|n| n.to_str())
-                        .unwrap_or_default();
-                    if let Some(id) = key_id_from_file_name(name) {
-                        key_id = Some(id);
-                    }
-                    private_key = Some(contents);
-                    break;
+        if private_key.is_none()
+            && let Some(dir) = locations.search_dirs.first()
+        {
+            for entry in std::fs::read_dir(dir).ok().into_iter().flatten() {
+                let Ok(entry) = entry else { continue };
+                let path = entry.path();
+                if path.extension().and_then(|e| e.to_str()) != Some("p8") {
+                    continue;
                 }
+                let Some(contents) = read_key(&path) else {
+                    continue;
+                };
+                let name = path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or_default();
+                if let Some(id) = key_id_from_file_name(name) {
+                    key_id = Some(id);
+                }
+                private_key = Some(contents);
+                break;
             }
         }
     }
@@ -145,10 +145,11 @@ pub fn resolve(locations: &Locations) -> Option<Credentials> {
 #[must_use]
 pub fn key_id_from_file_name(name: &str) -> Option<String> {
     let stem = name.strip_suffix(".p8")?;
-    if let Some(rest) = stem.strip_prefix("AuthKey_") {
-        if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_alphanumeric()) {
-            return Some(rest.to_string());
-        }
+    if let Some(rest) = stem.strip_prefix("AuthKey_")
+        && !rest.is_empty()
+        && rest.chars().all(|c| c.is_ascii_alphanumeric())
+    {
+        return Some(rest.to_string());
     }
     if !stem.is_empty() && stem.chars().all(|c| c.is_ascii_alphanumeric()) {
         return Some(stem.to_string());
@@ -157,6 +158,10 @@ pub fn key_id_from_file_name(name: &str) -> Option<String> {
 }
 
 /// Sign a token for the App Store Connect API.
+///
+/// # Errors
+///
+/// Returns an error when the App Store Connect request fails or the response is invalid.
 pub fn create_token(credentials: &Credentials, now: i64) -> Result<String, String> {
     let header = TokenHeader {
         alg: "ES256".to_string(),
@@ -280,7 +285,7 @@ mod tests {
     fn test_pem_to_der_strips_the_armour() {
         let (pem, _) = test_key();
         let der = pem_to_der(&pem).expect("der");
-        assert!(!der.is_empty());
+        assert_ne!(der, [] as [u8; 0]);
     }
 
     #[test]
@@ -300,22 +305,16 @@ mod tests {
         let parts: Vec<&str> = token.split('.').collect();
         assert_eq!(parts.len(), 3);
 
-        let header: TokenHeader = serde_json::from_slice(
-            &base64::engine::general_purpose::URL_SAFE_NO_PAD
-                .decode(parts[0])
-                .expect("header"),
-        )
-        .expect("header json");
+        let header: TokenHeader =
+            serde_json::from_slice(&URL_SAFE_NO_PAD.decode(parts[0]).expect("header"))
+                .expect("header json");
         assert_eq!(header.alg, "ES256");
         assert_eq!(header.kid, "ABC123");
         assert_eq!(header.typ, "JWT");
 
-        let claims: TokenClaims = serde_json::from_slice(
-            &base64::engine::general_purpose::URL_SAFE_NO_PAD
-                .decode(parts[1])
-                .expect("claims"),
-        )
-        .expect("claims json");
+        let claims: TokenClaims =
+            serde_json::from_slice(&URL_SAFE_NO_PAD.decode(parts[1]).expect("claims"))
+                .expect("claims json");
         assert_eq!(claims.iss, "issuer");
         assert_eq!(claims.aud, AUDIENCE);
         assert_eq!(claims.exp, 1_700_000_000 + TOKEN_LIFETIME_SECS);
@@ -332,9 +331,7 @@ mod tests {
         let token = create_token(&credentials, 1_700_000_000).expect("token");
         let parts: Vec<&str> = token.split('.').collect();
 
-        let signature_bytes = base64::engine::general_purpose::URL_SAFE_NO_PAD
-            .decode(parts[2])
-            .expect("signature");
+        let signature_bytes = URL_SAFE_NO_PAD.decode(parts[2]).expect("signature");
         // ES256 in a JSON Web Token carries the raw pair, not DER.
         assert_eq!(signature_bytes.len(), 64);
 

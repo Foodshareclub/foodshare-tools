@@ -1,4 +1,4 @@
-//! Fixture-exclusion tests (t_e8d89df3): path scope, marker scope, and
+//! Fixture-exclusion tests (`t_e8d89df3)`: path scope, marker scope, and
 //! the composition the hook path applies. The secret-shaped strings here
 //! are constructed at runtime from fragments, never written as literals,
 //! so this test file itself carries no credential-shaped bytes.
@@ -76,7 +76,7 @@ fn test_hook_path_excludes_fixtures_but_not_real_content() {
 
     let config = SecretsConfig::default();
     let matches = scan_files_with_fixture_exclusions(
-        &[fixture_file.clone(), marked_file.clone(), real_file.clone()],
+        &[fixture_file, marked_file, real_file.clone()],
         &config,
     );
 
@@ -106,7 +106,7 @@ fn test_pure_primitives_keep_their_semantics() {
     std::fs::write(&file, format!("let key = \"{}\";\n", aws_format_key('Z'))).unwrap();
 
     let config = SecretsConfig::default();
-    let pure = scan_files(&[file.clone()], &config);
+    let pure = scan_files(std::slice::from_ref(&file), &config);
     assert_eq!(pure.len(), 1, "the pure scan must still report: {pure:?}");
 
     let hooked = scan_files_with_fixture_exclusions(&[file], &config);

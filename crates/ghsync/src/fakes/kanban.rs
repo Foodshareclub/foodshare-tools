@@ -1,5 +1,7 @@
 //! In-memory kanban board.
 
+#![allow(clippy::unused_async_trait_impl)]
+
 use std::collections::HashMap;
 
 use crate::kanban::{Card, CardView, Kanban, KanbanError, links_from_comments};
@@ -7,15 +9,17 @@ use crate::kanban::{Card, CardView, Kanban, KanbanError, links_from_comments};
 /// In-memory kanban board.
 #[derive(Default)]
 pub struct FakeKanban {
+    /// Data structure.
     pub cards: Vec<Card>,
+    /// Data structure.
     pub comments: HashMap<String, Vec<String>>,
     /// Recorded `create` calls, in order.
     pub created: Vec<CreatedCard>,
-    /// Recorded `block` calls: (task_id, kind, reason).
+    /// Recorded `block` calls: (`task_id`, kind, reason).
     pub blocked: Vec<(String, String, String)>,
-    /// Recorded `unblock` calls: (task_id, reason).
+    /// Recorded `unblock` calls: (`task_id`, reason).
     pub unblocked: Vec<(String, String)>,
-    /// Recorded `complete` calls: (task_id, summary).
+    /// Recorded `complete` calls: (`task_id`, summary).
     pub completed: Vec<(String, String)>,
     /// Cards whose `block` is refused (the kernel rejects an invalid
     /// block): `block` returns Err for these.
@@ -27,13 +31,19 @@ pub struct FakeKanban {
 }
 
 /// A recorded card creation.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CreatedCard {
+    /// Data structure.
     pub id: String,
+    /// Data structure.
     pub title: String,
+    /// Data structure.
     pub body: String,
+    /// Data structure.
     pub assignee: String,
+    /// Data structure.
     pub idempotency_key: String,
+    /// Data structure.
     pub initial_status: String,
 }
 

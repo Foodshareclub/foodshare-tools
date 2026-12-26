@@ -5,22 +5,31 @@ use std::process::Command;
 /// Represents a Swift version
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SwiftVersion {
+    /// Data structure.
     pub major: u32,
+    /// Data structure.
     pub minor: u32,
+    /// Data structure.
     pub patch: Option<u32>,
+    /// Data structure.
     pub is_dev: bool,
+    /// Data structure.
     pub raw: String,
 }
 
 impl SwiftVersion {
     /// Parse Swift version from string
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn parse(version_str: &str) -> Result<Self> {
         let version_str = version_str.trim();
 
         // Handle "Apple Swift version 6.3-dev" format
         let version_part = version_str
             .split_whitespace()
-            .find(|s| s.chars().next().is_some_and(|c| c.is_numeric()))
+            .find(|s| s.chars().next().is_some_and(char::is_numeric))
             .ok_or_else(|| SwiftError::ParseError(version_str.to_string()))?;
 
         let is_dev = version_part.contains("-dev") || version_part.contains("DEVELOPMENT");
@@ -50,6 +59,7 @@ impl SwiftVersion {
     }
 
     /// Check if this version matches the required version (major.minor)
+    #[must_use]
     pub fn matches(&self, required: &str) -> bool {
         let parts: Vec<&str> = required.split('.').collect();
         if parts.len() < 2 {
@@ -63,6 +73,7 @@ impl SwiftVersion {
     }
 
     /// Format as major.minor
+    #[must_use]
     pub fn short_version(&self) -> String {
         format!("{}.{}", self.major, self.minor)
     }
@@ -71,13 +82,20 @@ impl SwiftVersion {
 /// Represents a Swift toolchain installation
 #[derive(Debug, Clone)]
 pub struct SwiftToolchain {
+    /// Data structure.
     pub version: SwiftVersion,
+    /// Data structure.
     pub path: PathBuf,
+    /// Data structure.
     pub is_xcode: bool,
 }
 
 impl SwiftToolchain {
     /// Detect the currently active Swift toolchain
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn detect_active() -> Result<Self> {
         let output = Command::new("swift")
             .arg("--version")
@@ -104,6 +122,10 @@ impl SwiftToolchain {
     }
 
     /// Find Swift toolchain at specific path
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn from_path(toolchain_path: &Path) -> Result<Self> {
         let swift_bin = toolchain_path.join("usr/bin/swift");
 
@@ -135,6 +157,10 @@ impl SwiftToolchain {
     }
 
     /// List all available Swift toolchains on macOS
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn list_available() -> Result<Vec<Self>> {
         let mut toolchains = Vec::new();
 
@@ -143,28 +169,28 @@ impl SwiftToolchain {
             .map(|h| h.join("Library/Developer/Toolchains"))
             .filter(|p| p.exists());
 
-        if let Some(toolchains_dir) = user_toolchains {
-            if let Ok(entries) = std::fs::read_dir(toolchains_dir) {
-                for entry in entries.flatten() {
-                    if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain") {
-                        if let Ok(toolchain) = Self::from_path(&entry.path()) {
-                            toolchains.push(toolchain);
-                        }
-                    }
+        if let Some(toolchains_dir) = user_toolchains
+            && let Ok(entries) = std::fs::read_dir(toolchains_dir)
+        {
+            for entry in entries.flatten() {
+                if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain")
+                    && let Ok(toolchain) = Self::from_path(&entry.path())
+                {
+                    toolchains.push(toolchain);
                 }
             }
         }
 
         // Check system toolchains
         let system_toolchains = Path::new("/Library/Developer/Toolchains");
-        if system_toolchains.exists() {
-            if let Ok(entries) = std::fs::read_dir(system_toolchains) {
-                for entry in entries.flatten() {
-                    if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain") {
-                        if let Ok(toolchain) = Self::from_path(&entry.path()) {
-                            toolchains.push(toolchain);
-                        }
-                    }
+        if system_toolchains.exists()
+            && let Ok(entries) = std::fs::read_dir(system_toolchains)
+        {
+            for entry in entries.flatten() {
+                if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain")
+                    && let Ok(toolchain) = Self::from_path(&entry.path())
+                {
+                    toolchains.push(toolchain);
                 }
             }
         }

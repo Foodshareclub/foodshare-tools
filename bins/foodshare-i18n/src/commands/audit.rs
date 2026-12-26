@@ -1,4 +1,12 @@
 //! Audit command - check translation coverage
+// Display and statistic code converts small counts and byte sizes to
+// floating point for human-readable output; the precision limits of f64
+// do not matter at these sizes.
+#![allow(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss
+)]
 
 use crate::api::ApiClient;
 use crate::config::SUPPORTED_LOCALES;
@@ -36,8 +44,7 @@ pub async fn run(
     let en_keys = en_trans
         .data
         .as_ref()
-        .map(|d| count_keys(&d.messages))
-        .unwrap_or(0);
+        .map_or(0, |d| count_keys(&d.messages));
     println!(
         "Reference: English has {} translation keys",
         en_keys.to_string().green()
@@ -84,31 +91,28 @@ async fn audit_single_locale(
                     "red"
                 };
 
-                let coverage_str = format!("{:5.1}%", coverage);
+                let coverage_str = format!("{coverage:5.1}%");
                 let coverage_colored = match color {
                     "green" => coverage_str.green().to_string(),
                     "yellow" => coverage_str.yellow().to_string(),
                     _ => coverage_str.red().to_string(),
                 };
 
-                println!(
-                    "  {:<5}: {} coverage ({}/{} keys)",
-                    locale, coverage_colored, key_count, en_keys
-                );
+                println!("  {locale:<5}: {coverage_colored} coverage ({key_count}/{en_keys} keys)");
 
                 // Show missing keys if requested
                 if show_missing && key_count < en_keys {
                     // Try to get audit info
-                    if let Ok(audit) = client.audit_locale(locale, limit).await {
-                        if let Some(untranslated) = audit.untranslated {
-                            let missing: Vec<_> = untranslated
-                                .iter()
-                                .take(limit)
-                                .map(|k| k.key.as_str())
-                                .collect();
-                            if !missing.is_empty() {
-                                println!("         Missing: {}", missing.join(", ").dimmed());
-                            }
+                    if let Ok(audit) = client.audit_locale(locale, limit).await
+                        && let Some(untranslated) = audit.untranslated
+                    {
+                        let missing: Vec<_> = untranslated
+                            .iter()
+                            .take(limit)
+                            .map(|k| k.key.as_str())
+                            .collect();
+                        if !missing.is_empty() {
+                            println!("         Missing: {}", missing.join(", ").dimmed());
                         }
                     }
                 }
@@ -133,8 +137,7 @@ async fn run_json(
     let en_keys = en_trans
         .data
         .as_ref()
-        .map(|d| count_keys(&d.messages))
-        .unwrap_or(0);
+        .map_or(0, |d| count_keys(&d.messages));
 
     let locales_to_audit: Vec<&str> = if let Some(loc) = locale {
         vec![loc]
@@ -146,43 +149,43 @@ async fn run_json(
     let mut total_coverage = 0.0;
 
     for loc in &locales_to_audit {
-        if let Ok((resp, _)) = client.fetch_direct_translations(loc).await {
-            if let Some(data) = resp.data {
-                let key_count = count_keys(&data.messages);
-                let coverage = if en_keys > 0 {
-                    (key_count as f64 / en_keys as f64) * 100.0
-                } else {
-                    0.0
-                };
-                total_coverage += coverage;
+        if let Ok((resp, _)) = client.fetch_direct_translations(loc).await
+            && let Some(data) = resp.data
+        {
+            let key_count = count_keys(&data.messages);
+            let coverage = if en_keys > 0 {
+                (key_count as f64 / en_keys as f64) * 100.0
+            } else {
+                0.0
+            };
+            total_coverage += coverage;
 
-                let missing_keys = if show_missing && key_count < en_keys {
-                    client
-                        .audit_locale(loc, limit)
-                        .await
-                        .ok()
-                        .and_then(|a| a.untranslated)
-                        .map(|u| u.iter().take(limit).map(|k| k.key.clone()).collect())
-                } else {
-                    None
-                };
+            let missing_keys = if show_missing && key_count < en_keys {
+                client
+                    .audit_locale(loc, limit)
+                    .await
+                    .ok()
+                    .and_then(|a| a.untranslated)
+                    .map(|u| u.iter().take(limit).map(|k| k.key.clone()).collect())
+            } else {
+                None
+            };
 
-                audits.push(LocaleAudit {
-                    locale: loc.to_string(),
-                    total_keys: en_keys,
-                    translated: key_count,
-                    untranslated: en_keys.saturating_sub(key_count),
-                    coverage,
-                    missing_keys,
-                });
-            }
+            audits.push(LocaleAudit {
+                locale: loc.to_string(),
+                total_keys: en_keys,
+                translated: key_count,
+                untranslated: en_keys.saturating_sub(key_count),
+                coverage,
+                missing_keys,
+            });
         }
     }
 
-    let avg_coverage = if !audits.is_empty() {
-        total_coverage / audits.len() as f64
-    } else {
+    let avg_coverage = if audits.is_empty() {
         0.0
+    } else {
+        total_coverage / audits.len() as f64
     };
 
     let output = JsonAuditOutput {

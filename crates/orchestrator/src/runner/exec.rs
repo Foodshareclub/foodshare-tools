@@ -19,6 +19,11 @@ use super::timeout::step_timeout;
 /// This is the one place a command is run: the plan's steps and the
 /// verification's stages both come through here, so both get the same
 /// timeout, the same cancellation and the same errors.
+///
+/// # Errors
+///
+/// Returns an error when the plan, step or history operation fails.
+#[allow(clippy::too_many_arguments)]
 pub async fn run_command(
     label: &str,
     program: &str,
@@ -79,16 +84,16 @@ pub async fn run_command(
     };
 
     if let Some(task) = stdout_task {
-        let _ = task.await;
+        let () = task.await;
     }
     if let Some(task) = stderr_task {
-        let _ = task.await;
+        let () = task.await;
     }
 
     Ok(CommandOutcome {
         exit_code: status.code().unwrap_or(-1),
         success: status.success(),
-        duration_ms: started.elapsed().as_millis() as u64,
+        duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
     })
 }
 
@@ -97,6 +102,10 @@ pub async fn run_command(
 /// The step is not retried here; retrying belongs to the caller, which
 /// also owns the disk healing that goes with it. A step that is
 /// cancelled is stopped, along with everything it started.
+///
+/// # Errors
+///
+/// Returns an error when the plan, step or history operation fails.
 pub async fn run_step(
     step: &Step,
     tx: &UnboundedSender<LogLine>,
@@ -106,6 +115,10 @@ pub async fn run_step(
 }
 
 /// Run a step, with an explicit timeout.
+///
+/// # Errors
+///
+/// Returns an error when the plan, step or history operation fails.
 pub async fn run_step_with_timeout(
     step: &Step,
     tx: &UnboundedSender<LogLine>,
@@ -182,7 +195,7 @@ async fn wait_for(
                 return Err(Error::process(format!("Failed to wait for `{label}`: {e}")));
             }
             // Still running: look again.
-            Err(_) => continue,
+            Err(_) => {}
         }
     }
 }
@@ -206,7 +219,8 @@ async fn stop_process(child: &mut tokio::process::Child) {
         // and touches no Rust state. A negative id names a process group.
         // The id comes from a child this process started, so the group is
         // its own and nothing else can be in it.
-        let sent = unsafe { libc::kill(-(pid as i32), libc::SIGKILL) };
+        let pid = i32::try_from(pid).unwrap_or(i32::MAX);
+        let sent = unsafe { libc::kill(-pid, libc::SIGKILL) };
         if sent != 0 {
             tracing::debug!(
                 "the process group {pid} could not be signalled: {}",

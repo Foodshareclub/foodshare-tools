@@ -10,10 +10,10 @@
 //! of each domain is still tracked separately.
 //!
 //! Layout:
-//! - [`config`] — the options, the TOML-backed configuration and the data
+//! - `config` — the options, the TOML-backed configuration and the data
 //!   types it describes.
-//! - [`phase`] — the [`Phase`] struct.
-//! - [`builder`] — the [`Plan`] struct and its builders.
+//! - `phase` — the [`Phase`] struct.
+//! - `builder` — the [`Plan`] struct and its builders.
 //!
 //! This file is the facade: it re-exports everything the old
 //! single-module file exposed so `crate::plan::{...}` keeps working

@@ -5,7 +5,9 @@ use crate::command::shared::{bundle_id_of, device_of, scheme_of};
 use foodshare_cli::output::Status;
 use foodshare_core::config::Config;
 use foodshare_core::error::exit_codes;
+use std::process::{Command, Stdio};
 
+#[allow(clippy::too_many_lines)]
 pub(crate) fn run_app(
     clean: bool,
     logs: bool,
@@ -17,10 +19,10 @@ pub(crate) fn run_app(
 
     let device_name = device.map_or_else(|| device_of(config), str::to_string);
     let configuration = if release { "Release" } else { "Debug" };
-    let destination = format!("platform=iOS Simulator,name={}", device_name);
+    let destination = format!("platform=iOS Simulator,name={device_name}");
 
     // Step 1: Build
-    Status::info(&format!("Building {} configuration...", configuration));
+    Status::info(&format!("Building {configuration} configuration..."));
     match xcode::build(&scheme_of(config), configuration, &destination, clean) {
         Ok(result) => {
             if !result.success {
@@ -31,7 +33,7 @@ pub(crate) fn run_app(
             Status::success("Build succeeded");
         }
         Err(e) => {
-            Status::error(&format!("Build error: {}", e));
+            Status::error(&format!("Build error: {e}"));
             return exit_codes::FAILURE;
         }
     }
@@ -40,23 +42,22 @@ pub(crate) fn run_app(
     let device_udid = match simulator::get_booted_device() {
         Ok(Some(udid)) => udid,
         Ok(None) => {
-            Status::info(&format!("Booting {}...", device_name));
+            Status::info(&format!("Booting {device_name}..."));
             if let Err(e) = simulator::boot(&device_name) {
-                Status::error(&format!("Failed to boot simulator: {}", e));
+                Status::error(&format!("Failed to boot simulator: {e}"));
                 return exit_codes::FAILURE;
             }
             // Wait a moment for boot
             std::thread::sleep(std::time::Duration::from_secs(2));
-            match simulator::get_booted_device() {
-                Ok(Some(udid)) => udid,
-                _ => {
-                    Status::error("Failed to get booted device");
-                    return exit_codes::FAILURE;
-                }
+            if let Ok(Some(udid)) = simulator::get_booted_device() {
+                udid
+            } else {
+                Status::error("Failed to get booted device");
+                return exit_codes::FAILURE;
             }
         }
         Err(e) => {
-            Status::error(&format!("Failed to check simulator status: {}", e));
+            Status::error(&format!("Failed to check simulator status: {e}"));
             return exit_codes::FAILURE;
         }
     };
@@ -67,7 +68,7 @@ pub(crate) fn run_app(
         .join("build")
         .join("Build")
         .join("Products")
-        .join(format!("{}-iphonesimulator", configuration))
+        .join(format!("{configuration}-iphonesimulator"))
         .join("FoodShare.app");
 
     if !derived_data.exists() {
@@ -87,7 +88,7 @@ pub(crate) fn run_app(
             Status::success("App installed");
         }
         Err(e) => {
-            Status::error(&format!("Install error: {}", e));
+            Status::error(&format!("Install error: {e}"));
             return exit_codes::FAILURE;
         }
     }
@@ -104,7 +105,7 @@ pub(crate) fn run_app(
             Status::success("App launched");
         }
         Err(e) => {
-            Status::error(&format!("Launch error: {}", e));
+            Status::error(&format!("Launch error: {e}"));
             return exit_codes::FAILURE;
         }
     }
@@ -112,7 +113,6 @@ pub(crate) fn run_app(
     // Step 6: Stream logs if requested
     if logs {
         Status::info("Streaming logs (Ctrl+C to stop)...");
-        use std::process::{Command, Stdio};
         let mut child = Command::new("xcrun")
             .args([
                 "simctl",
@@ -149,7 +149,7 @@ pub(crate) fn run_simulator(action: &str, device: Option<&str>, config: &Config)
                 exit_codes::SUCCESS
             }
             Err(e) => {
-                Status::error(&format!("Failed to list simulators: {}", e));
+                Status::error(&format!("Failed to list simulators: {e}"));
                 exit_codes::FAILURE
             }
         },
@@ -157,11 +157,11 @@ pub(crate) fn run_simulator(action: &str, device: Option<&str>, config: &Config)
             let device_name = device.map_or_else(|| device_of(config), str::to_string);
             match simulator::boot(&device_name) {
                 Ok(_) => {
-                    Status::success(&format!("Booted {}", device_name));
+                    Status::success(&format!("Booted {device_name}"));
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to boot: {}", e));
+                    Status::error(&format!("Failed to boot: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -172,12 +172,12 @@ pub(crate) fn run_simulator(action: &str, device: Option<&str>, config: &Config)
                 exit_codes::SUCCESS
             }
             Err(e) => {
-                Status::error(&format!("Failed to shutdown: {}", e));
+                Status::error(&format!("Failed to shutdown: {e}"));
                 exit_codes::FAILURE
             }
         },
         _ => {
-            Status::error(&format!("Unknown action: {}", action));
+            Status::error(&format!("Unknown action: {action}"));
             exit_codes::FAILURE
         }
     }

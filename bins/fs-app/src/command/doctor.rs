@@ -69,13 +69,13 @@ pub(crate) fn run_doctor(json: bool) -> i32 {
 
         // Xcode
         match &report.xcode {
-            Some(version) => Status::success(&format!("Xcode: {}", version)),
+            Some(version) => Status::success(&format!("Xcode: {version}")),
             None => Status::error("Xcode: not found"),
         }
 
         // Swift
         match &report.swift {
-            Some(version) => Status::success(&format!("Swift: {}", version)),
+            Some(version) => Status::success(&format!("Swift: {version}")),
             None => Status::error("Swift: not found"),
         }
 

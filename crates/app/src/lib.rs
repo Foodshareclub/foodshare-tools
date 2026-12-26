@@ -9,8 +9,6 @@
 //! - Code protection system
 //! - The cross-platform build engine and the simulator flow
 
-#![warn(missing_docs)]
-
 // Cross-platform modules
 pub mod analyze;
 

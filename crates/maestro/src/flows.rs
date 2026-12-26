@@ -35,7 +35,7 @@ fn collect(dir: &Path, flows: &mut Vec<PathBuf>) {
         if CONFIG_FILES.contains(&name) {
             continue;
         }
-        if name.ends_with(".yaml") || name.ends_with(".yml") {
+        if is_flow(&path) {
             flows.push(path);
         }
     }
@@ -50,7 +50,9 @@ pub fn is_flow(path: &Path) -> bool {
     if CONFIG_FILES.contains(&name) {
         return false;
     }
-    name.ends_with(".yaml") || name.ends_with(".yml")
+    path.extension()
+        .and_then(|ext| ext.to_str())
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("yaml") || ext.eq_ignore_ascii_case("yml"))
 }
 
 #[cfg(test)]
@@ -79,7 +81,7 @@ mod tests {
     #[test]
     fn test_discover_of_a_missing_directory_is_empty() {
         let dir = tempfile::tempdir().expect("temp dir");
-        assert!(discover(&dir.path().join("nope")).is_empty());
+        assert_eq!(discover(&dir.path().join("nope")), [] as [PathBuf; 0]);
     }
 
     #[test]

@@ -38,7 +38,7 @@ impl Stage {
         match self {
             Self::NodeGuard { repos } => format!("Node.js guard ({} repositories)", repos.len()),
             Self::DiskHeal => "Disk health".to_string(),
-            Self::Command { label, .. } => (*label).to_string(),
+            Self::Command { label, .. } => (*label).clone(),
         }
     }
 }

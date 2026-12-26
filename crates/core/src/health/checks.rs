@@ -178,33 +178,27 @@ impl HealthCheck for DiskSpaceCheck {
                 let lines: Vec<&str> = output.stdout.lines().collect();
                 if lines.len() >= 2 {
                     let parts: Vec<&str> = lines[1].split_whitespace().collect();
-                    if parts.len() >= 4 {
-                        if let Ok(available_kb) = parts[3].parse::<u64>() {
-                            let available_bytes = available_kb * 1024;
-                            if available_bytes >= self.min_bytes {
-                                return CheckResult::healthy("disk_space")
-                                    .with_detail(
-                                        "available_mb",
-                                        (available_bytes / 1024 / 1024).to_string(),
-                                    )
-                                    .with_detail("path", &self.path);
-                            }
-                            return CheckResult::degraded(
-                                "disk_space",
-                                format!(
-                                    "Low disk space: {} MB available",
-                                    available_bytes / 1024 / 1024
-                                ),
-                            )
-                            .with_detail(
-                                "available_mb",
-                                (available_bytes / 1024 / 1024).to_string(),
-                            )
-                            .with_detail(
-                                "required_mb",
-                                (self.min_bytes / 1024 / 1024).to_string(),
-                            );
+                    if parts.len() >= 4
+                        && let Ok(available_kb) = parts[3].parse::<u64>()
+                    {
+                        let available_bytes = available_kb * 1024;
+                        if available_bytes >= self.min_bytes {
+                            return CheckResult::healthy("disk_space")
+                                .with_detail(
+                                    "available_mb",
+                                    (available_bytes / 1024 / 1024).to_string(),
+                                )
+                                .with_detail("path", &self.path);
                         }
+                        return CheckResult::degraded(
+                            "disk_space",
+                            format!(
+                                "Low disk space: {} MB available",
+                                available_bytes / 1024 / 1024
+                            ),
+                        )
+                        .with_detail("available_mb", (available_bytes / 1024 / 1024).to_string())
+                        .with_detail("required_mb", (self.min_bytes / 1024 / 1024).to_string());
                     }
                 }
                 CheckResult::healthy("disk_space")

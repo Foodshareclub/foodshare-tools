@@ -1,4 +1,4 @@
-//! Unit tests for the swift_core module.
+//! Unit tests for the `swift_core` module.
 
 use super::*;
 

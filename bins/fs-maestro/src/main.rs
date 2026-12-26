@@ -5,14 +5,16 @@
 //! live in `foodshare-maestro`.
 //!
 //! Usage:
-//!   fs-maestro syntax            # check every flow in the suite
-//!   fs-maestro smoke             # run the flows tagged `smoke`
-//!   fs-maestro test              # run the whole suite
-//!   fs-maestro flow <file>       # run one flow
-//!   fs-maestro report [format]   # run the suite and write a report
-//!   fs-maestro hierarchy         # dump the UI hierarchy
-//!   fs-maestro matrix [tag]      # run the suite on every device at once
-//!   fs-maestro check             # show the target device
+//! ```text
+//! fs-maestro syntax            # check every flow in the suite
+//! fs-maestro smoke             # run the flows tagged `smoke`
+//! fs-maestro test              # run the whole suite
+//! fs-maestro flow <file>       # run one flow
+//! fs-maestro report [format]   # run the suite and write a report
+//! fs-maestro hierarchy         # dump the UI hierarchy
+//! fs-maestro matrix [tag]      # run the suite on every device at once
+//! fs-maestro check             # show the target device
+//! ```
 
 use std::path::{Path, PathBuf};
 
@@ -121,15 +123,12 @@ async fn main() -> Result<()> {
 
 /// Show the device the suite would run on.
 fn check() -> i32 {
-    match device::resolve(None) {
-        Some(target) => {
-            println!("📱 Active target device: {} ({})", target.name, target.id);
-            0
-        }
-        None => {
-            println!("📱 Active target device: None booted (run `fs-sim` to launch one)");
-            0
-        }
+    if let Some(target) = device::resolve(None) {
+        println!("📱 Active target device: {} ({})", target.name, target.id);
+        0
+    } else {
+        println!("📱 Active target device: None booted (run `fs-sim` to launch one)");
+        0
     }
 }
 
@@ -180,12 +179,9 @@ async fn run_on(
     extra_args: &[String],
     device_id: Option<&str>,
 ) -> i32 {
-    let target = match device::resolve(device_id) {
-        Some(target) => target,
-        None => {
-            println!("⚠️ No booted simulator or connected device found.");
-            return 1;
-        }
+    let Some(target) = device::resolve(device_id) else {
+        println!("⚠️ No booted simulator or connected device found.");
+        return 1;
     };
 
     println!("🧪 Running Maestro on {} ({})...", target.name, target.id);
@@ -206,17 +202,14 @@ async fn run_on(
 /// Run the suite and write a report.
 async fn report(maestro_dir: &Path, format: &str, device_id: Option<&str>) -> i32 {
     let format = format.to_uppercase();
-    let reports_dir = foodshare_maestro::device::reports_dir(&maestro_dir.to_path_buf());
+    let reports_dir = device::reports_dir(maestro_dir);
     let _ = tokio::fs::create_dir_all(&reports_dir).await;
     let extension = format.to_lowercase();
     let out_file = reports_dir.join(format!("report.{extension}"));
 
-    let target = match device::resolve(device_id) {
-        Some(target) => target,
-        None => {
-            println!("⚠️ No booted simulator or connected device found.");
-            return 1;
-        }
+    let Some(target) = device::resolve(device_id) else {
+        println!("⚠️ No booted simulator or connected device found.");
+        return 1;
     };
 
     let args = vec![
@@ -226,7 +219,7 @@ async fn report(maestro_dir: &Path, format: &str, device_id: Option<&str>) -> i3
     println!("🧪 Running Maestro on {} ({})...", target.name, target.id);
     let outcome = runner::run_test(&target, &args, maestro_dir, None).await;
     println!("📊 Report generated at: {}", out_file.display());
-    if outcome.passed { 0 } else { 1 }
+    i32::from(!outcome.passed)
 }
 
 /// Dump the UI hierarchy.
@@ -271,7 +264,7 @@ async fn matrix(maestro_dir: &Path, target: Option<&str>) -> i32 {
         }
     }
 
-    let reports_dir = foodshare_maestro::device::reports_dir(&maestro_dir.to_path_buf());
+    let reports_dir = device::reports_dir(maestro_dir);
     let started = std::time::Instant::now();
     let outcomes = runner::run_matrix(&devices, &extra_args, &target_path, &reports_dir).await;
     let total_ms = started.elapsed().as_millis();
@@ -285,7 +278,7 @@ async fn matrix(maestro_dir: &Path, target: Option<&str>) -> i32 {
     println!(" Total Devices:  {}", outcomes.len());
     println!(" Passed:         {passed}");
     println!(" Failed:         {failed}");
-    println!(" Total Duration: {}ms", total_ms);
+    println!(" Total Duration: {total_ms}ms");
     println!("==========================================");
     for outcome in &outcomes {
         let icon = if outcome.passed { "✅" } else { "❌" };

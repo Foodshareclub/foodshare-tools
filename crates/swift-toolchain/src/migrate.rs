@@ -3,6 +3,7 @@ use colored::Colorize;
 use std::path::Path;
 use walkdir::WalkDir;
 
+/// Migrates a project from one Swift version to another.
 pub struct SwiftMigrator {
     from_version: String,
     to_version: String,
@@ -10,7 +11,9 @@ pub struct SwiftMigrator {
 }
 
 impl SwiftMigrator {
-    pub fn new(from_version: String, to_version: String, dry_run: bool) -> Self {
+    #[must_use]
+    /// Create a new instance.
+    pub const fn new(from_version: String, to_version: String, dry_run: bool) -> Self {
         Self {
             from_version,
             to_version,
@@ -19,6 +22,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate all Package.swift files to new version
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_package_files(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -32,7 +39,7 @@ impl SwiftMigrator {
                     && name != "SourcePackages"
                     && name != "swift-android-contributions"
             })
-            .filter_map(|e| e.ok())
+            .filter_map(std::result::Result::ok)
         {
             if entry.file_name() == "Package.swift" {
                 let path = entry.path();
@@ -55,6 +62,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate Xcode project files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_xcode_projects(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -62,7 +73,7 @@ impl SwiftMigrator {
             .max_depth(3)
             .follow_links(false)
             .into_iter()
-            .filter_map(|e| e.ok())
+            .filter_map(std::result::Result::ok)
         {
             if entry.path().extension().and_then(|s| s.to_str()) == Some("xcodeproj") {
                 let pbxproj = entry.path().join("project.pbxproj");
@@ -87,6 +98,10 @@ impl SwiftMigrator {
     }
 
     /// Migrate documentation files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn migrate_documentation(&self, project_root: &Path) -> Result<Vec<String>> {
         let mut migrated = Vec::new();
 
@@ -94,38 +109,38 @@ impl SwiftMigrator {
             .max_depth(3)
             .follow_links(false)
             .into_iter()
-            .filter_map(|e| e.ok())
+            .filter_map(std::result::Result::ok)
         {
-            if let Some(ext) = entry.path().extension() {
-                if ext == "md" || ext == "sh" {
-                    let path = entry.path();
-                    let content = std::fs::read_to_string(path)?;
+            if let Some(ext) = entry.path().extension()
+                && (ext == "md" || ext == "sh")
+            {
+                let path = entry.path();
+                let content = std::fs::read_to_string(path)?;
 
-                    let patterns = vec![
-                        format!("Swift {}", self.from_version),
-                        format!("swift {}", self.from_version),
-                        format!("swift-tools-version: {}", self.from_version),
-                    ];
+                let patterns = vec![
+                    format!("Swift {}", self.from_version),
+                    format!("swift {}", self.from_version),
+                    format!("swift-tools-version: {}", self.from_version),
+                ];
 
-                    let mut needs_update = false;
+                let mut needs_update = false;
+                for pattern in &patterns {
+                    if content.contains(pattern) {
+                        needs_update = true;
+                        break;
+                    }
+                }
+
+                if needs_update && !self.dry_run {
+                    let mut new_content = content;
                     for pattern in &patterns {
-                        if content.contains(pattern) {
-                            needs_update = true;
-                            break;
-                        }
+                        let replacement = pattern.replace(&self.from_version, &self.to_version);
+                        new_content = new_content.replace(pattern, &replacement);
                     }
-
-                    if needs_update && !self.dry_run {
-                        let mut new_content = content;
-                        for pattern in &patterns {
-                            let replacement = pattern.replace(&self.from_version, &self.to_version);
-                            new_content = new_content.replace(pattern, &replacement);
-                        }
-                        std::fs::write(path, new_content)?;
-                        migrated.push(path.display().to_string());
-                    } else if needs_update {
-                        migrated.push(path.display().to_string());
-                    }
+                    std::fs::write(path, new_content)?;
+                    migrated.push(path.display().to_string());
+                } else if needs_update {
+                    migrated.push(path.display().to_string());
                 }
             }
         }
@@ -134,6 +149,10 @@ impl SwiftMigrator {
     }
 
     /// Run full migration
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Swift toolchain information cannot be read or applied.
     pub fn run(&self, project_root: &Path) -> Result<()> {
         println!(
             "\n{} {} → {}",

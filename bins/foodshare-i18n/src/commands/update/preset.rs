@@ -5,9 +5,10 @@
 
 use std::collections::HashMap;
 
+#[allow(clippy::too_many_lines)]
 /// Get preset translations for common locales
 /// These are hardcoded translations for common missing keys
-pub(crate) fn get_preset_translations(locale: &str) -> Option<serde_json::Value> {
+pub(super) fn get_preset_translations(locale: &str) -> Option<serde_json::Value> {
     // Common keys that are often missing
     let common_keys: HashMap<&str, HashMap<&str, &str>> = [
         (

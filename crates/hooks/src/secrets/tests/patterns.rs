@@ -1,7 +1,7 @@
 //! Pattern-related tests: the built-in patterns and the scanner's
 //! sensitivity to them.
 //!
-//! Fixture note (t_e8d89df3): the secret-shaped strings below are
+//! Fixture note (`t_e8d89df3)`: the secret-shaped strings below are
 //! scanner test inputs, not live keys. The hook's security scan skips
 //! this file by path (see `fixtures.rs`).
 
@@ -11,7 +11,7 @@ use std::collections::HashSet;
 
 #[test]
 fn test_pattern_version() {
-    assert!(!PATTERN_VERSION.is_empty());
+    assert_ne!(PATTERN_VERSION, "");
 }
 
 #[test]
@@ -80,9 +80,9 @@ fn test_github_token() {
 #[test]
 fn test_github_token_variations() {
     for prefix in ["ghp_", "gho_", "ghu_", "ghs_", "ghr_"] {
-        let token = format!("{}xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", prefix);
+        let token = format!("{prefix}xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
         let result = SecretScanner::new().scan_str(&token, "test.env");
-        assert!(result.has_secrets(), "Failed for prefix: {}", prefix);
+        assert!(result.has_secrets(), "Failed for prefix: {prefix}");
     }
 }
 
@@ -119,8 +119,7 @@ fn test_standardwebhooks_placeholder_not_matched() {
         let result = SecretScanner::new().scan_str(placeholder, "README.md");
         assert!(
             !result.has_secrets(),
-            "Placeholder was reported as a secret: {}",
-            placeholder
+            "Placeholder was reported as a secret: {placeholder}"
         );
     }
 }

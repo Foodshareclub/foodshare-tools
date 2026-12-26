@@ -192,13 +192,25 @@ async fn test_a_cancelled_step_stops_what_it_started() {
     let (tx, _rx) = unbounded_channel();
     let cancelled = std::sync::Arc::new(AtomicBool::new(false));
     // The step starts a child of its own, the way `cargo test` does.
-    // The marker is its own, so this test does not count the
-    // processes of the test above it: they run in parallel.
+    // The step's sleeps carry a per-run unique duration as their
+    // marker, so the leftover scan below counts only the step's own
+    // processes: an unrelated host process — another session's
+    // `sleep 37`, or even a `sleep 3700`, which used to substring-
+    // match the marker — can no longer turn this test red. The pid
+    // keeps two concurrent runs of this test on one host apart even
+    // if they sample the same nanosecond.
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("the clock is set")
+        .subsec_nanos();
+    let unique = nanos ^ std::process::id();
+    let marker = format!("sleep 37.{unique:09}");
+    let script = format!("{marker} & {marker}");
     let step = Step::new(
         DomainKind::Rust,
         "parent",
         "sh",
-        &["-c", "sleep 37 & sleep 37"],
+        &["-c", script.as_str()],
         ".",
     );
 
@@ -213,7 +225,7 @@ async fn test_a_cancelled_step_stops_what_it_started() {
     tokio::time::sleep(Duration::from_millis(800)).await;
 
     // Nothing of the step is left running.
-    let leftover = still_running("sleep 37");
+    let leftover = still_running(&marker);
     assert!(
         leftover.is_empty(),
         "the step left processes behind: {leftover:?}"

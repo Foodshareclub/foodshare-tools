@@ -43,6 +43,19 @@ members = [
     "bins/fs-verify",
 ]
 
+[workspace.lints.rust]
+missing_docs = "warn"
+unused_qualifications = "warn"
+
+[workspace.lints.clippy]
+# Pedantic lints are warnings everywhere; CI turns warnings into errors, so
+# new crates inherit the same bar as the rest of the workspace.
+pedantic = { level = "warn", priority = -1 }
+use_self = "warn"
+missing_const_for_fn = "warn"
+suboptimal_flops = "warn"
+derive_partial_eq_without_eq = "warn"
+
 [workspace.package]
 version = "1.4.0"
 edition = "2024"
@@ -50,10 +63,6 @@ authors = ["Foodshare Team <engineering@foodshare.club>"]
 license = "MIT"
 rust-version = "1.88"
 repository = "https://github.com/Foodshareclub/foodshare-tools"
-homepage = "https://github.com/Foodshareclub/foodshare-tools"
-documentation = "https://docs.rs/foodshare-tools"
-keywords = ["cli", "git-hooks", "development-tools", "foodshare"]
-categories = ["command-line-utilities", "development-tools"]
 
 [workspace.dependencies]
 # CLI Framework
@@ -61,9 +70,7 @@ clap = { version = "4.4", features = ["derive", "env", "wrap_help", "string"] }
 
 # Terminal Output
 owo-colors = { version = "4.0", features = ["supports-colors"] }
-colored = "2.1"
 indicatif = { version = "0.18", features = ["rayon"] }
-console = "0.16"
 
 # Parallelism
 rayon = "1.8"
@@ -71,7 +78,6 @@ rayon = "1.8"
 # File System
 walkdir = "2.4"
 glob = "0.3"
-notify = "6.1"
 
 # Pattern Matching
 regex = "1.10"
@@ -81,17 +87,14 @@ once_cell = "1.19"
 toml = "0.8"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-config = "0.14"
 
 # Error Handling
-thiserror = "1.0"
+thiserror = "2.0"
 anyhow = "1.0"
-miette = { version = "7.0", features = ["fancy"] }
 
 # Logging & Tracing
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
-tracing-appender = "0.2"
 
 # Date/Time
 chrono = { version = "0.4", features = ["serde"] }
@@ -100,7 +103,6 @@ chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1.0", features = ["v4", "serde"] }
 
 # Shell expansion
-shellexpand = "3.1"
 
 # Home directory
 dirs = "5.0"
@@ -112,10 +114,8 @@ which = "6.0"
 tempfile = "3.10"
 
 # Graph algorithms (dependency analysis)
-petgraph = "0.6"
 
 # Template rendering (code generation)
-handlebars = "5.1"
 
 # Compression (xcactivitylog parsing)
 flate2 = "1.0"
@@ -151,7 +151,6 @@ sha1 = "0.10"
 hex = "0.4"
 
 # Semver parsing
-semver = "1.0"
 
 # WASM support
 wasm-bindgen = "0.2"
@@ -171,14 +170,13 @@ p256 = { version = "0.14", features = ["ecdsa"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
 
 # Compression
-brotli = "6.0"
+brotli = "9.1"
 
 # TUI
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm_0_28", "underline-color", "layout-cache"] }
 crossterm = { version = "0.28", features = ["event-stream"] }
 
 # Text processing
-unicode-segmentation = "1.10"
 
 # Internal crates
 foodshare-core = { path = "crates/core" }
@@ -187,10 +185,7 @@ foodshare-cli = { path = "crates/cli" }
 fs-app = { path = "crates/app" }
 foodshare-web = { path = "crates/web" }
 foodshare-telemetry = { path = "crates/telemetry" }
-foodshare-geo = { path = "crates/geo" }
 foodshare-crypto = { path = "crates/crypto" }
-foodshare-search = { path = "crates/search" }
-foodshare-compression = { path = "crates/compression" }
 foodshare-image = { path = "crates/image" }
 foodshare-swift-toolchain = { path = "crates/swift-toolchain" }
 foodshare-api-client = { path = "crates/api-client" }
@@ -205,7 +200,7 @@ foodshare-xccloud = { path = "crates/xccloud" }
 version = "1.4"
 
 [workspace.dependencies.criterion]
-version = "0.5"
+version = "0.8"
 features = ["html_reports"]
 
 [workspace.dependencies.tokio-test]
@@ -216,10 +211,6 @@ version = "2.0"
 
 [workspace.dependencies.predicates]
 version = "3.0"
-
-[workspace.dependencies.insta]
-version = "1.34"
-features = ["json", "yaml"]
 
 # Profile optimizations
 [profile.release]

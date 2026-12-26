@@ -55,6 +55,10 @@ pub struct HealReport {
 }
 
 /// Read the free space of the volume holding `path`.
+///
+/// # Errors
+///
+/// Returns an error when the filesystem statistics cannot be read.
 pub fn stats(path: &Path) -> Result<DiskStats> {
     let output = run_command("df", &["-k", &path.to_string_lossy()])?;
     parse_df(&output.stdout).ok_or_else(|| {
@@ -71,6 +75,13 @@ pub fn stats(path: &Path) -> Result<DiskStats> {
 /// The header is skipped by trying every line and keeping the first one
 /// whose size columns are numbers; `df` output differs between macOS and
 /// Linux, and a wrapped header would break a positional parse.
+// `df -k` reports sizes in KiB; a disk with more than 2^53 KiB (~8 EiB)
+// cannot exist, so the f64 mantissa holds every value this parses.
+#[allow(
+    clippy::cast_precision_loss,
+    clippy::cast_sign_loss,
+    clippy::cast_possible_truncation
+)]
 fn parse_df(output: &str) -> Option<DiskStats> {
     for line in output.lines() {
         let parts: Vec<&str> = line.split_whitespace().collect();
@@ -100,6 +111,10 @@ fn parse_df(output: &str) -> Option<DiskStats> {
 }
 
 /// Free space on the volume holding the workspace root.
+///
+/// # Errors
+///
+/// Returns an error when the filesystem statistics for `root` cannot be read.
 pub fn workspace_stats(root: &Path) -> Result<DiskStats> {
     stats(root)
 }
@@ -109,6 +124,10 @@ pub fn workspace_stats(root: &Path) -> Result<DiskStats> {
 /// The pass is skipped when there is already enough room, unless `force`
 /// is set. Whatever it prunes is reported, so the caller can say what
 /// happened.
+///
+/// # Errors
+///
+/// Returns an error when the filesystem statistics cannot be read or pruning fails.
 pub fn heal(root: &Path, min_free_gb: f64, force: bool) -> Result<HealReport> {
     let before = stats(root)?;
     if !force && before.avail_gb >= min_free_gb {
@@ -126,7 +145,7 @@ pub fn heal(root: &Path, min_free_gb: f64, force: bool) -> Result<HealReport> {
     if let Some(home) = home_dir() {
         let maestro = home.join(".maestro").join("tests");
         if maestro.is_dir() {
-            let entries = std::fs::read_dir(&maestro).map(|d| d.count()).unwrap_or(0);
+            let entries = std::fs::read_dir(&maestro).map_or(0, Iterator::count);
             if remove_dir_all(&maestro) {
                 actions.push(format!(
                     "Cleaned {entries} Maestro test recording(s) from {}",
@@ -156,18 +175,19 @@ pub fn heal(root: &Path, min_free_gb: f64, force: bool) -> Result<HealReport> {
             .join("Developer")
             .join("Xcode")
             .join("DerivedData");
-        if derived.is_dir() && (force || critical) {
-            if let Ok(entries) = std::fs::read_dir(&derived) {
-                for entry in entries.flatten() {
-                    let name = entry.file_name().to_string_lossy().to_string();
-                    if name.contains("foodshare")
-                        || name.contains("FoodShare")
-                        || name.contains("Project-")
-                    {
-                        let path = entry.path();
-                        if remove_dir_all(&path) {
-                            actions.push(format!("Pruned Xcode DerivedData: {name}"));
-                        }
+        if derived.is_dir()
+            && (force || critical)
+            && let Ok(entries) = std::fs::read_dir(&derived)
+        {
+            for entry in entries.flatten() {
+                let name = entry.file_name().to_string_lossy().to_string();
+                if name.contains("foodshare")
+                    || name.contains("FoodShare")
+                    || name.contains("Project-")
+                {
+                    let path = entry.path();
+                    if remove_dir_all(&path) {
+                        actions.push(format!("Pruned Xcode DerivedData: {name}"));
                     }
                 }
             }
@@ -207,6 +227,7 @@ pub fn heal(root: &Path, min_free_gb: f64, force: bool) -> Result<HealReport> {
 /// Remove every build artefact in the workspace.
 ///
 /// Returns the paths that were removed.
+#[must_use]
 pub fn clean_artifacts(root: &Path) -> Vec<PathBuf> {
     let mut removed = Vec::new();
     for relative in ARTIFACT_DIRS {
@@ -278,7 +299,7 @@ mod tests {
     #[test]
     fn test_clean_artifacts_ignores_missing_paths() {
         let dir = tempfile::tempdir().expect("temp dir");
-        assert!(clean_artifacts(dir.path()).is_empty());
+        assert_eq!(clean_artifacts(dir.path()), [] as [PathBuf; 0]);
     }
 
     #[test]
@@ -286,6 +307,6 @@ mod tests {
         let dir = tempfile::tempdir().expect("temp dir");
         let report = heal(dir.path(), 0.0, false).expect("heal");
         assert!(!report.performed);
-        assert!(report.actions.is_empty());
+        assert_eq!(report.actions, [] as [String; 0]);
     }
 }

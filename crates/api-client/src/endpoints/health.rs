@@ -13,21 +13,33 @@ pub struct HealthApi {
 
 impl HealthApi {
     /// Create a new health API interface
-    pub(crate) fn new(client: FoodshareClient) -> Self {
+    pub(crate) const fn new(client: FoodshareClient) -> Self {
         Self { client }
     }
 
     /// Check health of the get-translations endpoint
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn check(&self) -> ApiResult<HealthResponse> {
         self.client.get("get-translations/health").await
     }
 
     /// Check health with timing information
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn check_timed(&self) -> ApiResult<(HealthResponse, Duration)> {
         self.client.timed_get("get-translations/health").await
     }
 
     /// Check if a specific endpoint is reachable
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn check_endpoint(&self, url: &str) -> ApiResult<EndpointStatus> {
         let start = std::time::Instant::now();
 

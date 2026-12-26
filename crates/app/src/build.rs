@@ -9,11 +9,11 @@
 //! toolchain builds the app, the CI signs it.
 //!
 //! Layout:
-//! - [`config`] — [`SCHEME`], [`PROJECT`], [`Configuration`],
+//! - `config` — [`SCHEME`], [`PROJECT`], [`Configuration`],
 //!   [`Variant`], [`Layout`] and [`BuildOutcome`].
-//! - [`builders`] — the build steps (Swift core, iOS, Android, Kotlin
+//! - `builders` — the build steps (Swift core, iOS, Android, Kotlin
 //!   tests, bridge tests) and the shared command runner.
-//! - [`android`] — the Android SDK resolution, the native module map
+//! - `android` — the Android SDK resolution, the native module map
 //!   sync and the artifact cleanup.
 //!
 //! This file is the facade: it re-exports everything the old single-module

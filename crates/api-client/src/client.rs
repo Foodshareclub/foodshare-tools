@@ -37,12 +37,20 @@ pub struct FoodshareClient {
 
 impl FoodshareClient {
     /// Create a new client with default configuration from environment
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the HTTP client cannot be built.
     pub fn new() -> ApiResult<Self> {
         let config = ClientConfig::from_env()?;
         Self::with_config(config)
     }
 
     /// Create a new client with specific configuration
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the client cannot be built or `config` is invalid.
     pub fn with_config(config: ClientConfig) -> ApiResult<Self> {
         config.validate()?;
 
@@ -54,10 +62,10 @@ impl FoodshareClient {
         );
 
         // Add API key header if available
-        if let Some(ref key) = config.anon_key {
-            if let Ok(value) = HeaderValue::from_str(key) {
-                default_headers.insert(APIKEY_HEADER, value);
-            }
+        if let Some(ref key) = config.anon_key
+            && let Ok(value) = HeaderValue::from_str(key)
+        {
+            default_headers.insert(APIKEY_HEADER, value);
         }
 
         let inner = Client::builder()
@@ -147,7 +155,7 @@ impl FoodshareClient {
 
     /// Access semantic & vector search endpoints
     #[must_use]
-    pub fn search(&self) -> crate::endpoints::SearchApi<'_> {
+    pub const fn search(&self) -> crate::endpoints::SearchApi<'_> {
         crate::endpoints::SearchApi { client: self }
     }
 
@@ -156,12 +164,20 @@ impl FoodshareClient {
     // -------------------------------------------------------------------------
 
     /// Perform a GET request with resilience patterns
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     #[instrument(skip(self), fields(request_id))]
     pub async fn get<T: DeserializeOwned>(&self, path: &str) -> ApiResult<T> {
         self.request(Method::GET, path, Option::<&()>::None).await
     }
 
     /// Perform a GET request to an absolute URL
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     #[instrument(skip(self), fields(request_id))]
     pub async fn get_url<T: DeserializeOwned>(&self, url: &str) -> ApiResult<T> {
         self.request_url(Method::GET, url, Option::<&()>::None)
@@ -169,6 +185,10 @@ impl FoodshareClient {
     }
 
     /// Perform a POST request with resilience patterns
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     #[instrument(skip(self, body), fields(request_id))]
     pub async fn post<T: DeserializeOwned, B: Serialize>(
         &self,
@@ -179,6 +199,10 @@ impl FoodshareClient {
     }
 
     /// Perform a POST request to an absolute URL
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     #[instrument(skip(self, body), fields(request_id))]
     pub async fn post_url<T: DeserializeOwned, B: Serialize>(
         &self,
@@ -357,6 +381,10 @@ impl FoodshareClient {
     }
 
     /// Execute a raw request and return the response (for ETag/conditional requests)
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn execute_raw(&self, request: RequestBuilder) -> ApiResult<Response> {
         let request_id = Uuid::new_v4().to_string();
 
@@ -377,6 +405,10 @@ impl FoodshareClient {
     }
 
     /// Get duration timing for a request
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn timed_get<T: DeserializeOwned>(&self, path: &str) -> ApiResult<(T, Duration)> {
         let start = Instant::now();
         let result = self.get(path).await?;
@@ -384,6 +416,10 @@ impl FoodshareClient {
     }
 
     /// Get duration timing for a URL request
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn timed_get_url<T: DeserializeOwned>(&self, url: &str) -> ApiResult<(T, Duration)> {
         let start = Instant::now();
         let result = self.get_url(url).await?;

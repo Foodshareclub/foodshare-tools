@@ -56,7 +56,7 @@ mod tests {
     #[test]
     fn test_summaries_of_a_missing_directory_is_empty() {
         let dir = tempfile::tempdir().expect("temp dir");
-        assert!(summaries(dir.path()).is_empty());
+        assert_eq!(summaries(dir.path()), [] as [PathBuf; 0]);
     }
 
     #[test]

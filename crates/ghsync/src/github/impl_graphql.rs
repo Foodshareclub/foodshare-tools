@@ -74,7 +74,7 @@ impl RealGitHub {
                 let Some(content) = n.get("content") else {
                     continue;
                 };
-                let is_match = content.get("number").and_then(|v| v.as_u64())
+                let is_match = content.get("number").and_then(serde_json::Value::as_u64)
                     == Some(u64::from(number))
                     && content.pointer("/repository/name").and_then(|v| v.as_str()) == Some(repo);
                 if is_match {
@@ -83,7 +83,7 @@ impl RealGitHub {
             }
             if !items
                 .pointer("/pageInfo/hasNextPage")
-                .and_then(|v| v.as_bool())
+                .and_then(serde_json::Value::as_bool)
                 .unwrap_or(false)
             {
                 break;

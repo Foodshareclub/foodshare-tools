@@ -10,7 +10,7 @@ use foodshare_swift_toolchain::{
     verify::VerificationReport,
 };
 use owo_colors::OwoColorize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 #[command(name = "foodshare-swift")]
@@ -91,11 +91,11 @@ fn main() -> Result<()> {
     match cli.command {
         Commands::Detect { all } => cmd_detect(all, &cli.format)?,
         Commands::Verify { required } => {
-            cmd_verify(&cli.project_root, required.as_deref(), &cli.format)?
+            cmd_verify(&cli.project_root, required.as_deref(), &cli.format)?;
         }
         Commands::Configure { version, export } => cmd_configure(&version, export)?,
         Commands::Migrate { from, to, dry_run } => {
-            cmd_migrate(&cli.project_root, &from, &to, dry_run)?
+            cmd_migrate(&cli.project_root, &from, &to, dry_run)?;
         }
         Commands::Use { version } => cmd_use(&version)?,
         Commands::List => cmd_list()?,
@@ -161,16 +161,16 @@ fn required_version(required: Option<&str>) -> String {
         return version.to_string();
     }
 
-    if let Ok(config) = foodshare_core::config::Config::load(None) {
-        if let Some(version) = config.schema.general.swift_version {
-            return version;
-        }
+    if let Ok(config) = foodshare_core::config::Config::load(None)
+        && let Some(version) = config.schema.general.swift_version
+    {
+        return version;
     }
 
     REQUIRED_SWIFT_VERSION.to_string()
 }
 
-fn cmd_verify(project_root: &PathBuf, required: Option<&str>, format: &str) -> Result<()> {
+fn cmd_verify(project_root: &Path, required: Option<&str>, format: &str) -> Result<()> {
     let required_version = required_version(required);
     let report = VerificationReport::generate(project_root, &required_version)?;
 
@@ -192,7 +192,7 @@ fn cmd_configure(version: &str, export: bool) -> Result<()> {
     let matching = toolchains
         .iter()
         .find(|tc| tc.version.matches(version))
-        .ok_or_else(|| anyhow::anyhow!("No toolchain found for Swift {}", version))?;
+        .ok_or_else(|| anyhow::anyhow!("No toolchain found for Swift {version}"))?;
 
     if export {
         // Generate shell export commands
@@ -242,7 +242,7 @@ fn cmd_configure(version: &str, export: bool) -> Result<()> {
     Ok(())
 }
 
-fn cmd_migrate(project_root: &PathBuf, from: &str, to: &str, dry_run: bool) -> Result<()> {
+fn cmd_migrate(project_root: &Path, from: &str, to: &str, dry_run: bool) -> Result<()> {
     let migrator = SwiftMigrator::new(from.to_string(), to.to_string(), dry_run);
     migrator.run(project_root)?;
     Ok(())
@@ -256,7 +256,7 @@ fn cmd_use(version: &str) -> Result<()> {
     println!();
     println!("{}", "Run these commands:".bold());
     println!();
-    println!("  source <(foodshare-swift configure {} --export)", version);
+    println!("  source <(foodshare-swift configure {version} --export)");
     println!();
     println!("Or manually:");
     println!();
@@ -296,7 +296,7 @@ fn cmd_list() -> Result<()> {
             let version = if is_active {
                 version_str.cyan().bold().to_string()
             } else {
-                version_str.to_string()
+                version_str
             };
 
             println!(

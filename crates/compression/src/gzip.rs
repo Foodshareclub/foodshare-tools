@@ -14,6 +14,10 @@ use std::io::{Read, Write};
 ///
 /// # Returns
 /// Compressed data
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn gzip_compress(data: &[u8], level: u32) -> Result<Vec<u8>> {
     let level = Compression::new(level.min(9));
     let mut encoder = GzEncoder::new(Vec::new(), level);
@@ -28,6 +32,10 @@ pub fn gzip_compress(data: &[u8], level: u32) -> Result<Vec<u8>> {
 ///
 /// # Returns
 /// Decompressed data
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn gzip_decompress(data: &[u8]) -> Result<Vec<u8>> {
     let mut decoder = GzDecoder::new(data);
     let mut output = Vec::new();
@@ -43,6 +51,10 @@ pub fn gzip_decompress(data: &[u8]) -> Result<Vec<u8>> {
 ///
 /// # Returns
 /// Compressed data
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn deflate_compress(data: &[u8], level: u32) -> Result<Vec<u8>> {
     let level = Compression::new(level.min(9));
     let mut encoder = DeflateEncoder::new(Vec::new(), level);
@@ -57,6 +69,10 @@ pub fn deflate_compress(data: &[u8], level: u32) -> Result<Vec<u8>> {
 ///
 /// # Returns
 /// Decompressed data
+///
+/// # Errors
+///
+/// Returns an error when the data cannot be compressed or decompressed.
 pub fn deflate_decompress(data: &[u8]) -> Result<Vec<u8>> {
     let mut decoder = DeflateDecoder::new(data);
     let mut output = Vec::new();

@@ -5,8 +5,8 @@
 //!
 //! ## Module layout
 //!
-//! - `types.rs` — shared data types (PBXObject, FileReference, BuildFile,
-//!   Target, FileType, AddFileResult, GroupReference).
+//! - `types.rs` — shared data types (`PBXObject`, `FileReference`, `BuildFile`,
+//!   Target, `FileType`, `AddFileResult`, `GroupReference`).
 //! - `graph.rs` — project-graph concerns: `open`/`parse`, group parsing and
 //!   navigation (`groups`, `find_main_group_id`, `find_group_by_path`).
 //! - `targets.rs` — target concerns: file/target/build-file queries and
@@ -44,6 +44,6 @@ pub struct XcodeProject {
     content: String,
     /// Map of all PBX objects in the project by their 24-char hex ID
     objects: HashMap<String, PBXObject>,
-    /// ID of the root PBXProject object
+    /// ID of the root `PBXProject` object
     root_object_id: String,
 }

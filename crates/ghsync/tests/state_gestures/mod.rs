@@ -14,14 +14,14 @@ async fn dry_run_writes_nothing() {
 
     let report = run(&mut kb, &mut gh, &cfg, true).await;
 
-    assert!(report.created.is_empty());
+    assert_eq!(report.created, [] as [String; 0]);
     assert_eq!(report.would_create, vec![card.id.clone()]);
     assert!(gh.issues.is_empty());
     assert!(gh.milestones.is_empty());
-    assert!(gh.closed_calls.is_empty());
-    assert!(gh.comments_posted.is_empty());
+    assert_eq!(gh.closed_calls, [] as [(String, u32); 0]);
+    assert_eq!(gh.comments_posted, [] as [(String, u32, String); 0]);
     let v = kb.show(&card.id).await.unwrap();
-    assert!(v.comments.is_empty());
+    assert_eq!(v.comments, [] as [String; 0]);
 }
 
 #[tokio::test]
@@ -53,7 +53,7 @@ async fn done_card_closes_open_issue_exactly_once() {
     // Second push: the issue is already closed — no additional close.
     let r2 = run(&mut kb, &mut gh, &cfg, false).await;
     assert_eq!(gh.closed_calls.len(), 1);
-    assert!(r2.gestures.is_empty());
+    assert_eq!(r2.gestures, [] as [ghsync::push::Gesture; 0]);
 }
 
 #[tokio::test]
@@ -149,5 +149,5 @@ async fn unknown_repo_is_drift_not_error() {
         report.skipped
     );
     assert!(gh.issues.is_empty());
-    assert!(report.created.is_empty());
+    assert_eq!(report.created, [] as [String; 0]);
 }

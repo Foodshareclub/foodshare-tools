@@ -69,8 +69,7 @@ pub async fn run(format: &str) -> Result<()> {
         // Check if locale is available from API
         let available = api_locales
             .as_ref()
-            .map(|l| l.locales.contains(&info.code.to_string()))
-            .unwrap_or(true);
+            .is_none_or(|l| l.locales.contains(&info.code.to_string()));
 
         let code_display = if available {
             info.code.green().to_string()
@@ -112,9 +111,7 @@ async fn run_json(client: &ApiClient) -> Result<()> {
 
     let output = JsonLocalesOutput {
         total: locales.len(),
-        default: api_locales
-            .map(|l| l.default)
-            .unwrap_or_else(|| "en".to_string()),
+        default: api_locales.map_or_else(|| "en".to_string(), |l| l.default),
         locales,
     };
 

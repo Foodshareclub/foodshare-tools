@@ -38,6 +38,10 @@ pub(crate) enum StepResult {
 
 impl Orchestrator {
     /// Run every domain in the plan, stopping at the first failure.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub async fn run_plan(&self) -> Result<PlanOutcome> {
         let started = Instant::now();
         let started_at = history::now();
@@ -62,7 +66,7 @@ impl Orchestrator {
         self.end_run();
         let outcome = PlanOutcome {
             success,
-            duration_ms: started.elapsed().as_millis() as u64,
+            duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
             domains,
         };
         self.record_run(
@@ -78,6 +82,10 @@ impl Orchestrator {
     ///
     /// A phase can mix domains — the web type check and the backend tests
     /// run together — so running one domain runs only its own steps.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub async fn run_domain(&self, kind: DomainKind) -> Result<DomainOutcome> {
         let started = Instant::now();
         let started_at = history::now();
@@ -107,7 +115,7 @@ impl Orchestrator {
         let outcome = DomainOutcome {
             kind,
             success,
-            duration_ms: started.elapsed().as_millis() as u64,
+            duration_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
             steps,
         };
         self.record_run(
@@ -224,7 +232,10 @@ impl Orchestrator {
                 let domain = step.domain;
                 let pump = tokio::spawn(async move {
                     while let Some(line) = rx.recv().await {
-                        let mut state = inner.state.write().unwrap_or_else(|e| e.into_inner());
+                        let mut state = inner
+                            .state
+                            .write()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner);
                         if let Some(entry) = state.domains.iter_mut().find(|d| d.kind == domain) {
                             entry.push_log(line);
                         }

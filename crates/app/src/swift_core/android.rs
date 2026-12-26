@@ -5,7 +5,12 @@ use foodshare_core::error::Result;
 use owo_colors::OwoColorize;
 use std::path::{Path, PathBuf};
 
+#[allow(clippy::missing_panics_doc)]
 /// Copy built libraries to Android project
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn copy_to_android_project(output_dir: &Path, android_project_dir: &Path) -> Result<()> {
     let jni_libs_dir = android_project_dir.join("app/src/main/jniLibs");
     std::fs::create_dir_all(&jni_libs_dir)?;
@@ -33,7 +38,8 @@ pub fn copy_to_android_project(output_dir: &Path, android_project_dir: &Path) ->
     Ok(())
 }
 
-/// Detect Android project relative to FoodshareCore
+/// Detect Android project relative to `FoodshareCore`
+#[must_use]
 pub fn detect_android_project(project_dir: &Path) -> Option<PathBuf> {
     // Check ../fs-app (matches shell script)
     let android_dir = project_dir.join("../fs-app");

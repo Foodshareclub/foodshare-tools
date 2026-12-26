@@ -7,16 +7,22 @@ use foodshare_core::process::{CommandResult, command_exists, run_command, run_co
 use std::path::Path;
 
 /// Returns true if the ktlint CLI tool is installed and available
+#[must_use]
 pub fn has_ktlint() -> bool {
     command_exists("ktlint")
 }
 
 /// Returns true if the detekt CLI tool is installed and available
+#[must_use]
 pub fn has_detekt() -> bool {
     command_exists("detekt")
 }
 
 /// Format Kotlin files with ktlint
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn format(files: &[&str]) -> Result<CommandResult> {
     let mut args = vec!["-F"];
     args.extend(files);
@@ -24,21 +30,37 @@ pub fn format(files: &[&str]) -> Result<CommandResult> {
 }
 
 /// Format Kotlin files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn format_directory(dir: &Path) -> Result<CommandResult> {
     run_command_in_dir("ktlint", &["-F", "**/*.kt", "**/*.kts"], dir)
 }
 
 /// Check Kotlin files with ktlint (no fix)
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn check(files: &[&str]) -> Result<CommandResult> {
     run_command("ktlint", files)
 }
 
 /// Check Kotlin files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn check_directory(dir: &Path) -> Result<CommandResult> {
     run_command_in_dir("ktlint", &["**/*.kt", "**/*.kts"], dir)
 }
 
 /// Run detekt static analysis
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn detekt_analyze(config_path: Option<&str>) -> Result<CommandResult> {
     let mut args = vec!["--build-upon-default-config"];
 
@@ -51,6 +73,10 @@ pub fn detekt_analyze(config_path: Option<&str>) -> Result<CommandResult> {
 }
 
 /// Run detekt with auto-correct
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn detekt_fix(config_path: Option<&str>) -> Result<CommandResult> {
     let mut args = vec!["--auto-correct", "--build-upon-default-config"];
 
@@ -63,12 +89,20 @@ pub fn detekt_fix(config_path: Option<&str>) -> Result<CommandResult> {
 }
 
 /// Get ktlint version
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn ktlint_version() -> Result<String> {
     let result = run_command("ktlint", &["--version"])?;
     Ok(result.stdout.trim().to_string())
 }
 
 /// Get detekt version
+///
+/// # Errors
+///
+/// Returns an error when the Kotlin tool command fails or cannot be spawned.
 pub fn detekt_version() -> Result<String> {
     let result = run_command("detekt", &["--version"])?;
     Ok(result.stdout.trim().to_string())

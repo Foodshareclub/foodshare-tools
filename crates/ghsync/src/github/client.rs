@@ -5,12 +5,17 @@ use super::types::{GitHubError, Issue};
 /// A GitHub client over `reqwest` (REST + GraphQL).
 pub struct RealGitHub {
     pub(crate) client: reqwest::Client,
+    /// Data structure.
     pub api: String,
+    /// Data structure.
     pub org: String,
     token: String,
 }
 
 impl RealGitHub {
+    #[allow(clippy::missing_panics_doc)]
+    #[must_use]
+    /// Create a new instance.
     pub fn new(api: &str, org: &str, token: &str) -> Self {
         Self {
             // A stalled endpoint must not hang the 15-minute cron run
@@ -86,7 +91,10 @@ impl RealGitHub {
         Issue {
             owner: self.org.clone(),
             repo: repo.to_string(),
-            number: v.get("number").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+            number: v
+                .get("number")
+                .and_then(serde_json::Value::as_u64)
+                .map_or(0, |n| u32::try_from(n).unwrap_or(u32::MAX)),
             author: v
                 .pointer("/user/login")
                 .and_then(|u| u.as_str())

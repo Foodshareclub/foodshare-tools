@@ -41,9 +41,6 @@
 //! # }
 //! ```
 
-#![warn(missing_docs)]
-#![warn(clippy::all)]
-
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 
@@ -144,7 +141,7 @@ impl Orchestrator {
     /// Build an orchestrator, with a configuration file's changes applied.
     #[must_use]
     pub fn with_config(workspace: Workspace, options: Options, config: &plan::PlanConfig) -> Self {
-        let plan = plan::Plan::build_with(&workspace, options, config);
+        let plan = Plan::build_with(&workspace, options, config);
         let policy = RetryPolicy {
             max_retries: options
                 .max_retries
@@ -164,14 +161,14 @@ impl Orchestrator {
 
     /// Give the orchestrator a retry policy.
     #[must_use]
-    pub fn with_retry_policy(mut self, policy: RetryPolicy) -> Self {
+    pub const fn with_retry_policy(mut self, policy: RetryPolicy) -> Self {
         self.policy = policy;
         self
     }
 
     /// The retry policy the orchestrator runs with.
     #[must_use]
-    pub fn retry_policy(&self) -> RetryPolicy {
+    pub const fn retry_policy(&self) -> RetryPolicy {
         self.policy
     }
 
@@ -191,6 +188,10 @@ impl Orchestrator {
     ///
     /// A file that is not there is not an error: the built-in plan is
     /// the plan.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the plan, step or history operation fails.
     pub fn from_workspace(workspace: Workspace, options: Options) -> Result<Self> {
         let config = plan::PlanConfig::load(workspace.root())?;
         Ok(Self::with_config(workspace, options, &config))
@@ -198,13 +199,13 @@ impl Orchestrator {
 
     /// The workspace being orchestrated.
     #[must_use]
-    pub fn workspace(&self) -> &Workspace {
+    pub const fn workspace(&self) -> &Workspace {
         &self.workspace
     }
 
     /// The plan that will be run.
     #[must_use]
-    pub fn plan(&self) -> &Plan {
+    pub const fn plan(&self) -> &Plan {
         &self.plan
     }
 
@@ -214,7 +215,7 @@ impl Orchestrator {
         self.inner
             .state
             .read()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
     }
 

@@ -67,16 +67,16 @@ pub struct ScannerConfig {
     pub include_line_content: bool,
 }
 
-fn default_api_version() -> u32 {
+const fn default_api_version() -> u32 {
     CONFIG_API_VERSION
 }
-fn default_entropy_threshold() -> f64 {
+const fn default_entropy_threshold() -> f64 {
     DEFAULT_ENTROPY_THRESHOLD
 }
-fn default_entropy_min_length() -> usize {
+const fn default_entropy_min_length() -> usize {
     DEFAULT_ENTROPY_MIN_LENGTH
 }
-fn default_max_line_length() -> usize {
+const fn default_max_line_length() -> usize {
     DEFAULT_MAX_LINE_LENGTH
 }
 
@@ -108,6 +108,10 @@ impl ScannerConfig {
     }
 
     /// Load configuration from a TOML file.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the check fails or the configuration cannot be parsed.
     pub fn from_toml_file(path: impl AsRef<Path>) -> ScanResult<Self> {
         let content = std::fs::read_to_string(path.as_ref()).map_err(|e| ScanError::FileRead {
             path: path.as_ref().to_path_buf(),
@@ -117,6 +121,10 @@ impl ScannerConfig {
     }
 
     /// Parse configuration from TOML string.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the check fails or the configuration cannot be parsed.
     pub fn from_toml(content: &str) -> ScanResult<Self> {
         toml::from_str(content).map_err(|e| ScanError::Config {
             message: e.to_string(),
@@ -124,6 +132,10 @@ impl ScannerConfig {
     }
 
     /// Load configuration from a JSON file.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the check fails or the configuration cannot be parsed.
     pub fn from_json_file(path: impl AsRef<Path>) -> ScanResult<Self> {
         let content = std::fs::read_to_string(path.as_ref()).map_err(|e| ScanError::FileRead {
             path: path.as_ref().to_path_buf(),
@@ -133,6 +145,10 @@ impl ScannerConfig {
     }
 
     /// Parse configuration from JSON string.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the check fails or the configuration cannot be parsed.
     pub fn from_json(content: &str) -> ScanResult<Self> {
         serde_json::from_str(content).map_err(|e| ScanError::Config {
             message: e.to_string(),

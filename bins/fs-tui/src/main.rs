@@ -1,4 +1,4 @@
-//! FoodShare TUI — live mono-ecosystem build/test monitor
+//! `FoodShare` TUI — live mono-ecosystem build/test monitor
 //!
 //! The TUI is a front-end over `foodshare-orchestrator`: the same
 //! implementation the CLI and the HTTP daemon drive. It shows the five
@@ -92,20 +92,17 @@ async fn main() -> Result<()> {
         let code = match (command.domain(), client) {
             (Some(kind), Some(client)) => {
                 println!("fs-tui: asking the daemon to run {}", kind.label());
-                match client.run_and_wait(kind).await {
-                    Some(outcome) => {
-                        println!(
-                            "{} {} ({}ms)",
-                            outcome.kind.label(),
-                            if outcome.success { "PASS" } else { "FAIL" },
-                            outcome.duration_ms
-                        );
-                        i32::from(!outcome.success)
-                    }
-                    None => {
-                        println!("❌ the daemon did not answer");
-                        1
-                    }
+                if let Some(outcome) = client.run_and_wait(kind).await {
+                    println!(
+                        "{} {} ({}ms)",
+                        outcome.kind.label(),
+                        if outcome.success { "PASS" } else { "FAIL" },
+                        outcome.duration_ms
+                    );
+                    i32::from(!outcome.success)
+                } else {
+                    println!("❌ the daemon did not answer");
+                    1
                 }
             }
             (Some(kind), None) => {
@@ -121,15 +118,12 @@ async fn main() -> Result<()> {
             }
             (None, Some(client)) => {
                 println!("fs-tui: asking the daemon to verify every domain");
-                match client.run_all_and_wait().await {
-                    Some(outcome) => {
-                        print_outcome(&outcome);
-                        i32::from(!outcome.success)
-                    }
-                    None => {
-                        println!("❌ the daemon did not answer");
-                        1
-                    }
+                if let Some(outcome) = client.run_all_and_wait().await {
+                    print_outcome(&outcome);
+                    i32::from(!outcome.success)
+                } else {
+                    println!("❌ the daemon did not answer");
+                    1
                 }
             }
             (None, None) => {

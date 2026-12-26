@@ -1,8 +1,8 @@
-//! ETag generation for HTTP caching.
+//! `ETag` generation for HTTP caching.
 
 use sha2::{Digest, Sha256};
 
-/// Generate an ETag for content.
+/// Generate an `ETag` for content.
 ///
 /// Uses SHA-256 hash of the content, truncated to 32 characters.
 ///
@@ -10,32 +10,33 @@ use sha2::{Digest, Sha256};
 /// * `content` - Content to hash
 ///
 /// # Returns
-/// ETag string (quoted for HTTP header use)
+/// `ETag` string (quoted for HTTP header use)
+#[must_use]
 pub fn generate_etag(content: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(content);
     let hash = hasher.finalize();
     let hex = hex::encode(&hash[..16]); // Use first 16 bytes (32 hex chars)
-    format!("\"{}\"", hex)
+    format!("\"{hex}\"")
 }
 
-/// Generate a weak ETag for content.
+/// Generate a weak `ETag` for content.
 ///
-/// Weak ETags indicate that the response is semantically equivalent
+/// Weak `ETags` indicate that the response is semantically equivalent
 /// but not byte-for-byte identical.
 ///
 /// # Arguments
 /// * `content` - Content to hash
 ///
 /// # Returns
-/// Weak ETag string
+/// Weak `ETag` string
 #[allow(dead_code)]
 pub fn generate_weak_etag(content: &[u8]) -> String {
     let mut hasher = Sha256::new();
     hasher.update(content);
     let hash = hasher.finalize();
     let hex = hex::encode(&hash[..16]);
-    format!("W/\"{}\"", hex)
+    format!("W/\"{hex}\"")
 }
 
 #[cfg(test)]

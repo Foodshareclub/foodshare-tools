@@ -7,9 +7,54 @@ use regex::Regex;
 use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
+use std::sync::LazyLock;
+
+// Compiling a regex is far more expensive than matching with one, so the
+// patterns are compiled once per process instead of once per call or loop
+// iteration.
+static ROOT_OBJECT_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"rootObject\s*=\s*([A-F0-9]{24})").unwrap());
+static FILE_REF_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]+\}").unwrap()
+});
+static PATH_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"path\s*=\s*"?([^";]+)"?"#).unwrap());
+static NAME_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"name\s*=\s*"?([^";]+)"?"#).unwrap());
+static SOURCE_TREE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"sourceTree\s*=\s*"?([^";]+)"?"#).unwrap());
+static BUILD_FILE_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{isa\s*=\s*PBXBuildFile;\s*fileRef\s*=\s*([A-F0-9]{24})",
+    )
+    .unwrap()
+});
+static NATIVE_TARGET_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"([A-F0-9]{24})\s*/\*\s*([^*]+)\s*\*/\s*=\s*\{[^}]*isa\s*=\s*PBXNativeTarget")
+        .unwrap()
+});
+static BUILD_PHASES_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"buildPhases\s*=\s*\(([^)]+)\)").unwrap());
+static SOURCES_PHASE_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{[^}]*isa\s*=\s*PBXSourcesBuildPhase").unwrap()
+});
+static PHASE_FILES_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"files\s*=\s*\(([^)]+)\)").unwrap());
+static GROUP_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{[^}]*isa\s*=\s*PBXGroup").unwrap()
+});
+static GROUP_PATH_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(?m)^\s*path\s*=\s*"?([^";]+)"?"#).unwrap());
+static CHILDREN_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"children\s*=\s*\(([^)]*)\)").unwrap());
+static OBJECT_ID_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([A-F0-9]{24})").unwrap());
 
 impl XcodeProject {
     /// Open an Xcode project
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the Xcode project cannot be read, parsed or written.
     pub fn open(path: &Path) -> Result<Self> {
         let pbxproj_path = path.join("project.pbxproj");
         if !pbxproj_path.exists() {
@@ -25,30 +70,24 @@ impl XcodeProject {
         let mut project = Self {
             path: path.to_path_buf(),
             project_dir,
-            content: content.clone(),
+            content,
             objects: HashMap::new(),
             root_object_id: String::new(),
         };
 
-        project.parse()?;
+        project.parse();
         Ok(project)
     }
 
     /// Parse the project file
-    fn parse(&mut self) -> Result<()> {
+    fn parse(&mut self) {
         // Extract rootObject
-        let root_re = Regex::new(r#"rootObject\s*=\s*([A-F0-9]{24})"#).unwrap();
-        if let Some(cap) = root_re.captures(&self.content) {
+        if let Some(cap) = ROOT_OBJECT_RE.captures(&self.content) {
             self.root_object_id = cap[1].to_string();
         }
 
         // Parse PBXFileReference entries
-        let file_ref_re = Regex::new(
-            r#"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{isa\s*=\s*PBXFileReference;[^}]+\}"#,
-        )
-        .unwrap();
-
-        for cap in file_ref_re.captures_iter(&self.content) {
+        for cap in FILE_REF_RE.captures_iter(&self.content) {
             let id = cap[0].split_whitespace().next().unwrap_or("").to_string();
             let body = &cap[0];
 
@@ -56,20 +95,17 @@ impl XcodeProject {
             properties.insert("isa".to_string(), "PBXFileReference".to_string());
 
             // Extract path
-            let path_re = Regex::new(r#"path\s*=\s*"?([^";]+)"?"#).unwrap();
-            if let Some(path_cap) = path_re.captures(body) {
+            if let Some(path_cap) = PATH_RE.captures(body) {
                 properties.insert("path".to_string(), path_cap[1].trim().to_string());
             }
 
             // Extract name
-            let name_re = Regex::new(r#"name\s*=\s*"?([^";]+)"?"#).unwrap();
-            if let Some(name_cap) = name_re.captures(body) {
+            if let Some(name_cap) = NAME_RE.captures(body) {
                 properties.insert("name".to_string(), name_cap[1].trim().to_string());
             }
 
             // Extract sourceTree
-            let tree_re = Regex::new(r#"sourceTree\s*=\s*"?([^";]+)"?"#).unwrap();
-            if let Some(tree_cap) = tree_re.captures(body) {
+            if let Some(tree_cap) = SOURCE_TREE_RE.captures(body) {
                 properties.insert("sourceTree".to_string(), tree_cap[1].trim().to_string());
             }
 
@@ -85,11 +121,7 @@ impl XcodeProject {
         }
 
         // Parse PBXBuildFile entries
-        let build_file_re = Regex::new(
-            r#"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{isa\s*=\s*PBXBuildFile;\s*fileRef\s*=\s*([A-F0-9]{24})"#
-        ).unwrap();
-
-        for cap in build_file_re.captures_iter(&self.content) {
+        for cap in BUILD_FILE_RE.captures_iter(&self.content) {
             let id = cap[1].to_string();
             let file_ref = cap[2].to_string();
 
@@ -109,12 +141,7 @@ impl XcodeProject {
         }
 
         // Parse PBXNativeTarget entries
-        let target_re = Regex::new(
-            r#"([A-F0-9]{24})\s*/\*\s*([^*]+)\s*\*/\s*=\s*\{[^}]*isa\s*=\s*PBXNativeTarget"#,
-        )
-        .unwrap();
-
-        for cap in target_re.captures_iter(&self.content) {
+        for cap in NATIVE_TARGET_RE.captures_iter(&self.content) {
             let id = cap[1].to_string();
             let name = cap[2].trim().to_string();
 
@@ -127,8 +154,7 @@ impl XcodeProject {
             let search_end = (target_start + 2000).min(self.content.len());
             let target_context = &self.content[target_start..search_end];
 
-            let phases_re = Regex::new(r#"buildPhases\s*=\s*\(([^)]+)\)"#).unwrap();
-            if let Some(phases_cap) = phases_re.captures(target_context) {
+            if let Some(phases_cap) = BUILD_PHASES_RE.captures(target_context) {
                 properties.insert("buildPhases".to_string(), phases_cap[1].to_string());
             }
 
@@ -144,12 +170,7 @@ impl XcodeProject {
         }
 
         // Parse PBXSourcesBuildPhase entries
-        let sources_re = Regex::new(
-            r#"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{[^}]*isa\s*=\s*PBXSourcesBuildPhase"#,
-        )
-        .unwrap();
-
-        for cap in sources_re.captures_iter(&self.content) {
+        for cap in SOURCES_PHASE_RE.captures_iter(&self.content) {
             let id = cap[1].to_string();
 
             let mut properties = HashMap::new();
@@ -160,8 +181,7 @@ impl XcodeProject {
             let search_end = (phase_start + 50000).min(self.content.len());
             let phase_context = &self.content[phase_start..search_end];
 
-            let files_re = Regex::new(r#"files\s*=\s*\(([^)]+)\)"#).unwrap();
-            if let Some(files_cap) = files_re.captures(phase_context) {
+            if let Some(files_cap) = PHASE_FILES_RE.captures(phase_context) {
                 properties.insert("files".to_string(), files_cap[1].to_string());
             }
 
@@ -175,19 +195,14 @@ impl XcodeProject {
                 },
             );
         }
-
-        Ok(())
     }
 
-    /// Parse all PBXGroup entries from the project file
+    /// Parse all `PBXGroup` entries from the project file
     pub(crate) fn parse_groups(&self) -> Vec<GroupReference> {
         let mut groups = Vec::new();
 
         // Match PBXGroup entries
-        let group_re =
-            Regex::new(r#"([A-F0-9]{24})\s*/\*[^*]*\*/\s*=\s*\{[^}]*isa\s*=\s*PBXGroup"#).unwrap();
-
-        for cap in group_re.captures_iter(&self.content) {
+        for cap in GROUP_RE.captures_iter(&self.content) {
             let id = cap[1].to_string();
             let start = cap.get(0).unwrap().start();
 
@@ -196,31 +211,23 @@ impl XcodeProject {
             let block = &self.content[start..search_end];
 
             // Extract name
-            let name = Regex::new(r#"name\s*=\s*"?([^";]+)"?"#)
-                .ok()
-                .and_then(|re| re.captures(block))
-                .map(|c| c[1].trim().to_string());
+            let name = NAME_RE.captures(block).map(|c| c[1].trim().to_string());
 
             // Extract path
-            let path = Regex::new(r#"(?m)^\s*path\s*=\s*"?([^";]+)"?"#)
-                .ok()
-                .and_then(|re| re.captures(block))
+            let path = GROUP_PATH_RE
+                .captures(block)
                 .map(|c| c[1].trim().to_string());
 
             // Extract sourceTree
-            let source_tree = Regex::new(r#"sourceTree\s*=\s*"?([^";]+)"?"#)
-                .ok()
-                .and_then(|re| re.captures(block))
-                .map(|c| c[1].trim().to_string())
-                .unwrap_or_else(|| "<group>".to_string());
+            let source_tree = SOURCE_TREE_RE
+                .captures(block)
+                .map_or_else(|| "<group>".to_string(), |c| c[1].trim().to_string());
 
             // Extract children
-            let children = Regex::new(r#"children\s*=\s*\(([^)]*)\)"#)
-                .ok()
-                .and_then(|re| re.captures(block))
+            let children = CHILDREN_RE
+                .captures(block)
                 .map(|c| {
-                    Regex::new(r#"([A-F0-9]{24})"#)
-                        .unwrap()
+                    OBJECT_ID_RE
                         .captures_iter(&c[1])
                         .map(|m| m[1].to_string())
                         .collect()
@@ -240,17 +247,20 @@ impl XcodeProject {
     }
 
     /// Get all groups in the project
+    #[must_use]
     pub fn groups(&self) -> Vec<GroupReference> {
         self.parse_groups()
     }
 
-    /// Find the main (root) group ID from PBXProject
+    /// Find the main (root) group ID from `PBXProject`
+    #[must_use]
     pub fn find_main_group_id(&self) -> Option<String> {
-        let re = Regex::new(r#"mainGroup\s*=\s*([A-F0-9]{24})"#).ok()?;
+        let re = Regex::new(r"mainGroup\s*=\s*([A-F0-9]{24})").ok()?;
         re.captures(&self.content).map(|c| c[1].to_string())
     }
 
     /// Find a group by its path (e.g., "FoodShare/Core/Design")
+    #[must_use]
     pub fn find_group_by_path(&self, path: &str) -> Option<GroupReference> {
         let groups = self.parse_groups();
         let path_parts: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();

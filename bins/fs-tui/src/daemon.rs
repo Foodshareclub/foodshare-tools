@@ -16,7 +16,7 @@ pub struct DaemonClient {
 
 impl DaemonClient {
     /// Build a client for a daemon.
-    pub fn new(base_url: impl Into<String>) -> Self {
+    pub(crate) fn new(base_url: impl Into<String>) -> Self {
         let base_url = base_url.into().trim_end_matches('/').to_string();
         Self {
             http: reqwest::Client::new(),
@@ -25,7 +25,7 @@ impl DaemonClient {
     }
 
     /// The state of the run in progress.
-    pub async fn status(&self) -> Option<State> {
+    pub(crate) async fn status(&self) -> Option<State> {
         let response = self
             .http
             .get(format!("{}/status", self.base_url))
@@ -40,12 +40,12 @@ impl DaemonClient {
     }
 
     /// Ask the daemon to start a domain.
-    pub async fn run(&self, domain: DomainKind) -> bool {
+    pub(crate) async fn run(&self, domain: DomainKind) -> bool {
         self.post(&format!("/run/{}", domain.name())).await
     }
 
     /// Ask the daemon to run a domain, and wait for the result.
-    pub async fn run_and_wait(
+    pub(crate) async fn run_and_wait(
         &self,
         domain: DomainKind,
     ) -> Option<foodshare_orchestrator::DomainOutcome> {
@@ -62,7 +62,7 @@ impl DaemonClient {
     }
 
     /// Ask the daemon to run the whole plan, and wait for the result.
-    pub async fn run_all_and_wait(&self) -> Option<foodshare_orchestrator::PlanOutcome> {
+    pub(crate) async fn run_all_and_wait(&self) -> Option<foodshare_orchestrator::PlanOutcome> {
         let response = self
             .http
             .post(format!("{}/run/all?wait=true", self.base_url))
@@ -76,12 +76,12 @@ impl DaemonClient {
     }
 
     /// Ask the daemon to start the whole plan.
-    pub async fn run_all(&self) -> bool {
+    pub(crate) async fn run_all(&self) -> bool {
         self.post("/run/all").await
     }
 
     /// Ask the daemon to stop the run in progress.
-    pub async fn cancel(&self) -> bool {
+    pub(crate) async fn cancel(&self) -> bool {
         self.post("/cancel").await
     }
 

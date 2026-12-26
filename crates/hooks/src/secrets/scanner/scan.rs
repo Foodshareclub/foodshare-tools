@@ -14,6 +14,7 @@ use super::super::util::{mask_secret, truncate_line};
 use super::SecretScanner;
 
 impl SecretScanner {
+    #[allow(clippy::too_many_lines)]
     /// Scan content string and return findings.
     #[must_use]
     pub fn scan_str(&self, content: &str, file_name: &str) -> ScanOutput {
@@ -51,10 +52,10 @@ impl SecretScanner {
                     continue;
                 }
 
-                if let Some(min_sev) = self.config.min_severity {
-                    if cp.def.severity > min_sev {
-                        continue;
-                    }
+                if let Some(min_sev) = self.config.min_severity
+                    && cp.def.severity > min_sev
+                {
+                    continue;
                 }
 
                 if let Some(m) = cp.regex.find(line) {
@@ -111,10 +112,10 @@ impl SecretScanner {
                     continue;
                 }
 
-                if let Some(min_sev) = self.config.min_severity {
-                    if cp.def.severity > min_sev {
-                        continue;
-                    }
+                if let Some(min_sev) = self.config.min_severity
+                    && cp.def.severity > min_sev
+                {
+                    continue;
                 }
 
                 if let Some(m) = cp.regex.find(line) {
@@ -163,61 +164,60 @@ impl SecretScanner {
             }
 
             // Entropy detection
-            if self.config.enable_entropy {
-                if let Some(cap) = ASSIGNMENT_PATTERN.captures(line) {
-                    if let Some(value) = cap.get(1) {
-                        let val_str = value.as_str();
+            if self.config.enable_entropy
+                && let Some(cap) = ASSIGNMENT_PATTERN.captures(line)
+                && let Some(value) = cap.get(1)
+            {
+                let val_str = value.as_str();
 
-                        // Skip if already matched
-                        let already_matched = output
-                            .findings
-                            .iter()
-                            .any(|f| f.line == line_num + 1 && f.file == file_name);
+                // Skip if already matched
+                let already_matched = output
+                    .findings
+                    .iter()
+                    .any(|f| f.line == line_num + 1 && f.file == file_name);
 
-                        if !already_matched
-                            && is_high_entropy_secret(
-                                val_str,
-                                self.config.entropy_threshold,
-                                self.config.entropy_min_length,
-                            )
-                        {
-                            let fingerprint = Finding::generate_fingerprint(
-                                "entropy-detection",
-                                file_name,
-                                line_num + 1,
-                                val_str,
-                            );
+                if !already_matched
+                    && is_high_entropy_secret(
+                        val_str,
+                        self.config.entropy_threshold,
+                        self.config.entropy_min_length,
+                    )
+                {
+                    let fingerprint = Finding::generate_fingerprint(
+                        "entropy-detection",
+                        file_name,
+                        line_num + 1,
+                        val_str,
+                    );
 
-                            if !self.config.allowlist_fingerprints.contains(&fingerprint)
-                                && !seen_fingerprints.contains(&fingerprint)
-                            {
-                                seen_fingerprints.insert(fingerprint.clone());
+                    if !self.config.allowlist_fingerprints.contains(&fingerprint)
+                        && !seen_fingerprints.contains(&fingerprint)
+                    {
+                        seen_fingerprints.insert(fingerprint.clone());
 
-                                let finding = Finding {
-                                    id: Finding::generate_id(&fingerprint),
-                                    pattern_id: "entropy-detection".into(),
-                                    pattern_name: "High-Entropy String".into(),
-                                    file: file_name.to_string(),
-                                    line: line_num + 1,
-                                    column: value.start() + 1,
-                                    masked_value: mask_secret(val_str),
-                                    severity: Severity::Low,
-                                    category: PatternCategory::Custom,
-                                    line_content: if self.config.include_line_content {
-                                        Some(truncate_line(line, self.config.max_line_length))
-                                    } else {
-                                        None
-                                    },
-                                    fingerprint,
-                                };
+                        let finding = Finding {
+                            id: Finding::generate_id(&fingerprint),
+                            pattern_id: "entropy-detection".into(),
+                            pattern_name: "High-Entropy String".into(),
+                            file: file_name.to_string(),
+                            line: line_num + 1,
+                            column: value.start() + 1,
+                            masked_value: mask_secret(val_str),
+                            severity: Severity::Low,
+                            category: PatternCategory::Custom,
+                            line_content: if self.config.include_line_content {
+                                Some(truncate_line(line, self.config.max_line_length))
+                            } else {
+                                None
+                            },
+                            fingerprint,
+                        };
 
-                                if let Some(ref callback) = self.on_finding {
-                                    callback(&finding);
-                                }
-
-                                output.findings.push(finding);
-                            }
+                        if let Some(ref callback) = self.on_finding {
+                            callback(&finding);
                         }
+
+                        output.findings.push(finding);
                     }
                 }
             }
@@ -225,7 +225,7 @@ impl SecretScanner {
 
         // Update stats
         output.stats.findings_count = output.findings.len();
-        output.stats.duration_ms = start.elapsed().as_millis() as u64;
+        output.stats.duration_ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
 
         for finding in &output.findings {
             *output
@@ -275,6 +275,7 @@ impl SecretScanner {
     }
 
     /// Scan multiple files in parallel.
+    #[must_use]
     pub fn scan_files(&self, paths: &[PathBuf]) -> ScanOutput {
         let start = Instant::now();
 
@@ -289,7 +290,7 @@ impl SecretScanner {
             output.merge(result);
         }
 
-        output.stats.duration_ms = start.elapsed().as_millis() as u64;
+        output.stats.duration_ms = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
         output.stats.pattern_version = PATTERN_VERSION.to_string();
 
         output
@@ -307,7 +308,7 @@ impl SecretScanner {
                 for entry in walkdir::WalkDir::new(path)
                     .follow_links(false)
                     .into_iter()
-                    .filter_map(|e| e.ok())
+                    .filter_map(Result::ok)
                     .filter(|e| e.file_type().is_file())
                 {
                     all_files.push(entry.path().to_path_buf());

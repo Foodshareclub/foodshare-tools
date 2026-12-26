@@ -6,6 +6,10 @@ use owo_colors::OwoColorize;
 use std::path::PathBuf;
 
 /// Check prerequisites for building Swift for Android
+///
+/// # Errors
+///
+/// Returns an error when the Swift build step fails.
 pub fn check_prerequisites() -> Result<PrerequisiteStatus> {
     let mut status = PrerequisiteStatus::default();
 
@@ -48,7 +52,8 @@ pub struct PrerequisiteStatus {
 
 impl PrerequisiteStatus {
     /// Returns true if all critical prerequisites are met
-    pub fn is_ready(&self) -> bool {
+    #[must_use]
+    pub const fn is_ready(&self) -> bool {
         self.swift_installed && self.android_sdk_installed && self.ndk_installed
     }
 

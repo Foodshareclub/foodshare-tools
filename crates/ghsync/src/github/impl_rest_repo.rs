@@ -56,7 +56,7 @@ impl RealGitHub {
             .await
             .map_err(|e| GitHubError::Io(e.to_string()))?;
         Ok(v.get("has_discussions")
-            .and_then(|h| h.as_bool())
+            .and_then(serde_json::Value::as_bool)
             .unwrap_or(false))
     }
 
@@ -72,7 +72,10 @@ impl RealGitHub {
             .json::<serde_json::Value>()
             .await
             .map_err(|e| GitHubError::Io(e.to_string()))?;
-        let merged = v.get("merged").and_then(|m| m.as_bool()).unwrap_or(false);
+        let merged = v
+            .get("merged")
+            .and_then(serde_json::Value::as_bool)
+            .unwrap_or(false);
         let head_sha = v
             .pointer("/head/sha")
             .and_then(|s| s.as_str())

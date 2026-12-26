@@ -89,8 +89,7 @@ async fn main() -> Result<()> {
             if outcome.success {
                 let size = outcome
                     .size_kb
-                    .map(|kb| format!("{kb} KB"))
-                    .unwrap_or_else(|| "size unknown".to_string());
+                    .map_or_else(|| "size unknown".to_string(), |kb| format!("{kb} KB"));
                 println!(
                     "✅ [{}] compiled in {}ms -> {} ({size}, wasm-opt -Oz)",
                     outcome.crate_name,

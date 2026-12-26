@@ -190,7 +190,7 @@ async fn card_without_verdict_gets_no_discussion() {
     let report = run_feed(&mut kb, &mut gh, &cfg).await;
 
     assert_eq!(report.created, 0);
-    assert!(gh.created_discussions.is_empty());
+    assert_eq!(gh.created_discussions, [] as [(String, String, String); 0]);
 }
 
 #[tokio::test]
@@ -218,8 +218,8 @@ async fn repo_without_discussions_is_skipped_with_zero_calls() {
         report.skipped[0].1.contains("discussions disabled"),
         "skip must be logged: {report:?}"
     );
-    assert!(gh.created_discussions.is_empty());
-    assert!(gh.discussion_comments.is_empty());
+    assert_eq!(gh.created_discussions, [] as [(String, String, String); 0]);
+    assert_eq!(gh.discussion_comments, [] as [(String, String); 0]);
 
     // Intake side too: with a discussion labeled intake but the repo
     // gated off, nothing is created.
@@ -227,7 +227,7 @@ async fn repo_without_discussions_is_skipped_with_zero_calls() {
     let report2 = ghsync::discuss::intake_discussions(&mut kb, &mut gh, &cfg, false)
         .await
         .unwrap();
-    assert!(report2.created.is_empty());
+    assert_eq!(report2.created, [] as [ghsync::intake::IntakeCard; 0]);
     assert!(
         !kb.created
             .iter()
@@ -235,7 +235,7 @@ async fn repo_without_discussions_is_skipped_with_zero_calls() {
         "no discussion card may be created for a gated repo: {:?}",
         kb.created
     );
-    assert!(gh.removed_labels.is_empty());
+    assert_eq!(gh.removed_labels, [] as [(String, String, String); 0]);
 }
 
 #[tokio::test]
@@ -280,13 +280,13 @@ async fn discussion_intake_creates_one_card_with_key_and_removes_label() {
     assert_eq!(gh.removed_labels.len(), 1);
     assert_eq!(gh.removed_labels[0].2, "L7_intake");
     let d = &gh.discussions[REPO][0];
-    assert!(d.labels.is_empty());
+    assert_eq!(d.labels, [] as [ghsync::github::DiscussionLabel; 0]);
 
     // Second run: the discussion no longer carries the label -> no-op.
     let second = ghsync::discuss::intake_discussions(&mut kb, &mut gh, &cfg, false)
         .await
         .unwrap();
-    assert!(second.created.is_empty());
+    assert_eq!(second.created, [] as [ghsync::intake::IntakeCard; 0]);
     assert_eq!(kb.created.len(), 1, "still exactly one card");
 }
 
@@ -310,13 +310,13 @@ async fn discussion_intake_requires_label_support() {
         .await
         .unwrap();
 
-    assert!(report.created.is_empty());
+    assert_eq!(report.created, [] as [ghsync::intake::IntakeCard; 0]);
     assert_eq!(report.skipped.len(), 1);
     assert!(
         report.skipped[0].1.contains("labels unsupported"),
         "skip must be logged: {report:?}"
     );
-    assert!(kb.created.is_empty());
+    assert_eq!(kb.created, [] as [ghsync::fakes::CreatedCard; 0]);
 }
 
 #[test]
@@ -367,8 +367,8 @@ async fn external_discussion_author_is_skipped_with_note_and_no_card() {
         .await
         .unwrap();
 
-    assert!(report.created.is_empty());
-    assert!(kb.created.is_empty());
+    assert_eq!(report.created, [] as [ghsync::intake::IntakeCard; 0]);
+    assert_eq!(kb.created, [] as [ghsync::fakes::CreatedCard; 0]);
     assert_eq!(report.skipped.len(), 1);
     assert!(report.skipped[0].1.contains("`mallory`"));
     assert_eq!(report.drift.len(), 1);
@@ -382,7 +382,7 @@ async fn external_discussion_author_is_skipped_with_note_and_no_card() {
             .contains("not in allowed_intake_authors")
     );
     // The label is untouched: the discussion keeps `intake`.
-    assert!(gh.removed_labels.is_empty());
+    assert_eq!(gh.removed_labels, [] as [(String, String, String); 0]);
 
     // A second run must not post the note again (deduped).
     let second = ghsync::discuss::intake_discussions(&mut kb, &mut gh, &cfg, false)
@@ -407,5 +407,5 @@ async fn discussion_denied_author_dry_run_skips_without_comment() {
     assert_eq!(report.skipped.len(), 1);
     assert!(report.would_create.is_empty(), "denied -> not would-create");
     assert!(gh.discussion_comments.is_empty(), "dry run writes nothing");
-    assert!(report.drift.is_empty());
+    assert_eq!(report.drift, [] as [ghsync::push::Drift; 0]);
 }
