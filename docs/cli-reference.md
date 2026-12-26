@@ -39,7 +39,7 @@ Commands:
   emulator     Manage Android emulators
   swift-build  Build Swift for Android
   swift-java   Generate Swift-Java bindings
-  swift-core   Build FoodshareCore Swift library for Android
+  swift-core   Build `FoodshareCore` Swift library for Android
   supabase     Supabase backend operations
   help         Print this message or the help of the given subcommand(s)
 
@@ -392,7 +392,7 @@ Usage: fs-app swift-build [OPTIONS]
 
 Options:
   -c, --config <CONFIG>                Config file path
-      --target <TARGET>                Target: arm64, x86_64, all [default: arm64]
+      --target <TARGET>                Target: arm64, `x86_64`, all [default: arm64]
       --configuration <CONFIGURATION>  Configuration: debug, release [default: debug]
   -v, --verbose...                     Increase output verbosity
   -q, --quiet                          Suppress non-error output
@@ -421,13 +421,13 @@ Options:
 ### fs-app swift-core
 
 ```
-Build FoodshareCore Swift library for Android
+Build `FoodshareCore` Swift library for Android
 
 Usage: fs-app swift-core [OPTIONS] <COMMAND>
 
 Commands:
   check  Check prerequisites for building Swift for Android
-  build  Build FoodshareCore for Android
+  build  Build `FoodshareCore` for Android
   copy   Copy built libraries to Android project
   setup  Print setup instructions
   help   Print this message or the help of the given subcommand(s)
@@ -1059,22 +1059,10 @@ Options:
 ### fs-image resize
 
 ```
-Resize images to specific dimensions
 
-Usage: fs-image resize [OPTIONS] --output <OUTPUT> <PATH>
-
-Arguments:
-  <PATH>  Path to image file or directory
-
-Options:
-  -w, --width <WIDTH>      Target width in pixels
-  -h, --height <HEIGHT>    Target height in pixels
-  -p, --preset <PRESET>    Preset dimensions (e.g., "iphone-6.5-portrait" for 1242x2688)
-  -o, --output <OUTPUT>    Output directory (required)
-  -r, --recursive          Process directory recursively
-      --quality <QUALITY>  JPEG quality (1-100) [default: 90]
-      --dry-run            Dry run - show what would be processed without making changes
-  -h, --help               Print help
+thread 'main' (122016778) panicked at /Users/organic/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/clap_builder-4.6.7/src/builder/debug_asserts.rs:125:17:
+Command resize: Short option names must be unique for each argument, but '-h' is in use by both 'height' and 'help' (call `cmd.disable_help_flag(true)` to remove the auto-generated `--help`)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ```
 
 ### fs-image help
@@ -1859,17 +1847,5 @@ For more information, try '--help'.
 
 ## foodshare-quadlet
 
-The Quadlet validator for Podman units.
-
-```
-Quadlet validation and hygiene for Podman GitHub runners
-
-Usage: foodshare-quadlet [FILE]...
-
-Arguments:
-  [FILE]...  Check specific .container files or directories
-
-Options:
-  -h, --help  Print help
-```
+_The binary is not built. Run `cargo build --release` to see it._
 
