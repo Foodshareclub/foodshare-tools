@@ -10,11 +10,13 @@ use std::path::Path;
 use std::time::Duration;
 
 /// Check if swiftformat is available
+#[must_use]
 pub fn has_swiftformat() -> bool {
     command_exists("swiftformat")
 }
 
 /// Check if swiftlint is available
+#[must_use]
 pub fn has_swiftlint() -> bool {
     command_exists("swiftlint")
 }
@@ -38,7 +40,7 @@ pub fn format_directory(dir: &Path, check_only: bool) -> Result<CommandResult> {
         args.push("--lint".to_string());
     }
 
-    let args_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+    let args_refs: Vec<&str> = args.iter().map(std::string::String::as_str).collect();
     run_command("swiftformat", &args_refs)
 }
 

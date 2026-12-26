@@ -53,20 +53,20 @@ impl VerificationReport {
                     && name != "SourcePackages"
                     && name != "swift-android-contributions"
             })
-            .filter_map(|e| e.ok())
+            .filter_map(std::result::Result::ok)
         {
-            if entry.file_name() == "Package.swift" {
-                if let Ok(info) = Self::check_package_swift(entry.path(), required_version) {
-                    if !info.matches_required {
-                        issues.push(format!(
-                            "Package.swift at {} uses version {} (expected {})",
-                            entry.path().display(),
-                            info.tools_version,
-                            required_version
-                        ));
-                    }
-                    package_files.push(info);
+            if entry.file_name() == "Package.swift"
+                && let Ok(info) = Self::check_package_swift(entry.path(), required_version)
+            {
+                if !info.matches_required {
+                    issues.push(format!(
+                        "Package.swift at {} uses version {} (expected {})",
+                        entry.path().display(),
+                        info.tools_version,
+                        required_version
+                    ));
                 }
+                package_files.push(info);
             }
         }
 
@@ -75,28 +75,27 @@ impl VerificationReport {
             .max_depth(3)
             .follow_links(false)
             .into_iter()
-            .filter_map(|e| e.ok())
+            .filter_map(std::result::Result::ok)
         {
-            if entry.path().extension().and_then(|s| s.to_str()) == Some("xcodeproj") {
-                if let Ok(info) = Self::check_xcode_project(entry.path(), required_version) {
-                    if !info.matches_required {
-                        issues.push(format!(
-                            "Xcode project at {} uses version {} (expected {})",
-                            entry.path().display(),
-                            info.swift_version,
-                            required_version
-                        ));
-                    }
-                    xcode_projects.push(info);
+            if entry.path().extension().and_then(|s| s.to_str()) == Some("xcodeproj")
+                && let Ok(info) = Self::check_xcode_project(entry.path(), required_version)
+            {
+                if !info.matches_required {
+                    issues.push(format!(
+                        "Xcode project at {} uses version {} (expected {})",
+                        entry.path().display(),
+                        info.swift_version,
+                        required_version
+                    ));
                 }
+                xcode_projects.push(info);
             }
         }
 
         // Check if installed version matches required
         if !toolchain.version.matches(required_version) {
             issues.push(format!(
-                "Installed Swift version {} does not match required version {}",
-                installed_version, required_version
+                "Installed Swift version {installed_version} does not match required version {required_version}"
             ));
         }
 
@@ -151,11 +150,11 @@ impl VerificationReport {
         // Count SWIFT_VERSION occurrences
         let mut swift_versions = Vec::new();
         for line in content.lines() {
-            if line.contains("SWIFT_VERSION = ") {
-                if let Some(version) = line.split("SWIFT_VERSION = ").nth(1) {
-                    let version = version.trim_end_matches(';').trim();
-                    swift_versions.push(version.to_string());
-                }
+            if line.contains("SWIFT_VERSION = ")
+                && let Some(version) = line.split("SWIFT_VERSION = ").nth(1)
+            {
+                let version = version.trim_end_matches(';').trim();
+                swift_versions.push(version.to_string());
             }
         }
 

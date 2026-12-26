@@ -1,4 +1,4 @@
-//! Cryptographic utilities for FoodShare.
+//! Cryptographic utilities for `FoodShare`.
 //!
 //! This crate provides:
 //! - HMAC signature generation and verification (SHA256, SHA1)

@@ -49,7 +49,7 @@ pub(crate) fn histogram_stats(histogram: &Histogram) -> HistogramStats {
     let Some(proto) = collected
         .first()
         .and_then(|family| family.get_metric().first())
-        .map(|metric| metric.get_histogram())
+        .map(prometheus::proto::Metric::get_histogram)
     else {
         return HistogramStats {
             count: 0,
@@ -70,7 +70,7 @@ pub(crate) fn histogram_stats(histogram: &Histogram) -> HistogramStats {
     let buckets: Vec<(f64, u64)> = proto
         .get_bucket()
         .iter()
-        .map(|b| (b.get_upper_bound(), b.get_cumulative_count()))
+        .map(|b| (b.upper_bound(), b.cumulative_count()))
         .collect();
 
     let mut min = f64::INFINITY;

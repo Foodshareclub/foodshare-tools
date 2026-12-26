@@ -149,7 +149,10 @@ impl RealGitHub {
                 .and_then(|i| i.as_str())
                 .unwrap_or_default()
                 .to_string(),
-            number: d.get("number").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+            number: d
+                .get("number")
+                .and_then(serde_json::Value::as_u64)
+                .unwrap_or(0) as u32,
             title: d
                 .get("title")
                 .and_then(|t| t.as_str())

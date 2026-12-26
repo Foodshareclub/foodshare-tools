@@ -36,6 +36,7 @@ pub struct PrReport {
 /// Matches `https://github.com/<owner>/<repo>/pull/<n>` where the owner
 /// and repo are identifier-like and `<n>` has at least one digit.
 /// Non-pull URLs (issues, repos) do not match.
+#[must_use]
 pub fn extract_pr_url(text: &str) -> Option<(String, String, u32)> {
     const MARKER: &str = "https://github.com/";
     let is_ident = |s: &str| {
@@ -50,7 +51,7 @@ pub fn extract_pr_url(text: &str) -> Option<(String, String, u32)> {
             && let Some((repo, rest)) = rest.split_once('/')
             && let Some(tail) = rest.strip_prefix("pull/")
         {
-            let digits: String = tail.chars().take_while(|c| c.is_ascii_digit()).collect();
+            let digits: String = tail.chars().take_while(char::is_ascii_digit).collect();
             if is_ident(owner)
                 && is_ident(repo)
                 && let Ok(n) = digits.parse::<u32>()
@@ -67,14 +68,15 @@ pub fn extract_pr_url(text: &str) -> Option<(String, String, u32)> {
 /// any failed/cancelled run → `failure`; all runs completed and green →
 /// `success`; anything else (in flight, or nothing at all) → `pending`.
 /// Failures are surfaced, never hidden.
+#[must_use]
 pub fn ci_rollup(runs: &[CheckRun]) -> &'static str {
     let mut completed = 0usize;
     for r in runs {
         match r.conclusion.as_deref() {
-            Some("failure") | Some("cancelled") | Some("timed_out") | Some("action_required") => {
+            Some("failure" | "cancelled" | "timed_out" | "action_required") => {
                 return "failure";
             }
-            Some("success") | Some("neutral") | Some("skipped") => completed += 1,
+            Some("success" | "neutral" | "skipped") => completed += 1,
             _ => {}
         }
     }
@@ -86,6 +88,7 @@ pub fn ci_rollup(runs: &[CheckRun]) -> &'static str {
 }
 
 /// The evidence comment text for a merged PR.
+#[must_use]
 pub fn evidence_comment(number: u32, rollup: &str, contract: &str) -> String {
     format!("PR #{number} merged - CI: {rollup} - contract: {contract}")
 }

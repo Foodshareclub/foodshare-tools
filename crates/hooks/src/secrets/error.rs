@@ -38,10 +38,10 @@ impl std::fmt::Display for ScanError {
                 write!(f, "Failed to read {}: {}", path.display(), message)
             }
             Self::InvalidPattern { pattern, message } => {
-                write!(f, "Invalid pattern '{}': {}", pattern, message)
+                write!(f, "Invalid pattern '{pattern}': {message}")
             }
-            Self::Config { message } => write!(f, "Configuration error: {}", message),
-            Self::Io { message } => write!(f, "I/O error: {}", message),
+            Self::Config { message } => write!(f, "Configuration error: {message}"),
+            Self::Io { message } => write!(f, "I/O error: {message}"),
         }
     }
 }

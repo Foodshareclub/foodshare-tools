@@ -26,6 +26,7 @@ impl HealthChecker {
     }
 
     /// Add a health check
+    #[must_use]
     pub fn add_check(mut self, check: impl HealthCheck + 'static) -> Self {
         self.checks.push(Box::new(check));
         self
@@ -73,7 +74,7 @@ impl HealthChecker {
         for check in &self.checks {
             let check_start = Instant::now();
             let mut result = check.check();
-            result.duration_ms = check_start.elapsed().as_millis() as u64;
+            result.duration_ms = super::types::duration_millis(check_start.elapsed());
             results.push(result);
         }
 

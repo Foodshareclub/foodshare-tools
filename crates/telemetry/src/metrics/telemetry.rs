@@ -196,7 +196,7 @@ impl Telemetry {
         let mut counters = self
             .label_counters
             .write()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
 
         if let Some(counter) = counters.get(name) {
             return Ok(counter.clone());
@@ -222,7 +222,7 @@ impl Telemetry {
         let mut histograms = self
             .label_histograms
             .write()
-            .unwrap_or_else(|e| e.into_inner());
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
 
         if let Some(histogram) = histograms.get(name) {
             return Ok(histogram.clone());
@@ -303,11 +303,15 @@ impl Telemetry {
     }
 
     fn read_metrics(&self) -> std::sync::RwLockReadGuard<'_, HashMap<String, Entry>> {
-        self.metrics.read().unwrap_or_else(|e| e.into_inner())
+        self.metrics
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     fn write_metrics(&self) -> std::sync::RwLockWriteGuard<'_, HashMap<String, Entry>> {
-        self.metrics.write().unwrap_or_else(|e| e.into_inner())
+        self.metrics
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 }
 

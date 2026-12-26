@@ -1,7 +1,7 @@
 //! Commit message validation - enforce conventional commits format
 //!
 //! Validates commit messages against the conventional commits specification.
-//! https://www.conventionalcommits.org
+//! <https://www.conventionalcommits.org>
 
 use foodshare_core::config::CommitMsgConfig;
 use foodshare_core::error::exit_codes;
@@ -59,14 +59,14 @@ pub fn validate_commit_message(
 
     // Build conventional commit regex
     let types_pattern = config.types.join("|");
-    let pattern = format!(r"^({})(\([a-zA-Z0-9_-]+\))?!?:\s+.+$", types_pattern);
+    let pattern = format!(r"^({types_pattern})(\([a-zA-Z0-9_-]+\))?!?:\s+.+$");
     let regex = Regex::new(&pattern)?;
 
     if !regex.is_match(subject) {
         return Ok(ValidationResult {
             valid: false,
             exit_code: exit_codes::VALIDATION_ERROR,
-            message: Some(format!("Invalid commit message format: {}", subject)),
+            message: Some(format!("Invalid commit message format: {subject}")),
         });
     }
 
@@ -102,13 +102,13 @@ pub fn validate_commit_message(
     }
 
     // Check for capitalization (warning only)
-    if let Some(first_char) = description.chars().next() {
-        if first_char.is_uppercase() {
-            eprintln!(
-                "{}: Description should start with lowercase letter",
-                "warning".yellow()
-            );
-        }
+    if let Some(first_char) = description.chars().next()
+        && first_char.is_uppercase()
+    {
+        eprintln!(
+            "{}: Description should start with lowercase letter",
+            "warning".yellow()
+        );
     }
 
     // Check for trailing period (warning only)
@@ -175,7 +175,7 @@ mod tests {
     fn test_commit(msg: &str) -> bool {
         let config = default_config();
         let types_pattern = config.types.join("|");
-        let pattern = format!(r"^({})(\([a-zA-Z0-9_-]+\))?!?:\s+.+$", types_pattern);
+        let pattern = format!(r"^({types_pattern})(\([a-zA-Z0-9_-]+\))?!?:\s+.+$");
         let regex = Regex::new(&pattern).unwrap();
         regex.is_match(msg)
     }

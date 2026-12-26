@@ -31,6 +31,7 @@ pub const WASM_PACK_VERSION: &str = "0.13.1";
 /// The version of `wasm-pack` that is installed.
 ///
 /// `wasm-pack --version` answers `wasm-pack 0.13.1`.
+#[must_use]
 pub fn wasm_pack_version() -> Option<String> {
     let output = std::process::Command::new("wasm-pack")
         .arg("--version")

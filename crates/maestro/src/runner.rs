@@ -68,7 +68,7 @@ pub async fn check_syntax(flows: &[PathBuf]) -> Vec<SyntaxResult> {
             .stderr(Stdio::null())
             .status()
             .await;
-        let passed = status.map(|s| s.success()).unwrap_or(false);
+        let passed = status.is_ok_and(|s| s.success());
         results.push(SyntaxResult {
             path: flow.clone(),
             passed,
@@ -305,7 +305,10 @@ mod tests {
                 "LOCATION_ERROR_CAPTURE=reports/location",
             ]
         );
-        assert!(capture_args([("PARITY_CAPTURE".into(), String::new())]).is_empty());
+        assert_eq!(
+            capture_args([("PARITY_CAPTURE".into(), String::new())]),
+            [] as [std::string::String; 0]
+        );
     }
 
     #[tokio::test]

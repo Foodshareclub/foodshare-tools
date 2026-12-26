@@ -1,9 +1,9 @@
-//! Response compression utilities for FoodShare.
+//! Response compression utilities for `FoodShare`.
 //!
 //! This crate provides:
 //! - Brotli compression (not available in Deno!)
 //! - Gzip/Deflate compression
-//! - ETag generation
+//! - `ETag` generation
 
 #![warn(missing_docs)]
 

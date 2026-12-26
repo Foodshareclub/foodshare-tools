@@ -673,15 +673,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "790eea4361631c5e7d22598ecd5723ff611904e3344ce8720784c93e3d83d40b"
 
 [[package]]
-name = "crossbeam-channel"
-version = "0.5.17"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1"
-dependencies = [
- "crossbeam-utils",
-]
-
-[[package]]
 name = "crossbeam-deque"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -927,16 +918,7 @@ version = "5.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "44c45a9d03d6676652bcb5e724c7e988de1acad23a711b5217ab9cbecbec2225"
 dependencies = [
- "dirs-sys 0.4.1",
-]
-
-[[package]]
-name = "dirs"
-version = "6.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3e8aa94d75141228480295a7d0e7feb620b1a5ad9f12bc40be62411e38cce4e"
-dependencies = [
- "dirs-sys 0.5.0",
+ "dirs-sys",
 ]
 
 [[package]]
@@ -947,20 +929,8 @@ checksum = "520f05a5cbd335fae5a99ff7a6ab8627577660ee5cfd6a94a6a929b52ff0321c"
 dependencies = [
  "libc",
  "option-ext",
- "redox_users 0.4.6",
+ "redox_users",
  "windows-sys 0.48.0",
-]
-
-[[package]]
-name = "dirs-sys"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e01a3366d27ee9890022452ee61b2b63a67e6f13f58900b651ff5665f0bb1fab"
-dependencies = [
- "libc",
- "option-ext",
- "redox_users 0.5.3",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -1172,10 +1142,7 @@ name = "foodshare-cli"
 version = "1.4.0"
 dependencies = [
  "anyhow",
- "clap",
- "console",
  "foodshare-core",
- "indicatif",
  "owo-colors",
  "tempfile",
 ]
@@ -1199,21 +1166,14 @@ version = "1.4.0"
 dependencies = [
  "anyhow",
  "chrono",
- "dirs 5.0.1",
  "glob",
- "hex",
- "once_cell",
  "proptest",
  "regex",
  "serde",
  "serde_json",
- "sha2 0.10.9",
- "shellexpand",
  "tempfile",
  "thiserror 2.0.21",
  "toml",
- "tracing",
- "uuid",
  "walkdir",
  "which",
 ]
@@ -1243,7 +1203,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tempfile",
- "tracing",
 ]
 
 [[package]]
@@ -1270,7 +1229,6 @@ dependencies = [
  "criterion",
  "foodshare-core",
  "glob",
- "once_cell",
  "owo-colors",
  "proptest",
  "rayon",
@@ -1337,7 +1295,7 @@ version = "1.4.0"
 dependencies = [
  "anyhow",
  "chrono",
- "dirs 5.0.1",
+ "dirs",
  "foodshare-core",
  "foodshare-telemetry",
  "libc",
@@ -1366,14 +1324,11 @@ name = "foodshare-search"
 version = "1.4.0"
 dependencies = [
  "criterion",
- "once_cell",
  "proptest",
  "rayon",
  "serde",
  "serde-wasm-bindgen",
- "serde_json",
  "thiserror 2.0.21",
- "unicode-segmentation",
  "wasm-bindgen",
 ]
 
@@ -1397,15 +1352,12 @@ dependencies = [
 name = "foodshare-swift-toolchain"
 version = "1.4.0"
 dependencies = [
- "anyhow",
- "clap",
  "colored",
- "dirs 5.0.1",
+ "dirs",
  "serde",
  "serde_json",
  "tempfile",
  "thiserror 2.0.21",
- "toml",
  "walkdir",
  "which",
 ]
@@ -1422,7 +1374,6 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tracing",
- "tracing-appender",
  "tracing-subscriber",
  "uuid",
 ]
@@ -1431,10 +1382,7 @@ dependencies = [
 name = "foodshare-wasm"
 version = "1.4.0"
 dependencies = [
- "anyhow",
- "foodshare-core",
  "serde",
- "serde_json",
  "tempfile",
  "tokio",
  "tracing",
@@ -1445,11 +1393,8 @@ name = "foodshare-web"
 version = "1.4.0"
 dependencies = [
  "anyhow",
- "foodshare-cli",
  "foodshare-core",
- "foodshare-hooks",
  "glob",
- "once_cell",
  "owo-colors",
  "regex",
  "serde",
@@ -1490,13 +1435,9 @@ version = "1.4.0"
 dependencies = [
  "anyhow",
  "chrono",
- "flate2",
- "foodshare-cli",
  "foodshare-core",
  "foodshare-device",
- "foodshare-hooks",
  "glob",
- "handlebars",
  "owo-colors",
  "regex",
  "serde",
@@ -1505,7 +1446,6 @@ dependencies = [
  "tempfile",
  "thiserror 2.0.21",
  "tokio",
- "tracing",
  "uuid",
  "walkdir",
 ]
@@ -1535,11 +1475,8 @@ dependencies = [
  "assert_cmd",
  "chrono",
  "clap",
- "console",
  "foodshare-orchestrator",
  "foodshare-telemetry",
- "indicatif",
- "owo-colors",
  "predicates",
  "serde",
  "serde_json",
@@ -1562,7 +1499,6 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tokio",
- "tracing",
 ]
 
 [[package]]
@@ -1652,7 +1588,6 @@ dependencies = [
  "crossterm 0.28.1",
  "foodshare-orchestrator",
  "foodshare-telemetry",
- "owo-colors",
  "predicates",
  "ratatui",
  "reqwest",
@@ -1850,20 +1785,6 @@ dependencies = [
  "cfg-if",
  "crunchy",
  "zerocopy",
-]
-
-[[package]]
-name = "handlebars"
-version = "5.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d08485b96a0e6393e9e4d1b8d48cf74ad6c063cd905eb33f42c1ce3f0377539b"
-dependencies = [
- "log",
- "pest",
- "pest_derive",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
 ]
 
 [[package]]
@@ -3324,16 +3245,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "redox_users"
-version = "0.5.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0"
-dependencies = [
- "libredox",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "regex"
 version = "1.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3698,15 +3609,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "shellexpand"
-version = "3.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "32824fab5e16e6c4d86dc1ba84489390419a39f97699852b66480bb87d297ed8"
-dependencies = [
- "dirs 6.0.0",
-]
-
-[[package]]
 name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3873,12 +3775,6 @@ checksum = "c64fc7232dd8d2e4ac5ce4ef302b1d81e0b80d055b9d77c7c4f51f6aa4c867d6"
 dependencies = [
  "is_ci",
 ]
-
-[[package]]
-name = "symlink"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a7973cce6668464ea31f176d85b13c7ab3bba2cb3b77a2ed26abd7801688010a"
 
 [[package]]
 name = "syn"
@@ -4100,7 +3996,6 @@ dependencies = [
  "powerfmt",
  "serde_core",
  "time-core",
- "time-macros",
 ]
 
 [[package]]
@@ -4108,16 +4003,6 @@ name = "time-core"
 version = "0.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109"
-
-[[package]]
-name = "time-macros"
-version = "0.2.32"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85"
-dependencies = [
- "num-conv",
- "time-core",
-]
 
 [[package]]
 name = "tinystr"
@@ -4350,19 +4235,6 @@ dependencies = [
  "pin-project-lite",
  "tracing-attributes",
  "tracing-core",
-]
-
-[[package]]
-name = "tracing-appender"
-version = "0.2.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "56e3fe0775abb70cbc66b077673efaa6dcaaf562728ff553d61e82537737a554"
-dependencies = [
- "crossbeam-channel",
- "symlink",
- "thiserror 2.0.21",
- "time",
- "tracing-subscriber",
 ]
 
 [[package]]

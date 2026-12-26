@@ -92,8 +92,9 @@ impl ApiError {
                 *status >= 500 || *status == 429
             }
             Self::Timeout(_) => true,
-            Self::CircuitOpen | Self::RateLimited => false,
-            Self::Config(_)
+            Self::CircuitOpen
+            | Self::RateLimited
+            | Self::Config(_)
             | Self::MissingEnvVar(_)
             | Self::Json(_)
             | Self::InvalidUrl(_)

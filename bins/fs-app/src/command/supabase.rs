@@ -90,7 +90,7 @@ pub(crate) fn run_supabase_secrets(list: bool, backend_path: &PathBuf) -> i32 {
             Ok(status) if status.success() => exit_codes::SUCCESS,
             Ok(_) => exit_codes::FAILURE,
             Err(e) => {
-                Status::error(&format!("Failed to list secrets: {}", e));
+                Status::error(&format!("Failed to list secrets: {e}"));
                 exit_codes::FAILURE
             }
         }
@@ -117,7 +117,7 @@ pub(crate) fn run_supabase_deploy(function: Option<&str>, backend_path: &PathBuf
     let mut args = vec!["--bun", "supabase", "functions", "deploy"];
     if let Some(name) = function {
         args.push(name);
-        Status::info(&format!("Deploying function: {}", name));
+        Status::info(&format!("Deploying function: {name}"));
     } else {
         Status::info("Deploying all functions...");
     }
@@ -137,7 +137,7 @@ pub(crate) fn run_supabase_deploy(function: Option<&str>, backend_path: &PathBuf
             exit_codes::FAILURE
         }
         Err(e) => {
-            Status::error(&format!("Failed to deploy: {}", e));
+            Status::error(&format!("Failed to deploy: {e}"));
             exit_codes::FAILURE
         }
     }
@@ -171,7 +171,7 @@ pub(crate) fn run_supabase_logs(
         // Need to convert limit to string and keep it alive
     }
 
-    Status::info(&format!("Fetching logs for: {}", function));
+    Status::info(&format!("Fetching logs for: {function}"));
 
     let limit_str = limit.to_string();
     if !tail {
@@ -187,7 +187,7 @@ pub(crate) fn run_supabase_logs(
         Ok(status) if status.success() => exit_codes::SUCCESS,
         Ok(_) => exit_codes::FAILURE,
         Err(e) => {
-            Status::error(&format!("Failed to fetch logs: {}", e));
+            Status::error(&format!("Failed to fetch logs: {e}"));
             exit_codes::FAILURE
         }
     }
@@ -199,6 +199,5 @@ pub(crate) fn has_supabase_cli() -> bool {
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+        .is_ok_and(|s| s.success())
 }

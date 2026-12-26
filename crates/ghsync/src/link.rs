@@ -17,7 +17,7 @@ use crate::kanban::{Card, CardView, Kanban, LinkedIssue};
 /// The card↔issue map, in both directions.
 #[derive(Debug, Clone, Default)]
 pub struct LinkMap {
-    /// task_id -> the issues the card is linked to.
+    /// `task_id` -> the issues the card is linked to.
     pub by_card: BTreeMap<String, Vec<LinkedIssue>>,
     /// issue -> the cards linked to it.
     pub by_issue: BTreeMap<LinkedIssue, Vec<String>>,
@@ -26,6 +26,7 @@ pub struct LinkMap {
 impl LinkMap {
     /// Issues linked from more than one card (a system invariant violation;
     /// reported as drift, never silently resolved).
+    #[must_use]
     pub fn conflict_issues(&self) -> Vec<(LinkedIssue, Vec<String>)> {
         self.by_issue
             .iter()
@@ -35,11 +36,13 @@ impl LinkMap {
     }
 
     /// The issue a card is linked to (the first one, if any).
+    #[must_use]
     pub fn issue_for_card(&self, card_id: &str) -> Option<&LinkedIssue> {
         self.by_card.get(card_id).and_then(|v| v.first())
     }
 
     /// Every issue this map knows about, in a stable order.
+    #[must_use]
     pub fn all_issues(&self) -> Vec<LinkedIssue> {
         self.by_issue.keys().cloned().collect()
     }

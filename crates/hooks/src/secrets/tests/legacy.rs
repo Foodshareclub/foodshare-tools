@@ -37,13 +37,12 @@ fn test_legacy_scan_files_applies_the_repository_patterns() {
         additional_patterns: vec![r"HOOK_SECRET=[^[:space:]]+".to_string()],
         ..SecretsConfig::default()
     };
-    let matches = scan_files(&[file.clone()], &config);
+    let matches = scan_files(std::slice::from_ref(&file), &config);
     assert!(
         matches
             .iter()
             .any(|m| m.pattern_name.contains("Standard Webhooks")),
-        "the built-in pattern should still find the secret: {:?}",
-        matches
+        "the built-in pattern should still find the secret: {matches:?}"
     );
 
     let config = SecretsConfig {
@@ -52,9 +51,8 @@ fn test_legacy_scan_files_applies_the_repository_patterns() {
     };
     let matches = scan_files(&[file], &config);
     assert!(
-        matches.len() >= 1,
-        "the repository's own pattern should have been applied: {:?}",
-        matches
+        !matches.is_empty(),
+        "the repository's own pattern should have been applied: {matches:?}"
     );
 
     std::fs::remove_dir_all(&directory).ok();

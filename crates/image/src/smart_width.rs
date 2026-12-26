@@ -24,6 +24,7 @@ pub enum SizeTier {
 
 impl SizeTier {
     /// Determine size tier from file size in bytes.
+    #[must_use]
     pub fn from_bytes(size: usize) -> Self {
         const KB: usize = 1024;
         const MB: usize = 1024 * KB;
@@ -39,6 +40,7 @@ impl SizeTier {
     }
 
     /// Get recommended target width for this tier.
+    #[must_use]
     pub fn target_width(&self) -> u32 {
         match self {
             SizeTier::Tiny => 0, // No resize needed
@@ -73,6 +75,7 @@ impl SizeTier {
 /// let target = calculate_target_width(100 * 1024, 800, 600);
 /// assert_eq!(target, 0);
 /// ```
+#[must_use]
 pub fn calculate_target_width(size_bytes: usize, current_width: u32, current_height: u32) -> u32 {
     let tier = SizeTier::from_bytes(size_bytes);
     let target = tier.target_width();
@@ -99,7 +102,8 @@ pub fn calculate_target_width(size_bytes: usize, current_width: u32, current_hei
 /// * `target_width` - Target width
 ///
 /// # Returns
-/// (new_width, new_height) maintaining aspect ratio
+/// (`new_width`, `new_height`) maintaining aspect ratio
+#[must_use]
 pub fn calculate_dimensions(
     current_width: u32,
     current_height: u32,
@@ -109,8 +113,8 @@ pub fn calculate_dimensions(
         return (current_width, current_height);
     }
 
-    let ratio = target_width as f64 / current_width as f64;
-    let new_height = (current_height as f64 * ratio).round() as u32;
+    let ratio = f64::from(target_width) / f64::from(current_width);
+    let new_height = (f64::from(current_height) * ratio).round() as u32;
 
     (target_width, new_height.max(1))
 }

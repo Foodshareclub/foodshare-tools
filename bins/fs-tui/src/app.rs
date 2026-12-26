@@ -82,7 +82,7 @@ impl App {
             KeyCode::Char('h') => {
                 self.message =
                     "h:help  q:quit  r:run selected  v:verify all  x:cancel  c:clean disk  j/k:nav  PgUp/PgDn:scroll"
-                        .into()
+                        .into();
             }
             KeyCode::Char('r') => self.start_domain(self.selected_domain()),
             KeyCode::Char('v') => self.start_plan(),
@@ -164,7 +164,7 @@ impl App {
                             "domain finished"
                         ),
                         Err(e) => {
-                            tracing::error!(domain = kind.name(), error = %e, "domain failed")
+                            tracing::error!(domain = kind.name(), error = %e, "domain failed");
                         }
                     }
                 });

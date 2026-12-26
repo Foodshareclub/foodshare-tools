@@ -99,7 +99,7 @@ impl History {
     pub fn records(&self) -> Vec<RunRecord> {
         self.records
             .read()
-            .unwrap_or_else(|e| e.into_inner())
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone()
     }
 
@@ -112,7 +112,10 @@ impl History {
     /// Add a run, and write the history out.
     pub fn record(&self, record: RunRecord) -> Result<()> {
         {
-            let mut records = self.records.write().unwrap_or_else(|e| e.into_inner());
+            let mut records = self
+                .records
+                .write()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
             records.insert(0, record);
             records.truncate(self.limit);
         }

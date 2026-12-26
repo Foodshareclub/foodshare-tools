@@ -19,16 +19,28 @@ impl BffApi {
     }
 
     /// Get BFF service info
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn info(&self) -> ApiResult<BffInfoResponse> {
         self.client.get_url(self.client.bff_url()).await
     }
 
     /// Get BFF info with timing
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn info_timed(&self) -> ApiResult<(BffInfoResponse, Duration)> {
         self.client.timed_get_url(self.client.bff_url()).await
     }
 
     /// Fetch translations via BFF endpoint
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn translations(
         &self,
         locale: &str,
@@ -41,13 +53,18 @@ impl BffApi {
         );
 
         if let Some(v) = version {
-            url.push_str(&format!("&version={v}"));
+            url.push_str("&version=");
+            url.push_str(v);
         }
 
         self.client.get_url(&url).await
     }
 
     /// Fetch translations via BFF with timing
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn translations_timed(
         &self,
         locale: &str,
@@ -60,7 +77,8 @@ impl BffApi {
         );
 
         if let Some(v) = version {
-            url.push_str(&format!("&version={v}"));
+            url.push_str("&version=");
+            url.push_str(v);
         }
 
         self.client.timed_get_url(&url).await

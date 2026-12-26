@@ -29,6 +29,7 @@ pub enum Status {
 
 impl Status {
     /// Parse a status string from `hermes kanban list --json`.
+    #[must_use]
     pub fn from_kanban(raw: &str) -> Option<Self> {
         Some(match raw {
             "todo" => Self::Todo,
@@ -45,6 +46,7 @@ impl Status {
     }
 
     /// The kebab-case status string, as used in the config file.
+    #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Todo => "todo",
@@ -60,6 +62,7 @@ impl Status {
     }
 
     /// The Project v2 `Status` option for this status.
+    #[must_use]
     pub fn project_status(self) -> &'static str {
         match self {
             Self::Todo | Self::Triage | Self::Ready | Self::Scheduled => "Backlog",
@@ -70,6 +73,7 @@ impl Status {
     }
 
     /// Whether the linked issue must be open or closed for this status.
+    #[must_use]
     pub fn issue_state(self) -> IssueState {
         match self {
             Self::Done | Self::Archived => IssueState::Closed,
@@ -86,17 +90,20 @@ pub enum IssueState {
 }
 
 /// Parse a kanban status string.
+#[must_use]
 pub fn status_from_kanban(raw: &str) -> Option<Status> {
     Status::from_kanban(raw)
 }
 
 /// Whether the linked issue must be open or closed for a status.
+#[must_use]
 pub fn issue_state_from_kanban(status: Status) -> IssueState {
     status.issue_state()
 }
 
 /// The `Phase` for a card: `in-progress` only for a claimed ready card
 /// (ready + an assignee), `backlog` for everything else.
+#[must_use]
 pub fn phase_from_card(status: Status, assignee: Option<&str>) -> &'static str {
     if status == Status::Ready && assignee.is_some() {
         "in-progress"
@@ -109,6 +116,7 @@ pub fn phase_from_card(status: Status, assignee: Option<&str>) -> &'static str {
 pub const GHSYNC_LABEL: &str = "ghsync";
 
 /// The repo-scoped label: `ghsync-<repo>`.
+#[must_use]
 pub fn repo_label(repo: &str) -> String {
     format!("ghsync-{repo}")
 }
@@ -117,6 +125,7 @@ pub fn repo_label(repo: &str) -> String {
 ///
 /// `intake` is deliberately not here: only the intake form's
 /// `apply_labels` carries it, and the intake step removes it.
+#[must_use]
 pub fn labels_for(repo: &str) -> Vec<String> {
     vec![GHSYNC_LABEL.to_string(), repo_label(repo)]
 }
@@ -139,17 +148,20 @@ pub use crate::kanban::LinkedIssue;
 pub type IssueRef = LinkedIssue;
 
 /// The issue-side link comment: `ghsync <owner>/<repo>#<n>`.
+#[must_use]
 pub fn issue_link_comment(owner: &str, repo: &str, number: u32) -> String {
     format!("ghsync {owner}/{repo}#{number}")
 }
 
 /// The card-side link comment for a source discussion:
 /// `ghsyncd <owner>/<repo>#<n>`.
+#[must_use]
 pub fn discussion_link_comment(owner: &str, repo: &str, number: u32) -> String {
     format!("ghsyncd {owner}/{repo}#{number}")
 }
 
 /// The card-side link footer: `kanban:<board>:<task-id>`.
+#[must_use]
 pub fn card_link_comment(board: &str, task_id: &str) -> String {
     format!("kanban:{board}:{task_id}")
 }
@@ -168,6 +180,7 @@ pub enum LinkKind {
 /// Parse a card-side link comment, carrying the kind of the prefix.
 /// The whole line must be the link; a line that merely mentions one does
 /// not count.
+#[must_use]
 pub fn parse_link_ref(line: &str) -> Option<(IssueRef, LinkKind)> {
     let t = line.trim();
     let (rest, kind) = if let Some(r) = t.strip_prefix(CARD_LINK_PREFIX) {
@@ -194,11 +207,13 @@ pub fn parse_link_ref(line: &str) -> Option<(IssueRef, LinkKind)> {
 }
 
 /// Parse a card-side link comment (the prefix kind is dropped).
+#[must_use]
 pub fn parse_issue_link(line: &str) -> Option<IssueRef> {
     parse_link_ref(line).map(|(r, _)| r)
 }
 
 /// Parse a card footer: `(board, task_id)`.
+#[must_use]
 pub fn parse_card_link(line: &str) -> Option<(String, String)> {
     let rest = line.trim().strip_prefix(CARD_FOOTER_PREFIX)?;
     let (board, task_id) = rest.split_once(':')?;
@@ -284,6 +299,7 @@ pub struct Config {
 
 impl Config {
     /// The repo entry for `name`, if configured.
+    #[must_use]
     pub fn repo(&self, name: &str) -> Option<&RepoConfig> {
         self.repos.iter().find(|r| r.name == name)
     }
@@ -291,6 +307,7 @@ impl Config {
     /// Whether a GitHub login may dispatch work via the public intake
     /// form (case-insensitive). An empty allow-list — the default —
     /// denies everyone.
+    #[must_use]
     pub fn intake_allowed(&self, author: &str) -> bool {
         self.allowed_intake_authors
             .iter()

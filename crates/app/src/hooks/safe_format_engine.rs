@@ -20,7 +20,7 @@ pub struct SafeFormat {
 }
 
 impl SafeFormat {
-    /// Create a new SafeFormat instance
+    /// Create a new `SafeFormat` instance
     pub fn new(config: SafeFormatConfig) -> Result<Self> {
         let repo = GitRepo::open_current()?;
         Ok(Self { config, repo })
@@ -55,29 +55,30 @@ impl SafeFormat {
         }
 
         // Step 0: Create snapshot if enabled (Code Protection System)
-        if self.config.create_snapshot && !self.config.preview {
-            if let Ok(manager) = SnapshotManager::new(ProtectionConfig::default()) {
-                match manager.create_snapshot(
-                    &swift_files,
-                    SnapshotTrigger::PreFormat,
-                    "Pre-format snapshot (auto)",
-                ) {
-                    Ok(snapshot) => {
-                        result.snapshot_id = Some(snapshot.id.clone());
-                        println!(
-                            "  {} Snapshot created: {} ({} files)",
-                            "📸".green(),
-                            snapshot.id.dimmed(),
-                            snapshot.files.len()
-                        );
-                    }
-                    Err(e) => {
-                        println!(
-                            "  {} Snapshot failed (continuing): {}",
-                            "⚠".yellow(),
-                            e.to_string().dimmed()
-                        );
-                    }
+        if self.config.create_snapshot
+            && !self.config.preview
+            && let Ok(manager) = SnapshotManager::new(ProtectionConfig::default())
+        {
+            match manager.create_snapshot(
+                &swift_files,
+                SnapshotTrigger::PreFormat,
+                "Pre-format snapshot (auto)",
+            ) {
+                Ok(snapshot) => {
+                    result.snapshot_id = Some(snapshot.id.clone());
+                    println!(
+                        "  {} Snapshot created: {} ({} files)",
+                        "📸".green(),
+                        snapshot.id.dimmed(),
+                        snapshot.files.len()
+                    );
+                }
+                Err(e) => {
+                    println!(
+                        "  {} Snapshot failed (continuing): {}",
+                        "⚠".yellow(),
+                        e.to_string().dimmed()
+                    );
                 }
             }
         }
@@ -93,10 +94,10 @@ impl SafeFormat {
         // Step 2: Capture original content for diff
         let mut original_contents: HashMap<PathBuf, String> = HashMap::new();
         for file in &swift_files {
-            if file.exists() {
-                if let Ok(content) = fs::read_to_string(file) {
-                    original_contents.insert(file.clone(), content);
-                }
+            if file.exists()
+                && let Ok(content) = fs::read_to_string(file)
+            {
+                original_contents.insert(file.clone(), content);
             }
         }
 
@@ -124,7 +125,7 @@ impl SafeFormat {
     /// Create a stash backup before formatting
     fn create_backup(&self) -> Result<Option<String>> {
         let timestamp = Local::now().format("%Y%m%d-%H%M%S");
-        let stash_msg = format!("foodshare-hooks-backup-{}", timestamp);
+        let stash_msg = format!("foodshare-hooks-backup-{timestamp}");
 
         // Check if there are changes to stash
         if !self.repo.has_uncommitted_changes()? {
@@ -364,7 +365,7 @@ impl SafeFormat {
 
         for (idx, line) in result.stdout.lines().enumerate() {
             if line.contains(backup_ref) {
-                let stash_ref = format!("stash@{{{}}}", idx);
+                let stash_ref = format!("stash@{{{idx}}}");
                 let pop_result = run_command("git", &["stash", "pop", &stash_ref])?;
                 return Ok(pop_result.success);
             }

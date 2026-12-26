@@ -40,7 +40,7 @@ mod tests {
         assert!(
             families
                 .iter()
-                .any(|f| f.get_name() == "prometheus_gather_total")
+                .any(|f| f.name() == "prometheus_gather_total")
         );
     }
 }

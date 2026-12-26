@@ -10,7 +10,7 @@
 //! ```rust,no_run
 //! use foodshare_core::retry::{retry, RetryConfig};
 //!
-//! let result = retry(RetryConfig::default(), || {
+//! let result = retry(&RetryConfig::default(), || {
 //!     // Potentially flaky operation
 //!     Ok::<_, std::io::Error>("success")
 //! });
@@ -100,8 +100,8 @@ impl RetryConfig {
             return Duration::ZERO;
         }
 
-        let base_delay =
-            self.initial_delay.as_secs_f64() * self.backoff_multiplier.powi(attempt as i32 - 1);
+        let exponent = i32::try_from(attempt.saturating_sub(1)).unwrap_or(i32::MAX);
+        let base_delay = self.initial_delay.as_secs_f64() * self.backoff_multiplier.powi(exponent);
 
         let delay_secs = base_delay.min(self.max_delay.as_secs_f64());
 
@@ -124,13 +124,12 @@ fn rand_simple() -> f64 {
 
     let state = RandomState::new();
     let mut hasher = state.build_hasher();
-    hasher.write_u64(
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos() as u64,
-    );
-    (hasher.finish() % 1000) as f64 / 1000.0
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| u64::try_from(d.as_nanos()).unwrap_or(u64::MAX));
+    hasher.write_u64(nanos);
+    let bucket = u32::try_from(hasher.finish() % 1000).unwrap_or(0);
+    f64::from(bucket) / 1000.0
 }
 
 /// Retry result with attempt information
@@ -145,7 +144,16 @@ pub struct RetryResult<T> {
 }
 
 /// Execute a function with retry logic
-pub fn retry<F, T, E>(config: RetryConfig, mut f: F) -> std::result::Result<RetryResult<T>, E>
+///
+/// # Panics
+///
+/// Panics if `config.max_attempts` is zero: a retry loop that never runs
+/// has no error value to return.
+///
+/// # Errors
+///
+/// Returns the error returned by the final attempt.
+pub fn retry<F, T, E>(config: &RetryConfig, mut f: F) -> std::result::Result<RetryResult<T>, E>
 where
     F: FnMut() -> std::result::Result<T, E>,
     E: std::fmt::Display,
@@ -178,11 +186,15 @@ where
 }
 
 /// Execute with retry, returning our Result type
-pub fn retry_operation<F, T>(config: RetryConfig, operation_name: &str, f: F) -> Result<T>
+///
+/// # Errors
+///
+/// Returns a process error when every attempt fails.
+pub fn retry_operation<F, T>(config: &RetryConfig, operation_name: &str, f: F) -> Result<T>
 where
     F: FnMut() -> Result<T>,
 {
-    match retry(config.clone(), f) {
+    match retry(config, f) {
         Ok(result) => Ok(result.value),
         Err(e) => Err(Error::new(
             ErrorCode::ProcessError,
@@ -250,7 +262,10 @@ impl CircuitBreaker {
 
     /// Get current state
     pub fn state(&self) -> CircuitState {
-        *self.state.read().unwrap()
+        *self
+            .state
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     /// Check if circuit allows execution
@@ -258,27 +273,27 @@ impl CircuitBreaker {
         let state = self.state();
 
         match state {
-            CircuitState::Closed => true,
+            CircuitState::Closed | CircuitState::HalfOpen => true,
             CircuitState::Open => {
                 // Check if we should try half-open
                 let last_failure = self.last_failure_time.load(Ordering::Relaxed);
                 let now = std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
-                    .as_secs();
+                    .map_or(0, |d| d.as_secs());
 
-                if now - last_failure >= self.config.reset_timeout.as_secs() {
+                if now.saturating_sub(last_failure) >= self.config.reset_timeout.as_secs() {
                     // Transition to half-open
-                    if let Ok(mut guard) = self.state.write() {
-                        *guard = CircuitState::HalfOpen;
-                        self.success_count.store(0, Ordering::Relaxed);
-                    }
+                    *self
+                        .state
+                        .write()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner) =
+                        CircuitState::HalfOpen;
+                    self.success_count.store(0, Ordering::Relaxed);
                     true
                 } else {
                     false
                 }
             }
-            CircuitState::HalfOpen => true,
         }
     }
 
@@ -290,9 +305,10 @@ impl CircuitBreaker {
         if state == CircuitState::HalfOpen {
             let successes = self.success_count.fetch_add(1, Ordering::Relaxed) + 1;
             if successes >= self.config.success_threshold {
-                if let Ok(mut guard) = self.state.write() {
-                    *guard = CircuitState::Closed;
-                }
+                *self
+                    .state
+                    .write()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) = CircuitState::Closed;
             }
         }
     }
@@ -304,8 +320,7 @@ impl CircuitBreaker {
         self.last_failure_time.store(
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_secs(),
+                .map_or(0, |d| d.as_secs()),
             Ordering::Relaxed,
         );
 
@@ -313,22 +328,28 @@ impl CircuitBreaker {
         match state {
             CircuitState::Closed => {
                 if failures >= self.config.failure_threshold {
-                    if let Ok(mut guard) = self.state.write() {
-                        *guard = CircuitState::Open;
-                    }
+                    *self
+                        .state
+                        .write()
+                        .unwrap_or_else(std::sync::PoisonError::into_inner) = CircuitState::Open;
                 }
             }
             CircuitState::HalfOpen => {
                 // Any failure in half-open goes back to open
-                if let Ok(mut guard) = self.state.write() {
-                    *guard = CircuitState::Open;
-                }
+                *self
+                    .state
+                    .write()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) = CircuitState::Open;
             }
             CircuitState::Open => {}
         }
     }
 
     /// Execute with circuit breaker protection
+    ///
+    /// # Errors
+    ///
+    /// Returns [`CircuitBreakerError::CircuitOpen`] when the circuit is open, or the closure's error when it fails.
     pub fn execute<F, T, E>(&self, f: F) -> std::result::Result<T, CircuitBreakerError<E>>
     where
         F: FnOnce() -> std::result::Result<T, E>,
@@ -353,9 +374,10 @@ impl CircuitBreaker {
     pub fn reset(&self) {
         self.failure_count.store(0, Ordering::Relaxed);
         self.success_count.store(0, Ordering::Relaxed);
-        if let Ok(mut guard) = self.state.write() {
-            *guard = CircuitState::Closed;
-        }
+        *self
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = CircuitState::Closed;
     }
 }
 
@@ -393,7 +415,7 @@ mod tests {
     #[test]
     fn test_retry_success_first_attempt() {
         let config = RetryConfig::default();
-        let result = retry(config, || Ok::<_, &str>("success")).unwrap();
+        let result = retry(&config, || Ok::<_, &str>("success")).unwrap();
 
         assert_eq!(result.value, "success");
         assert_eq!(result.attempts, 1);
@@ -408,7 +430,7 @@ mod tests {
         };
 
         let mut attempt = 0;
-        let result = retry(config, || {
+        let result = retry(&config, || {
             attempt += 1;
             if attempt < 3 {
                 Err("not yet")
@@ -430,7 +452,7 @@ mod tests {
             ..Default::default()
         };
 
-        let result = retry(config, || Err::<(), _>("always fails"));
+        let result = retry(&config, || Err::<(), _>("always fails"));
         assert!(result.is_err());
     }
 

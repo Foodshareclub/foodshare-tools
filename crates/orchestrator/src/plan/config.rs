@@ -107,6 +107,7 @@ impl PlanConfig {
     }
 
     /// The domains the file leaves out.
+    #[must_use]
     pub fn skipped(&self) -> Vec<DomainKind> {
         self.skip
             .iter()
@@ -115,6 +116,7 @@ impl PlanConfig {
     }
 
     /// The steps the file gives a domain, if it gives it any.
+    #[must_use]
     pub fn steps_for(&self, kind: DomainKind) -> Option<&[StepConfig]> {
         self.domain
             .iter()

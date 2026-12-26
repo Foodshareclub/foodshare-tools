@@ -1,7 +1,7 @@
 //! Scanner-behavior tests: severity filters, exclusions, custom patterns,
 //! entropy, file scanning, findings, configuration, callbacks, masking.
 //!
-//! Fixture note (t_e8d89df3): the secret-shaped strings below are
+//! Fixture note (`t_e8d89df3)`: the secret-shaped strings below are
 //! scanner test inputs, not live keys. The hook's security scan skips
 //! this file by path (see `fixtures.rs`).
 

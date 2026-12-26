@@ -34,11 +34,13 @@ pub enum EmulatorStatus {
 }
 
 /// Check if emulator command is available
+#[must_use]
 pub fn is_emulator_available() -> bool {
     command_exists("emulator")
 }
 
 /// Check if adb is available
+#[must_use]
 pub fn is_adb_available() -> bool {
     command_exists("adb")
 }

@@ -66,7 +66,7 @@ pub(crate) fn run_deps(action: DepsAction) -> i32 {
                 }
             }
             Err(e) => {
-                Status::error(&format!("Update error: {}", e));
+                Status::error(&format!("Update error: {e}"));
                 exit_codes::FAILURE
             }
         }
@@ -84,7 +84,7 @@ pub(crate) fn run_deps(action: DepsAction) -> i32 {
                 }
             }
             Err(e) => {
-                Status::error(&format!("Resolve error: {}", e));
+                Status::error(&format!("Resolve error: {e}"));
                 exit_codes::FAILURE
             }
         }

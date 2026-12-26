@@ -36,8 +36,7 @@ impl Client {
     pub fn new(credentials: &Credentials) -> Result<Self> {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs() as i64)
-            .unwrap_or(0);
+            .map_or(0, |d| d.as_secs() as i64);
         let token = crate::auth::create_token(credentials, now)
             .map_err(|e| Error::validation(format!("could not sign the token: {e}")))?;
         Self::with_token(token)
@@ -155,8 +154,7 @@ impl Client {
             p.attributes
                 .name
                 .as_deref()
-                .map(|name| name.to_lowercase().contains(&needle))
-                .unwrap_or(false)
+                .is_some_and(|name| name.to_lowercase().contains(&needle))
         }))
     }
 

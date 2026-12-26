@@ -1,5 +1,6 @@
-use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, criterion_group, criterion_main};
 use foodshare_search::{apply_rrf, cosine_similarity, l2_distance};
+use std::hint::black_box;
 
 fn bench_cosine_similarity_384(c: &mut Criterion) {
     let a: Vec<f32> = (0..384).map(|i| (i as f32) * 0.01).collect();
@@ -29,9 +30,9 @@ fn bench_l2_distance_384(c: &mut Criterion) {
 }
 
 fn bench_rrf_rank_fusion(c: &mut Criterion) {
-    let list_a: Vec<String> = (0..100).map(|i| format!("listing_{}", i)).collect();
-    let list_b: Vec<String> = (50..150).map(|i| format!("listing_{}", i)).collect();
-    let list_c: Vec<String> = (25..125).map(|i| format!("listing_{}", i)).collect();
+    let list_a: Vec<String> = (0..100).map(|i| format!("listing_{i}")).collect();
+    let list_b: Vec<String> = (50..150).map(|i| format!("listing_{i}")).collect();
+    let list_c: Vec<String> = (25..125).map(|i| format!("listing_{i}")).collect();
     let lists = vec![list_a, list_b, list_c];
 
     c.bench_function("rrf_rank_fusion_3x100", |bencher| {

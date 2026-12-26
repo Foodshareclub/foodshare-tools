@@ -32,6 +32,7 @@ impl XcodeProject {
     }
 
     /// Check if a file path is already referenced in the project
+    #[must_use]
     pub fn file_exists_in_project(&self, file_path: &Path) -> bool {
         let file_name = file_path.file_name().and_then(|n| n.to_str()).unwrap_or("");
         let path_str = file_path.to_string_lossy();
@@ -44,7 +45,7 @@ impl XcodeProject {
     /// Quote a string if it contains special characters
     fn quote_if_needed(s: &str) -> String {
         if s.contains(' ') || s.contains('/') || s.contains('-') || s.contains('.') {
-            format!("\"{}\"", s)
+            format!("\"{s}\"")
         } else {
             s.to_string()
         }
@@ -136,11 +137,11 @@ impl XcodeProject {
             // Find the Sources build phase for the target and add the build file
             if let Some(target) = self.find_target(target_name) {
                 for phase_id in &target.build_phases {
-                    if let Some(phase) = self.objects.get(phase_id) {
-                        if phase.isa == "PBXSourcesBuildPhase" {
-                            self.add_file_to_build_phase(phase_id, bf_id, file_name)?;
-                            break;
-                        }
+                    if let Some(phase) = self.objects.get(phase_id)
+                        && phase.isa == "PBXSourcesBuildPhase"
+                    {
+                        self.add_file_to_build_phase(phase_id, bf_id, file_name)?;
+                        break;
                     }
                 }
             }
@@ -155,7 +156,7 @@ impl XcodeProject {
         })
     }
 
-    /// Add a PBXFileReference entry to the project content
+    /// Add a `PBXFileReference` entry to the project content
     fn add_file_reference(&mut self, id: &str, path: &Path, file_type: &FileType) -> Result<()> {
         let path_str = path.to_string_lossy();
         let file_name = path
@@ -186,11 +187,10 @@ impl XcodeProject {
         Ok(())
     }
 
-    /// Add a PBXBuildFile entry to the project content
+    /// Add a `PBXBuildFile` entry to the project content
     fn add_build_file(&mut self, id: &str, file_ref_id: &str, file_name: &str) -> Result<()> {
         let entry = format!(
-            "\t\t{} /* {} in Sources */ = {{isa = PBXBuildFile; fileRef = {} /* {} */; }};\n",
-            id, file_name, file_ref_id, file_name
+            "\t\t{id} /* {file_name} in Sources */ = {{isa = PBXBuildFile; fileRef = {file_ref_id} /* {file_name} */; }};\n"
         );
 
         let marker = "/* End PBXBuildFile section */";
@@ -213,19 +213,13 @@ impl XcodeProject {
         file_name: &str,
     ) -> Result<()> {
         // Find the build phase entry
-        let phase_pattern = format!(
-            r#"{}\s*/\*[^*]*\*/\s*=\s*\{{[^}}]*files\s*=\s*\("#,
-            phase_id
-        );
+        let phase_pattern = format!(r"{phase_id}\s*/\*[^*]*\*/\s*=\s*\{{[^}}]*files\s*=\s*\(");
         let phase_re = Regex::new(&phase_pattern)
-            .map_err(|e| Error::validation(format!("Invalid regex pattern: {}", e)))?;
+            .map_err(|e| Error::validation(format!("Invalid regex pattern: {e}")))?;
 
         if let Some(cap) = phase_re.find(&self.content) {
             let insert_pos = cap.end();
-            let entry = format!(
-                "\n\t\t\t\t{} /* {} in Sources */,",
-                build_file_id, file_name
-            );
+            let entry = format!("\n\t\t\t\t{build_file_id} /* {file_name} in Sources */,");
             self.content.insert_str(insert_pos, &entry);
         }
 
@@ -240,16 +234,13 @@ impl XcodeProject {
         file_name: &str,
     ) -> Result<()> {
         // Find the group entry and its children array
-        let group_pattern = format!(
-            r#"{}\s*/\*[^*]*\*/\s*=\s*\{{[^}}]*children\s*=\s*\("#,
-            group_id
-        );
+        let group_pattern = format!(r"{group_id}\s*/\*[^*]*\*/\s*=\s*\{{[^}}]*children\s*=\s*\(");
         let group_re = Regex::new(&group_pattern)
-            .map_err(|e| Error::validation(format!("Invalid regex pattern: {}", e)))?;
+            .map_err(|e| Error::validation(format!("Invalid regex pattern: {e}")))?;
 
         if let Some(cap) = group_re.find(&self.content) {
             let insert_pos = cap.end();
-            let entry = format!("\n\t\t\t\t{} /* {} */,", child_id, file_name);
+            let entry = format!("\n\t\t\t\t{child_id} /* {file_name} */,");
             self.content.insert_str(insert_pos, &entry);
         }
 
@@ -263,12 +254,12 @@ impl XcodeProject {
         file_path: &Path,
     ) -> Result<String> {
         // If explicit group path provided, try to find it
-        if let Some(group_path) = explicit_group {
-            if let Some(group) = self.find_group_by_path(group_path) {
-                return Ok(group.id);
-            }
-            // Group doesn't exist - we could create it, but for now just use parent dir
+        if let Some(group_path) = explicit_group
+            && let Some(group) = self.find_group_by_path(group_path)
+        {
+            return Ok(group.id);
         }
+        // Group doesn't exist - we could create it, but for now just use parent dir
 
         // Use the file's parent directory as the group path
         let parent = file_path.parent().and_then(|p| p.to_str()).unwrap_or("");

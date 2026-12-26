@@ -20,7 +20,7 @@ pub struct DistanceResult {
 pub struct LocationItem {
     /// Item ID (string or number)
     pub id: serde_json::Value,
-    /// Location in PostGIS format (GeoJSON or WKT)
+    /// Location in `PostGIS` format (`GeoJSON` or WKT)
     pub location: serde_json::Value,
 }
 
@@ -49,6 +49,7 @@ pub struct LocationItem {
 /// let results = calculate_distances(50.0, 10.0, &items);
 /// assert_eq!(results.len(), 2);
 /// ```
+#[must_use]
 pub fn calculate_distances(
     user_lat: f64,
     user_lng: f64,
@@ -84,6 +85,7 @@ pub fn calculate_distances(
 ///
 /// # Returns
 /// Vector of distance results sorted by distance (closest first).
+#[must_use]
 pub fn calculate_distances_sorted(
     user_lat: f64,
     user_lng: f64,
@@ -116,6 +118,7 @@ pub fn calculate_distances_sorted(
 ///
 /// # Returns
 /// Vector of distance results for items within the radius, sorted by distance.
+#[must_use]
 pub fn calculate_distances_within_radius(
     user_lat: f64,
     user_lng: f64,
@@ -140,9 +143,9 @@ pub fn calculate_distances_within_radius(
 /// Calculate distance for a single item.
 #[inline]
 fn calculate_single_distance(user_coord: &Coordinate, item: &LocationItem) -> DistanceResult {
-    let distance = parse_postgis_point(&item.location)
-        .map(|coord| haversine_distance(user_coord, &coord))
-        .unwrap_or(f64::INFINITY);
+    let distance = parse_postgis_point(&item.location).map_or(f64::INFINITY, |coord| {
+        haversine_distance(user_coord, &coord)
+    });
 
     DistanceResult {
         id: item.id.clone(),

@@ -7,11 +7,13 @@ use foodshare_core::process::{CommandResult, command_exists, run_command, run_co
 use std::path::Path;
 
 /// Returns true if the ktlint CLI tool is installed and available
+#[must_use]
 pub fn has_ktlint() -> bool {
     command_exists("ktlint")
 }
 
 /// Returns true if the detekt CLI tool is installed and available
+#[must_use]
 pub fn has_detekt() -> bool {
     command_exists("detekt")
 }

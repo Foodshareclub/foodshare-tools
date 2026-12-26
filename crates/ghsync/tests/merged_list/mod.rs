@@ -148,5 +148,5 @@ async fn field_missing_an_option_gets_one_update_with_merged_list() {
         report.status_option_ids.get("Done").map(String::as_str),
         Some("opt_done")
     );
-    assert!(gh.graphql_responses.is_empty());
+    assert_eq!(gh.graphql_responses, [] as [serde_json::Value; 0]);
 }

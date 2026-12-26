@@ -10,10 +10,7 @@ keywords = ["wasm", "webassembly", "build", "foodshare"]
 categories = ["development-tools::build-utils"]
 
 [dependencies]
-foodshare-core.workspace = true
-anyhow.workspace = true
 serde.workspace = true
-serde_json.workspace = true
 tokio.workspace = true
 tracing.workspace = true
 

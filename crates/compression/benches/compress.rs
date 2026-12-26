@@ -1,7 +1,8 @@
 //! Benchmarks for compression algorithms.
 
-use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
+use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 use foodshare_compression::{brotli_compress, gzip_compress};
+use std::hint::black_box;
 
 fn generate_test_data(size: usize) -> Vec<u8> {
     // Generate compressible data (repeated text)
@@ -12,15 +13,15 @@ fn generate_test_data(size: usize) -> Vec<u8> {
 fn bench_compression(c: &mut Criterion) {
     let mut group = c.benchmark_group("compression");
 
-    for size in [1024, 10240, 102400].iter() {
+    for size in &[1024, 10240, 102400] {
         let data = generate_test_data(*size);
 
         group.bench_with_input(BenchmarkId::new("brotli", size), &data, |b, data| {
-            b.iter(|| brotli_compress(black_box(data), 6))
+            b.iter(|| brotli_compress(black_box(data), 6));
         });
 
         group.bench_with_input(BenchmarkId::new("gzip", size), &data, |b, data| {
-            b.iter(|| gzip_compress(black_box(data), 6))
+            b.iter(|| gzip_compress(black_box(data), 6));
         });
     }
 

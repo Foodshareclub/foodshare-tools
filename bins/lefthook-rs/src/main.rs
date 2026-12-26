@@ -215,10 +215,10 @@ fn run_large_files(max_size_kb: u64) -> i32 {
             let mut large_files = Vec::new();
 
             for file in files {
-                if let Ok(metadata) = std::fs::metadata(&file) {
-                    if metadata.len() > max_bytes {
-                        large_files.push((file, metadata.len()));
-                    }
+                if let Ok(metadata) = std::fs::metadata(&file)
+                    && metadata.len() > max_bytes
+                {
+                    large_files.push((file, metadata.len()));
                 }
             }
 
@@ -265,7 +265,7 @@ fn run_nextjs_security(files: &[String]) -> i32 {
     match nextjs_security::scan_files(&paths) {
         Ok(findings) => nextjs_security::print_results(&findings),
         Err(e) => {
-            Status::error(&format!("Scan error: {}", e));
+            Status::error(&format!("Scan error: {e}"));
             exit_codes::FAILURE
         }
     }
@@ -299,7 +299,7 @@ fn run_accessibility(files: &[String]) -> i32 {
     match accessibility::check_files(&paths) {
         Ok(issues) => accessibility::print_results(&issues),
         Err(e) => {
-            Status::error(&format!("Check error: {}", e));
+            Status::error(&format!("Check error: {e}"));
             exit_codes::FAILURE
         }
     }
@@ -342,7 +342,7 @@ fn run_bundle_size(threshold: Option<u64>) -> i32 {
             exit_codes::SUCCESS
         }
         Err(e) => {
-            Status::error(&format!("Analysis error: {}", e));
+            Status::error(&format!("Analysis error: {e}"));
             exit_codes::FAILURE
         }
     }

@@ -26,6 +26,7 @@ impl Default for AlphaRemovalOptions {
 }
 
 /// Remove alpha channel from an image by compositing over a solid background
+#[must_use]
 pub fn remove_alpha_channel(img: &DynamicImage, background_color: [u8; 3]) -> DynamicImage {
     let (width, height) = img.dimensions();
     let rgba_img = img.to_rgba8();
@@ -36,12 +37,12 @@ pub fn remove_alpha_channel(img: &DynamicImage, background_color: [u8; 3]) -> Dy
         let Rgba([r, g, b, a]) = *pixel;
 
         // Alpha blending: composite over background
-        let alpha = a as f32 / 255.0;
+        let alpha = f32::from(a) / 255.0;
         let inv_alpha = 1.0 - alpha;
 
-        let new_r = ((r as f32 * alpha) + (background_color[0] as f32 * inv_alpha)) as u8;
-        let new_g = ((g as f32 * alpha) + (background_color[1] as f32 * inv_alpha)) as u8;
-        let new_b = ((b as f32 * alpha) + (background_color[2] as f32 * inv_alpha)) as u8;
+        let new_r = ((f32::from(r) * alpha) + (f32::from(background_color[0]) * inv_alpha)) as u8;
+        let new_g = ((f32::from(g) * alpha) + (f32::from(background_color[1]) * inv_alpha)) as u8;
+        let new_b = ((f32::from(b) * alpha) + (f32::from(background_color[2]) * inv_alpha)) as u8;
 
         output.put_pixel(x, y, Rgba([new_r, new_g, new_b, 255]));
     }
@@ -84,6 +85,7 @@ pub fn process_image_file(
 }
 
 /// Check if an image has an alpha channel
+#[must_use]
 pub fn has_alpha_channel(img: &DynamicImage) -> bool {
     matches!(
         img,

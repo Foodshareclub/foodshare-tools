@@ -104,27 +104,27 @@ pub fn resolve(locations: &Locations) -> Option<Credentials> {
         }
 
         // Any `.p8` file will do, when the identifier is in the name.
-        if private_key.is_none() {
-            if let Some(dir) = locations.search_dirs.first() {
-                for entry in std::fs::read_dir(dir).ok().into_iter().flatten() {
-                    let Ok(entry) = entry else { continue };
-                    let path = entry.path();
-                    if path.extension().and_then(|e| e.to_str()) != Some("p8") {
-                        continue;
-                    }
-                    let Some(contents) = read_key(&path) else {
-                        continue;
-                    };
-                    let name = path
-                        .file_name()
-                        .and_then(|n| n.to_str())
-                        .unwrap_or_default();
-                    if let Some(id) = key_id_from_file_name(name) {
-                        key_id = Some(id);
-                    }
-                    private_key = Some(contents);
-                    break;
+        if private_key.is_none()
+            && let Some(dir) = locations.search_dirs.first()
+        {
+            for entry in std::fs::read_dir(dir).ok().into_iter().flatten() {
+                let Ok(entry) = entry else { continue };
+                let path = entry.path();
+                if path.extension().and_then(|e| e.to_str()) != Some("p8") {
+                    continue;
                 }
+                let Some(contents) = read_key(&path) else {
+                    continue;
+                };
+                let name = path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or_default();
+                if let Some(id) = key_id_from_file_name(name) {
+                    key_id = Some(id);
+                }
+                private_key = Some(contents);
+                break;
             }
         }
     }
@@ -145,10 +145,11 @@ pub fn resolve(locations: &Locations) -> Option<Credentials> {
 #[must_use]
 pub fn key_id_from_file_name(name: &str) -> Option<String> {
     let stem = name.strip_suffix(".p8")?;
-    if let Some(rest) = stem.strip_prefix("AuthKey_") {
-        if !rest.is_empty() && rest.chars().all(|c| c.is_ascii_alphanumeric()) {
-            return Some(rest.to_string());
-        }
+    if let Some(rest) = stem.strip_prefix("AuthKey_")
+        && !rest.is_empty()
+        && rest.chars().all(|c| c.is_ascii_alphanumeric())
+    {
+        return Some(rest.to_string());
     }
     if !stem.is_empty() && stem.chars().all(|c| c.is_ascii_alphanumeric()) {
         return Some(stem.to_string());
@@ -280,7 +281,7 @@ mod tests {
     fn test_pem_to_der_strips_the_armour() {
         let (pem, _) = test_key();
         let der = pem_to_der(&pem).expect("der");
-        assert!(!der.is_empty());
+        assert_ne!(der, [] as [u8; 0]);
     }
 
     #[test]

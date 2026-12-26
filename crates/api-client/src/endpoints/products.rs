@@ -29,6 +29,10 @@ impl ProductsApi {
     /// List products with filters and pagination
     ///
     /// GET /api-v1-products
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn list(&self, params: &ListProductsParams) -> ApiResult<ListProductsResponse> {
         let mut path = "api-v1-products?".to_string();
         let mut query_parts = Vec::new();
@@ -63,6 +67,10 @@ impl ProductsApi {
     }
 
     /// List products with timing
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn list_timed(
         &self,
         params: &ListProductsParams,
@@ -84,6 +92,10 @@ impl ProductsApi {
     /// Get a single product by ID
     ///
     /// GET /api-v1-products?id=<id>
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn get(&self, id: &str) -> ApiResult<GetProductResponse> {
         let path = format!("api-v1-products?id={id}");
         self.client.get(&path).await
@@ -92,6 +104,10 @@ impl ProductsApi {
     /// Create a new product
     ///
     /// POST /api-v1-products
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn create(&self, product: &CreateProductRequest) -> ApiResult<CreateProductResponse> {
         self.client.post("api-v1-products", product).await
     }
@@ -99,6 +115,10 @@ impl ProductsApi {
     /// Update an existing product
     ///
     /// PUT /api-v1-products?id=<id>
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn update(
         &self,
         id: &str,
@@ -113,6 +133,10 @@ impl ProductsApi {
     /// Delete a product
     ///
     /// DELETE /api-v1-products?id=<id>
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn delete(&self, id: &str) -> ApiResult<DeleteProductResponse> {
         let path = format!("api-v1-products?id={id}");
         self.client
@@ -154,6 +178,7 @@ impl ListProductsParams {
     }
 
     /// Filter by post type
+    #[must_use]
     pub fn with_post_type(mut self, post_type: impl Into<String>) -> Self {
         self.post_type = Some(post_type.into());
         self
@@ -169,6 +194,7 @@ impl ListProductsParams {
     }
 
     /// Set pagination cursor
+    #[must_use]
     pub fn with_cursor(mut self, cursor: impl Into<String>) -> Self {
         self.cursor = Some(cursor.into());
         self
@@ -182,6 +208,7 @@ impl ListProductsParams {
     }
 
     /// Filter by user
+    #[must_use]
     pub fn with_user(mut self, user_id: impl Into<String>) -> Self {
         self.user_id = Some(user_id.into());
         self

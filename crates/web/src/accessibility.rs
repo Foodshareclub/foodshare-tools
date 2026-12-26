@@ -3,7 +3,6 @@
 //! Checks React components for common accessibility issues.
 
 use foodshare_core::error::exit_codes;
-use once_cell::sync::Lazy;
 use owo_colors::OwoColorize;
 use regex::Regex;
 use std::path::Path;
@@ -41,12 +40,12 @@ struct A11yPattern {
 }
 
 /// Built-in a11y patterns
-static PATTERNS: Lazy<Vec<A11yPattern>> = Lazy::new(|| {
+static PATTERNS: std::sync::LazyLock<Vec<A11yPattern>> = std::sync::LazyLock::new(|| {
     vec![
         // Autofocus (simple pattern that works)
         A11yPattern {
             name: "no-autofocus",
-            pattern: Regex::new(r#"autoFocus"#).unwrap(),
+            pattern: Regex::new(r"autoFocus").unwrap(),
             message: "Avoid using autoFocus as it can cause accessibility issues",
             severity: A11ySeverity::Warning,
         },
@@ -60,7 +59,7 @@ static PATTERNS: Lazy<Vec<A11yPattern>> = Lazy::new(|| {
         // tabIndex with positive value (bad practice)
         A11yPattern {
             name: "no-positive-tabindex",
-            pattern: Regex::new(r#"tabIndex=\{?[1-9]"#).unwrap(),
+            pattern: Regex::new(r"tabIndex=\{?[1-9]").unwrap(),
             message: "Avoid positive tabIndex values as they disrupt natural tab order",
             severity: A11ySeverity::Warning,
         },
@@ -129,6 +128,7 @@ pub fn check_files(paths: &[std::path::PathBuf]) -> anyhow::Result<Vec<A11yIssue
 }
 
 /// Print a11y check results
+#[must_use]
 pub fn print_results(issues: &[A11yIssue]) -> i32 {
     if issues.is_empty() {
         println!("{} No accessibility issues detected", "OK".green());

@@ -121,12 +121,12 @@ pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
                         exit_codes::SUCCESS
                     }
                     Err(e) => {
-                        Status::error(&format!("Analysis failed: {}", e));
+                        Status::error(&format!("Analysis failed: {e}"));
                         exit_codes::FAILURE
                     }
                 },
                 Err(e) => {
-                    Status::error(&format!("Failed to open project: {}", e));
+                    Status::error(&format!("Failed to open project: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -160,12 +160,12 @@ pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
                         exit_codes::SUCCESS
                     }
                     Err(e) => {
-                        Status::error(&format!("Scan failed: {}", e));
+                        Status::error(&format!("Scan failed: {e}"));
                         exit_codes::FAILURE
                     }
                 },
                 Err(e) => {
-                    Status::error(&format!("Failed to open project: {}", e));
+                    Status::error(&format!("Failed to open project: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -193,7 +193,7 @@ pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to open project: {}", e));
+                    Status::error(&format!("Failed to open project: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -223,7 +223,7 @@ pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
                     exit_codes::SUCCESS
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to open project: {}", e));
+                    Status::error(&format!("Failed to open project: {e}"));
                     exit_codes::FAILURE
                 }
             }
@@ -272,7 +272,7 @@ pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
                     }
 
                     println!();
-                    println!("Added: {}, Skipped: {}, Failed: {}", added, skipped, failed);
+                    println!("Added: {added}, Skipped: {skipped}, Failed: {failed}");
 
                     if !dry_run && added > 0 {
                         match proj.save() {
@@ -282,7 +282,7 @@ pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
                                 );
                             }
                             Err(e) => {
-                                Status::error(&format!("Failed to save project: {}", e));
+                                Status::error(&format!("Failed to save project: {e}"));
                                 return exit_codes::FAILURE;
                             }
                         }
@@ -297,7 +297,7 @@ pub(crate) fn run_project(action: ProjectAction, config: &Config) -> i32 {
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Failed to open project: {}", e));
+                    Status::error(&format!("Failed to open project: {e}"));
                     exit_codes::FAILURE
                 }
             }

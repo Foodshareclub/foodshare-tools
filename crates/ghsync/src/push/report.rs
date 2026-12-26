@@ -37,7 +37,7 @@ pub struct PushReport {
     pub gestures: Vec<Gesture>,
     /// Drift rows.
     pub drift: Vec<Drift>,
-    /// Skipped cards: (task_id, reason).
+    /// Skipped cards: (`task_id`, reason).
     pub skipped: Vec<(String, String)>,
 }
 
@@ -67,6 +67,6 @@ pub struct ProjectReport {
     /// Drift rows: `setup-required`, `unknown-status-option`,
     /// `unknown-assignee`, `unknown-phase-option`.
     pub drift: Vec<Drift>,
-    /// Cards not processed: (task_id, reason).
+    /// Cards not processed: (`task_id`, reason).
     pub skipped: Vec<(String, String)>,
 }

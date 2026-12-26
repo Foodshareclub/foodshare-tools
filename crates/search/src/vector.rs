@@ -3,6 +3,7 @@
 /// Compute cosine similarity between two float vectors.
 ///
 /// Returns a value between -1.0 and 1.0 (or 0.0 to 1.0 for normalized embeddings).
+#[must_use]
 pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
     if a.is_empty() || b.is_empty() || a.len() != b.len() {
         return 0.0;
@@ -12,12 +13,10 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
     let mut norm_a = 0.0f32;
     let mut norm_b = 0.0f32;
 
-    let chunks_a = a.chunks_exact(8);
-    let chunks_b = b.chunks_exact(8);
-    let rem_a = chunks_a.remainder();
-    let rem_b = chunks_b.remainder();
+    let (chunks_a, rem_a) = a.as_chunks::<8>();
+    let (chunks_b, rem_b) = b.as_chunks::<8>();
 
-    for (ca, cb) in chunks_a.zip(chunks_b) {
+    for (ca, cb) in chunks_a.iter().zip(chunks_b) {
         for i in 0..8 {
             let x = ca[i];
             let y = cb[i];
@@ -42,18 +41,17 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
 }
 
 /// Compute Euclidean (L2) distance between two float vectors.
+#[must_use]
 pub fn l2_distance(a: &[f32], b: &[f32]) -> f32 {
     if a.is_empty() || b.is_empty() || a.len() != b.len() {
         return f32::MAX;
     }
 
     let mut sum_sq = 0.0f32;
-    let chunks_a = a.chunks_exact(8);
-    let chunks_b = b.chunks_exact(8);
-    let rem_a = chunks_a.remainder();
-    let rem_b = chunks_b.remainder();
+    let (chunks_a, rem_a) = a.as_chunks::<8>();
+    let (chunks_b, rem_b) = b.as_chunks::<8>();
 
-    for (ca, cb) in chunks_a.zip(chunks_b) {
+    for (ca, cb) in chunks_a.iter().zip(chunks_b) {
         for i in 0..8 {
             let diff = ca[i] - cb[i];
             sum_sq += diff * diff;
@@ -80,6 +78,7 @@ pub fn l2_normalize(v: &mut [f32]) {
 }
 
 /// Pad with zeros or truncate vector to match target dimensions (e.g. 384 for gte-small / pgvector).
+#[must_use]
 pub fn normalize_dimensions(v: &[f32], target_dim: usize) -> Vec<f32> {
     if v.len() == target_dim {
         v.to_vec()

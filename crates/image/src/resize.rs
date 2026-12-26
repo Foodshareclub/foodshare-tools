@@ -46,10 +46,10 @@ pub fn resize_image(data: &[u8], options: &ResizeOptions) -> Result<Vec<u8>> {
         calculate_dimensions(current_width, current_height, options.width);
 
     // Resize if needed
-    let resized = if new_width != current_width {
-        img.resize(new_width, new_height, image::imageops::FilterType::Lanczos3)
-    } else {
+    let resized = if new_width == current_width {
         img
+    } else {
+        img.resize(new_width, new_height, image::imageops::FilterType::Lanczos3)
     };
 
     // Encode to output format
@@ -122,7 +122,7 @@ pub fn fit_within(data: &[u8], options: &FitOptions) -> Result<Vec<u8>> {
     encode_image(&resized, output_format, options.quality)
 }
 
-/// Encode a DynamicImage to bytes.
+/// Encode a `DynamicImage` to bytes.
 fn encode_image(img: &DynamicImage, format: ImageFormat, quality: u8) -> Result<Vec<u8>> {
     let mut buffer = Cursor::new(Vec::new());
 
@@ -141,8 +141,7 @@ fn encode_image(img: &DynamicImage, format: ImageFormat, quality: u8) -> Result<
         }
         _ => {
             return Err(ImageError::ResizeError(format!(
-                "Unsupported output format: {:?}",
-                format
+                "Unsupported output format: {format:?}"
             )));
         }
     }

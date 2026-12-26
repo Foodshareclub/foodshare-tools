@@ -55,7 +55,7 @@ pub struct SearchMatch {
 pub struct VectorSearchResponse {
     /// Success indicator
     pub success: bool,
-    /// AI embedding provider used (supabase_ai_gte_small, z_ai, huggingface)
+    /// AI embedding provider used (`supabase_ai_gte_small`, `z_ai`, huggingface)
     pub provider: Option<String>,
     /// Server processing latency in milliseconds
     pub latency_ms: Option<u64>,
@@ -63,8 +63,12 @@ pub struct VectorSearchResponse {
     pub data: Vec<SearchMatch>,
 }
 
-impl<'a> SearchApi<'a> {
+impl SearchApi<'_> {
     /// Execute a semantic vector search query against the backend.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn vector_search(
         &self,
         request: &VectorSearchRequest,

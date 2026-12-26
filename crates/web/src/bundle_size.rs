@@ -58,7 +58,7 @@ pub fn analyze_nextjs_build(build_dir: &Path) -> Result<BundleAnalysis> {
     }
 
     // Sort by size descending
-    bundles.sort_by(|a, b| b.size.cmp(&a.size));
+    bundles.sort_by_key(|b| std::cmp::Reverse(b.size));
 
     let largest_bundle = bundles.first().map(|b| b.name.clone());
 
@@ -80,7 +80,7 @@ fn format_size(bytes: u64) -> String {
     } else if bytes >= KB {
         format!("{:.2} KB", bytes as f64 / KB as f64)
     } else {
-        format!("{} B", bytes)
+        format!("{bytes} B")
     }
 }
 
@@ -95,9 +95,7 @@ pub fn print_analysis(analysis: &BundleAnalysis, threshold_kb: Option<u64>) {
         println!("{}", "Top bundles:".bold());
         for (i, bundle) in analysis.bundles.iter().take(10).enumerate() {
             let size_str = format_size(bundle.size);
-            let warning = threshold_kb
-                .map(|t| bundle.size > t * 1024)
-                .unwrap_or(false);
+            let warning = threshold_kb.is_some_and(|t| bundle.size > t * 1024);
 
             if warning {
                 println!(

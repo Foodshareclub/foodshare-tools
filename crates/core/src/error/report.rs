@@ -82,8 +82,16 @@ impl From<regex::Error> for Error {
 /// Extension trait for adding context to Results
 pub trait ResultExt<T> {
     /// Add context to an error result
+    ///
+    /// # Errors
+    ///
+    /// Returns the original error with the context attached.
     fn context(self, context: impl Into<String>) -> Result<T>;
     /// Add a recovery suggestion to an error result
+    ///
+    /// # Errors
+    ///
+    /// Returns the original error with the recovery suggestion attached.
     fn with_suggestion(self, suggestion: impl Into<String>) -> Result<T>;
 }
 

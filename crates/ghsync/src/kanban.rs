@@ -5,7 +5,7 @@
 //! only sanctioned interface); [`crate::fakes::FakeKanban`] is the in-memory
 //! stand-in used by the tests.
 //!
-//! RealKanbin refuses to run in a fenced context: a `delegate_task` child
+//! `RealKanbin` refuses to run in a fenced context: a `delegate_task` child
 //! (the `HERMES_DELEGATED_CHILD_CONTEXT` marker) is denied board mutations
 //! by the CLI, and ghsync fails fast with a clear error instead of a
 //! confusing subprocess failure. Run ghsync from a plain terminal or cron.
@@ -29,10 +29,12 @@ pub struct LinkedIssue {
 
 impl LinkedIssue {
     /// The issue-side link comment for this issue.
+    #[must_use]
     pub fn link_comment(&self) -> String {
         issue_link_comment(&self.owner, &self.repo, self.number)
     }
 
+    #[must_use]
     pub fn key(&self) -> String {
         format!("{}/{}#{}", self.owner, self.repo, self.number)
     }
@@ -55,11 +57,13 @@ pub struct Card {
 
 impl Card {
     /// The parsed status, if the string is a known kanban status.
+    #[must_use]
     pub fn status_enum(&self) -> Option<Status> {
         Status::from_kanban(&self.status)
     }
 
     /// The `Phase` for this card (see `config::phase_from_card`).
+    #[must_use]
     pub fn phase(&self) -> &'static str {
         match self.status_enum() {
             Some(status) => phase_from_card(status, self.assignee.as_deref()),
@@ -69,6 +73,7 @@ impl Card {
 }
 
 /// Parse the link lines out of a card's comments.
+#[must_use]
 pub fn links_from_comments(comments: &[String]) -> Vec<LinkedIssue> {
     comments
         .iter()
@@ -145,7 +150,8 @@ pub enum KanbanError {
 /// Whether the marker value means board access is fenced for this process.
 ///
 /// The marker is the `HERMES_DELEGATED_CHILD_CONTEXT` env var: present and
-/// non-empty in delegate_task children and supervised workers.
+/// non-empty in `delegate_task` children and supervised workers.
+#[must_use]
 pub fn is_fenced(marker: Option<&str>) -> bool {
     marker.is_some_and(|m| !m.is_empty())
 }
@@ -161,6 +167,7 @@ pub struct RealKanban {
 
 impl RealKanban {
     /// Build from the process environment.
+    #[must_use]
     pub fn new(board: &str) -> Self {
         let marker = std::env::var_os("HERMES_DELEGATED_CHILD_CONTEXT")
             .map(|m| m.to_string_lossy().into_owned());
@@ -168,6 +175,7 @@ impl RealKanban {
     }
 
     /// Build with an explicit marker value (`None` = unset). Used by tests.
+    #[must_use]
     pub fn with_marker(board: &str, marker: Option<&str>) -> Self {
         Self {
             bin: PathBuf::from("hermes"),
@@ -186,13 +194,14 @@ impl RealKanban {
     }
 
     /// The full argv for a subcommand (board flag before the subcommand).
+    #[must_use]
     pub fn argv(&self, subcommand: &[&str], json: bool) -> Vec<String> {
         let mut args = vec![
             "kanban".to_string(),
             "--board".to_string(),
             self.board.clone(),
         ];
-        args.extend(subcommand.iter().map(|s| s.to_string()));
+        args.extend(subcommand.iter().map(std::string::ToString::to_string));
         if json {
             args.push("--json".to_string());
         }
@@ -281,7 +290,10 @@ fn task_to_card(v: &serde_json::Value) -> Card {
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
-        priority: v.get("priority").and_then(|x| x.as_i64()).unwrap_or(0),
+        priority: v
+            .get("priority")
+            .and_then(serde_json::Value::as_i64)
+            .unwrap_or(0),
         completion_contract: v
             .get("completion_contract")
             .and_then(|x| x.as_str())

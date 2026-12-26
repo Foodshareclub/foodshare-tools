@@ -58,7 +58,7 @@ pub fn ui(f: &mut Frame, app: &App) {
     let snapshot = app.state.clone();
     let rows = App::domains().into_iter().enumerate().map(|(index, kind)| {
         let domain = snapshot.domain(kind);
-        let status = domain.map(|d| d.status).unwrap_or(Status::Idle);
+        let status = domain.map_or(Status::Idle, |d| d.status);
         let style = if index == app.selected {
             Style::default().bg(Color::DarkGray).fg(Color::White)
         } else {
@@ -71,7 +71,7 @@ pub fn ui(f: &mut Frame, app: &App) {
         Row::new(vec![
             Cell::from(format!(" {} {} ", kind.icon(), kind.label())),
             Cell::from(format!(" {} ", status.label())).style(status_style(status)),
-            Cell::from(format!(" {} ", detail)),
+            Cell::from(format!(" {detail} ")),
         ])
         .style(style)
         .height(1)
@@ -140,10 +140,10 @@ pub fn ui(f: &mut Frame, app: &App) {
     f.render_widget(logs, chunks[2]);
 
     // Footer
-    let elapsed = app
-        .started
-        .map(|s| format!("{:.1}s", s.elapsed().as_secs_f32()))
-        .unwrap_or_else(|| "-".into());
+    let elapsed = app.started.map_or_else(
+        || "-".into(),
+        |s| format!("{:.1}s", s.elapsed().as_secs_f32()),
+    );
     let footer = Paragraph::new(format!(
         " {} | elapsed: {} | {}",
         app.message,

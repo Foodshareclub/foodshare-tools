@@ -81,6 +81,7 @@ impl StatusRow {
     }
 
     /// Whether the pair is in sync.
+    #[must_use]
     pub fn ok(&self) -> bool {
         self.clean
     }
@@ -109,7 +110,12 @@ impl StatusReport {
             "pr",
             "drift",
         ];
-        let mut rows: Vec<Vec<String>> = vec![header.iter().map(|h| h.to_string()).collect()];
+        let mut rows: Vec<Vec<String>> = vec![
+            header
+                .iter()
+                .map(std::string::ToString::to_string)
+                .collect(),
+        ];
         for row in &self.rows {
             let cells = [
                 &row.task,
@@ -269,10 +275,7 @@ async fn card_row(
 
     // Closed issue, open card: the sanctioned gesture push will honor.
     if issue.state == "closed"
-        && !matches!(
-            card.status_enum(),
-            Some(Status::Done) | Some(Status::Archived)
-        )
+        && !matches!(card.status_enum(), Some(Status::Done | Status::Archived))
     {
         drift.push("closed-but-not-done".into());
     }
@@ -293,8 +296,7 @@ async fn card_row(
     let text = card
         .completion_contract
         .as_deref()
-        .map(|c| format!("{c}\n{}", card.body))
-        .unwrap_or_else(|| card.body.clone());
+        .map_or_else(|| card.body.clone(), |c| format!("{c}\n{}", card.body));
     if let Some((owner, repo, number)) = extract_pr_url(&text)
         && owner == cfg.org
         && cfg.repo(&repo).is_some()

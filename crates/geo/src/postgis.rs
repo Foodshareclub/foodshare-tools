@@ -1,23 +1,23 @@
-//! PostGIS POINT parsing utilities.
+//! `PostGIS` POINT parsing utilities.
 //!
 //! Supports parsing coordinates from:
-//! - GeoJSON format: `{"type": "Point", "coordinates": [lng, lat]}`
+//! - `GeoJSON` format: `{"type": "Point", "coordinates": [lng, lat]}`
 //! - WKT format: `POINT(lng lat)`
 
 use crate::{Coordinate, GeoError, Result};
 use serde::{Deserialize, Serialize};
 
-/// A PostGIS Point representation that can be parsed from JSON or WKT.
+/// A `PostGIS` Point representation that can be parsed from JSON or WKT.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PostGISPoint {
-    /// GeoJSON format: {"type": "Point", "coordinates": [lng, lat]}
+    /// `GeoJSON` format: {"type": "Point", "coordinates": [lng, lat]}
     GeoJson(GeoJsonPoint),
     /// Raw WKT string: "POINT(lng lat)"
     Wkt(String),
 }
 
-/// GeoJSON Point format.
+/// `GeoJSON` Point format.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GeoJsonPoint {
     /// Should be "Point"
@@ -28,10 +28,10 @@ pub struct GeoJsonPoint {
 }
 
 impl PostGISPoint {
-    /// Parse a PostGIS point from various formats.
+    /// Parse a `PostGIS` point from various formats.
     ///
     /// Supports:
-    /// - GeoJSON: `{"type": "Point", "coordinates": [lng, lat]}`
+    /// - `GeoJSON`: `{"type": "Point", "coordinates": [lng, lat]}`
     /// - WKT string: `"POINT(lng lat)"`
     /// - JSON string containing WKT
     pub fn to_coordinate(&self) -> Result<Coordinate> {
@@ -45,12 +45,12 @@ impl PostGISPoint {
     }
 }
 
-/// Parse a PostGIS point from a JSON value.
+/// Parse a `PostGIS` point from a JSON value.
 ///
 /// This is the main entry point for parsing location data from Supabase.
 ///
 /// # Arguments
-/// * `value` - A serde_json::Value that may contain location data
+/// * `value` - A `serde_json::Value` that may contain location data
 ///
 /// # Returns
 /// * `Some(Coordinate)` if parsing succeeds
@@ -71,6 +71,7 @@ impl PostGISPoint {
 /// let coord = parse_postgis_point(&wkt).unwrap();
 /// assert!((coord.latitude - 52.5200).abs() < 0.0001);
 /// ```
+#[must_use]
 pub fn parse_postgis_point(value: &serde_json::Value) -> Option<Coordinate> {
     if value.is_null() {
         return None;
@@ -78,23 +79,23 @@ pub fn parse_postgis_point(value: &serde_json::Value) -> Option<Coordinate> {
 
     // Try parsing as object (GeoJSON or lat/lng object)
     if value.is_object() {
-        if let Some(coords) = value.get("coordinates").and_then(|c| c.as_array()) {
-            if coords.len() >= 2 {
-                let lng = coords[0].as_f64()?;
-                let lat = coords[1].as_f64()?;
-                return Some(Coordinate::new(lat, lng));
-            }
+        if let Some(coords) = value.get("coordinates").and_then(|c| c.as_array())
+            && coords.len() >= 2
+        {
+            let lng = coords[0].as_f64()?;
+            let lat = coords[1].as_f64()?;
+            return Some(Coordinate::new(lat, lng));
         }
 
         // Check for {"latitude": ..., "longitude": ...} or {"lat": ..., "lng": ...}
         let lat = value
             .get("latitude")
             .or_else(|| value.get("lat"))
-            .and_then(|v| v.as_f64());
+            .and_then(serde_json::Value::as_f64);
         let lng = value
             .get("longitude")
             .or_else(|| value.get("lng"))
-            .and_then(|v| v.as_f64());
+            .and_then(serde_json::Value::as_f64);
 
         if let (Some(lat_val), Some(lng_val)) = (lat, lng) {
             return Some(Coordinate::new(lat_val, lng_val));
@@ -117,10 +118,7 @@ fn parse_wkt_point(wkt: &str) -> Result<Coordinate> {
     let wkt = wkt.trim();
 
     if !wkt.starts_with("POINT(") && !wkt.starts_with("POINT (") {
-        return Err(GeoError::InvalidWkt(format!(
-            "Expected POINT, got: {}",
-            wkt
-        )));
+        return Err(GeoError::InvalidWkt(format!("Expected POINT, got: {wkt}")));
     }
 
     // Find the coordinates between parentheses

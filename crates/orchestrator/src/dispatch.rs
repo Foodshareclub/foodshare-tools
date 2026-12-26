@@ -224,7 +224,10 @@ impl Orchestrator {
                 let domain = step.domain;
                 let pump = tokio::spawn(async move {
                     while let Some(line) = rx.recv().await {
-                        let mut state = inner.state.write().unwrap_or_else(|e| e.into_inner());
+                        let mut state = inner
+                            .state
+                            .write()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner);
                         if let Some(entry) = state.domains.iter_mut().find(|d| d.kind == domain) {
                             entry.push_log(line);
                         }

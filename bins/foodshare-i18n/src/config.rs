@@ -10,9 +10,10 @@ use foodshare_api_client::ClientConfig;
 /// Delegates to `foodshare-api-client` for environment-based URL resolution.
 #[must_use]
 pub fn base_url() -> String {
-    ClientConfig::from_env()
-        .map(|c| c.base_url)
-        .unwrap_or_else(|_| "https://api.foodshare.club/functions/v1".to_string())
+    ClientConfig::from_env().map_or_else(
+        |_| "https://api.foodshare.club/functions/v1".to_string(),
+        |c| c.base_url,
+    )
 }
 
 /// Get the BFF URL from configuration
@@ -20,9 +21,10 @@ pub fn base_url() -> String {
 /// Delegates to `foodshare-api-client` for environment-based URL resolution.
 #[must_use]
 pub fn _bff_url() -> String {
-    ClientConfig::from_env()
-        .map(|c| c.bff_url)
-        .unwrap_or_else(|_| "https://api.foodshare.club/functions/v1/bff".to_string())
+    ClientConfig::from_env().map_or_else(
+        |_| "https://api.foodshare.club/functions/v1/bff".to_string(),
+        |c| c.bff_url,
+    )
 }
 
 /// Supported locales

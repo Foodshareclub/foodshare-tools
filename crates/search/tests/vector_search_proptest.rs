@@ -14,7 +14,7 @@ proptest! {
         if a.len() == b.len() {
             let sim = cosine_similarity(&a, &b);
             // Floating point rounding can occasionally slightly exceed [-1.0, 1.0] by epsilon
-            prop_assert!(sim >= -1.0001 && sim <= 1.0001);
+            prop_assert!((-1.0001..=1.0001).contains(&sim));
         }
     }
 

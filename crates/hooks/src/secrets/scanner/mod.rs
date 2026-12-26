@@ -9,6 +9,9 @@ use std::sync::Arc;
 use super::config::ScannerConfig;
 use super::types::{CompiledPattern, Finding, PatternCategory, PatternDef, Severity};
 
+/// Callback invoked for every finding as it is discovered.
+pub type FindingCallback = Arc<dyn Fn(&Finding) + Send + Sync>;
+
 /// Enterprise-grade secret scanner with fluent API.
 ///
 /// # Example
@@ -27,7 +30,7 @@ use super::types::{CompiledPattern, Finding, PatternCategory, PatternDef, Severi
 pub struct SecretScanner {
     config: ScannerConfig,
     custom_compiled: Vec<Arc<CompiledPattern>>,
-    on_finding: Option<Arc<dyn Fn(&Finding) + Send + Sync>>,
+    on_finding: Option<FindingCallback>,
     /// Skip lines that declare fixture status; see `exclude_fixture_lines`.
     skip_fixture_lines: bool,
 }
@@ -96,7 +99,7 @@ impl SecretScanner {
     }
 
     /// Skip lines that carry an estate fixture marker (the marker scope
-    /// of the hook's fixture exclusions, t_e8d89df3).
+    /// of the hook's fixture exclusions, `t_e8d89df3`).
     ///
     /// The markers are `fixtures::FIXTURE_LINE_MARKERS`: fake, dummy,
     /// example, placeholder, redacted, matched case-insensitively. A

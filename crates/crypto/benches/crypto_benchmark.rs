@@ -1,8 +1,9 @@
-use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, criterion_group, criterion_main};
 use foodshare_crypto::{
     DEFAULT_DIGITS, DEFAULT_TIME_STEP, constant_time_compare, generate_totp, hmac_sha256,
     verify_totp,
 };
+use std::hint::black_box;
 
 fn bench_totp_generation(c: &mut Criterion) {
     let secret = b"12345678901234567890";

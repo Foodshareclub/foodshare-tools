@@ -25,6 +25,7 @@ pub enum RelevanceScore {
 ///
 /// # Returns
 /// Relevance score (higher is better)
+#[must_use]
 pub fn calculate_relevance(text: &str, query: &str) -> u32 {
     let text_lower = text.to_lowercase();
     let query_lower = query.to_lowercase();

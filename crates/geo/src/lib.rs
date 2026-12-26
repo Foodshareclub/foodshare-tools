@@ -1,8 +1,8 @@
-//! High-performance geospatial utilities for FoodShare.
+//! High-performance geospatial utilities for `FoodShare`.
 //!
 //! This crate provides:
 //! - Haversine distance calculations
-//! - PostGIS POINT parsing (JSON and WKT formats)
+//! - `PostGIS` POINT parsing (JSON and WKT formats)
 //! - Batch processing with optional parallelism
 //! - WASM bindings for browser usage
 //!
@@ -49,6 +49,7 @@ impl Coordinate {
     /// * `latitude` - Latitude in degrees (-90 to 90)
     /// * `longitude` - Longitude in degrees (-180 to 180)
     #[inline]
+    #[must_use]
     pub fn new(latitude: f64, longitude: f64) -> Self {
         Self {
             latitude,
@@ -58,6 +59,7 @@ impl Coordinate {
 
     /// Returns true if the coordinate has valid values.
     #[inline]
+    #[must_use]
     pub fn is_valid(&self) -> bool {
         self.latitude >= -90.0
             && self.latitude <= 90.0
@@ -67,7 +69,7 @@ impl Coordinate {
 
     /// Converts degrees to radians for internal calculations.
     #[inline]
-    pub(crate) fn to_radians(&self) -> (f64, f64) {
+    pub(crate) fn to_radians(self) -> (f64, f64) {
         (self.latitude.to_radians(), self.longitude.to_radians())
     }
 }

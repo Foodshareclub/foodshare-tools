@@ -220,7 +220,7 @@ mod tests {
     #[test]
     fn test_the_header_is_not_a_device() {
         let emulators = parse_emulators("List of devices attached\n");
-        assert!(emulators.is_empty());
+        assert_eq!(emulators, [] as [Emulator; 0]);
     }
 
     #[test]

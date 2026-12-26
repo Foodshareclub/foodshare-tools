@@ -46,7 +46,7 @@ pub fn run(
 
         walker
             .into_iter()
-            .filter_map(|e| e.ok())
+            .filter_map(std::result::Result::ok)
             .filter(|e| e.file_type().is_file())
             .filter(|e| is_image_file(e.path()))
             .map(|e| e.path().to_path_buf())
@@ -147,7 +147,7 @@ pub fn run(
 
             let display_name = file_name.to_string_lossy();
             match result {
-                Ok(_) => {
+                Ok(()) => {
                     pb.set_message(format!("✓ {display_name}"));
                     Ok(file_path.clone())
                 }

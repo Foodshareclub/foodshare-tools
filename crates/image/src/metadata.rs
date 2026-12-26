@@ -18,21 +18,25 @@ pub struct ImageMetadata {
 
 impl ImageMetadata {
     /// Calculate aspect ratio (width / height).
+    #[must_use]
     pub fn aspect_ratio(&self) -> f64 {
-        self.width as f64 / self.height as f64
+        f64::from(self.width) / f64::from(self.height)
     }
 
     /// Check if image is landscape orientation.
+    #[must_use]
     pub fn is_landscape(&self) -> bool {
         self.width > self.height
     }
 
     /// Check if image is portrait orientation.
+    #[must_use]
     pub fn is_portrait(&self) -> bool {
         self.height > self.width
     }
 
     /// Check if image is square.
+    #[must_use]
     pub fn is_square(&self) -> bool {
         self.width == self.height
     }
@@ -45,6 +49,7 @@ impl ImageMetadata {
 ///
 /// # Returns
 /// Image metadata if extraction succeeds
+#[must_use]
 pub fn extract_metadata(data: &[u8]) -> Option<ImageMetadata> {
     let format = detect_format(data).ok()?;
 
@@ -80,8 +85,8 @@ fn extract_jpeg_dimensions(data: &[u8]) -> Option<(u32, u32)> {
         if matches!(marker, 0xC0..=0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF)
             && i + 9 < data.len()
         {
-            let height = u16::from_be_bytes([data[i + 5], data[i + 6]]) as u32;
-            let width = u16::from_be_bytes([data[i + 7], data[i + 8]]) as u32;
+            let height = u32::from(u16::from_be_bytes([data[i + 5], data[i + 6]]));
+            let width = u32::from(u16::from_be_bytes([data[i + 7], data[i + 8]]));
             return Some((width, height));
         }
 
@@ -125,8 +130,8 @@ fn extract_gif_dimensions(data: &[u8]) -> Option<(u32, u32)> {
         return None;
     }
 
-    let width = u16::from_le_bytes([data[6], data[7]]) as u32;
-    let height = u16::from_le_bytes([data[8], data[9]]) as u32;
+    let width = u32::from(u16::from_le_bytes([data[6], data[7]]));
+    let height = u32::from(u16::from_le_bytes([data[8], data[9]]));
 
     Some((width, height))
 }

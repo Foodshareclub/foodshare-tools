@@ -1,7 +1,7 @@
-//! FoodshareCore Swift build for Android
+//! `FoodshareCore` Swift build for Android
 //!
 //! Rust implementation of the build-android.sh script from foodshare-core.
-//! Builds FoodshareCore Swift library for Android using Swift SDK.
+//! Builds `FoodshareCore` Swift library for Android using Swift SDK.
 //!
 //! # Usage
 //!

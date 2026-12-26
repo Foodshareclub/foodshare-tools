@@ -24,7 +24,6 @@
 //! ```
 
 use chrono::{DateTime, Utc};
-use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
@@ -36,10 +35,11 @@ pub mod prometheus;
 pub use metrics::{HistogramStats, Telemetry};
 
 /// Global metrics registry
-static METRICS: Lazy<Telemetry> = Lazy::new(Telemetry::new);
+static METRICS: std::sync::LazyLock<Telemetry> = std::sync::LazyLock::new(Telemetry::new);
 
 /// Global session ID for correlating logs
-static SESSION_ID: Lazy<String> = Lazy::new(|| Uuid::new_v4().to_string());
+static SESSION_ID: std::sync::LazyLock<String> =
+    std::sync::LazyLock::new(|| Uuid::new_v4().to_string());
 
 /// Initialize the telemetry system
 pub fn init() -> anyhow::Result<()> {
@@ -61,7 +61,7 @@ pub fn init_with_config(config: TelemetryConfig) -> anyhow::Result<()> {
     );
 
     tracing::subscriber::set_global_default(subscriber)
-        .map_err(|e| anyhow::anyhow!("Failed to set tracing subscriber: {}", e))?;
+        .map_err(|e| anyhow::anyhow!("Failed to set tracing subscriber: {e}"))?;
 
     tracing::info!(
         session_id = %session_id(),
@@ -78,6 +78,7 @@ pub fn init_with_config(config: TelemetryConfig) -> anyhow::Result<()> {
 }
 
 /// Get the current session ID
+#[must_use]
 pub fn session_id() -> &'static str {
     &SESSION_ID
 }
@@ -113,6 +114,7 @@ impl Default for TelemetryConfig {
 }
 
 /// Get the global metrics registry
+#[must_use]
 pub fn metrics() -> &'static Telemetry {
     &METRICS
 }
@@ -246,7 +248,7 @@ mod tests {
     #[test]
     fn test_session_id() {
         let id = session_id();
-        assert!(!id.is_empty());
+        assert_ne!(id, "");
         // Should be a valid UUID
         assert!(Uuid::parse_str(id).is_ok());
     }
@@ -255,6 +257,6 @@ mod tests {
     fn test_event_log() {
         let event = Event::new("test_event", serde_json::json!({"key": "value"}));
         assert_eq!(event.event_type, "test_event");
-        assert!(!event.session_id.is_empty());
+        assert_ne!(event.session_id, "");
     }
 }

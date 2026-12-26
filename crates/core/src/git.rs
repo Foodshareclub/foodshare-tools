@@ -14,6 +14,10 @@ pub struct GitRepo {
 
 impl GitRepo {
     /// Open a git repository at the given path
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn open(path: &Path) -> Result<Self> {
         // Verify it's a git repo
         let result = run_command_in_dir("git", &["rev-parse", "--git-dir"], path)?;
@@ -29,6 +33,10 @@ impl GitRepo {
     }
 
     /// Open the repository in the current directory
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn open_current() -> Result<Self> {
         let current_dir = std::env::current_dir()?;
         Self::open(&current_dir)
@@ -41,6 +49,10 @@ impl GitRepo {
     }
 
     /// Get staged files (files in the index that differ from HEAD)
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn staged_files(&self) -> Result<Vec<PathBuf>> {
         let result = run_command_in_dir(
             "git",
@@ -57,6 +69,10 @@ impl GitRepo {
     }
 
     /// Get staged files filtered by extension
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn staged_files_with_extension(&self, extensions: &[&str]) -> Result<Vec<PathBuf>> {
         let files = self.staged_files()?;
         Ok(files
@@ -70,21 +86,37 @@ impl GitRepo {
     }
 
     /// Get staged Swift files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn staged_swift_files(&self) -> Result<Vec<PathBuf>> {
         self.staged_files_with_extension(&["swift"])
     }
 
     /// Get staged Kotlin files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn staged_kotlin_files(&self) -> Result<Vec<PathBuf>> {
         self.staged_files_with_extension(&["kt", "kts"])
     }
 
     /// Get staged TypeScript/JavaScript files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn staged_ts_files(&self) -> Result<Vec<PathBuf>> {
         self.staged_files_with_extension(&["ts", "tsx", "js", "jsx"])
     }
 
     /// Get modified files (not yet staged)
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn modified_files(&self) -> Result<Vec<PathBuf>> {
         let result = run_command_in_dir("git", &["diff", "--name-only"], &self.workdir)?;
 
@@ -97,6 +129,10 @@ impl GitRepo {
     }
 
     /// Get untracked files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn untracked_files(&self) -> Result<Vec<PathBuf>> {
         let result = run_command_in_dir(
             "git",
@@ -113,6 +149,10 @@ impl GitRepo {
     }
 
     /// Stage a file
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn stage_file(&self, path: &Path) -> Result<()> {
         let result = run_command_in_dir("git", &["add", &path.to_string_lossy()], &self.workdir)?;
 
@@ -127,6 +167,10 @@ impl GitRepo {
     }
 
     /// Stage multiple files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn stage_files(&self, paths: &[PathBuf]) -> Result<()> {
         for path in paths {
             self.stage_file(path)?;
@@ -135,6 +179,10 @@ impl GitRepo {
     }
 
     /// Get the current branch name
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn current_branch(&self) -> Result<String> {
         let result =
             run_command_in_dir("git", &["rev-parse", "--abbrev-ref", "HEAD"], &self.workdir)?;
@@ -143,6 +191,10 @@ impl GitRepo {
     }
 
     /// Get the latest tag
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn latest_tag(&self) -> Result<Option<String>> {
         let result =
             run_command_in_dir("git", &["describe", "--tags", "--abbrev=0"], &self.workdir)?;
@@ -155,6 +207,10 @@ impl GitRepo {
     }
 
     /// Get commits since a specific tag or ref
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn commits_since(&self, since: &str) -> Result<Vec<String>> {
         let result = run_command_in_dir(
             "git",
@@ -171,6 +227,10 @@ impl GitRepo {
     }
 
     /// Check if there are uncommitted changes
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn has_uncommitted_changes(&self) -> Result<bool> {
         let result = run_command_in_dir("git", &["status", "--porcelain"], &self.workdir)?;
 
@@ -178,6 +238,10 @@ impl GitRepo {
     }
 
     /// Get diff statistics
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn diff_stats(&self) -> Result<DiffStats> {
         let result = run_command_in_dir("git", &["diff", "--stat", "--shortstat"], &self.workdir)?;
 
@@ -202,10 +266,10 @@ impl GitRepo {
                         if let Some(num) = part.split_whitespace().next() {
                             stats.insertions = num.parse().unwrap_or(0);
                         }
-                    } else if part.contains("deletion") {
-                        if let Some(num) = part.split_whitespace().next() {
-                            stats.deletions = num.parse().unwrap_or(0);
-                        }
+                    } else if part.contains("deletion")
+                        && let Some(num) = part.split_whitespace().next()
+                    {
+                        stats.deletions = num.parse().unwrap_or(0);
                     }
                 }
             }
@@ -227,6 +291,10 @@ impl GitRepo {
     }
 
     /// Get uncommitted files (both staged and unstaged)
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when git fails or its output cannot be parsed.
     pub fn uncommitted_files(&self) -> Result<Vec<PathBuf>> {
         let result = run_command_in_dir("git", &["status", "--porcelain"], &self.workdir)?;
 

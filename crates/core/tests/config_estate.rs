@@ -283,6 +283,6 @@ fn a_configuration_with_nothing_to_report_says_nothing() {
 
     let config =
         Config::load(Some(path.to_str().expect("a path"))).expect("the config should load");
-    assert!(config.unknown_keys.is_empty());
-    assert!(config.unknown_keys_report().is_empty());
+    assert_eq!(config.unknown_keys, [] as [std::string::String; 0]);
+    assert_eq!(config.unknown_keys_report(), "");
 }

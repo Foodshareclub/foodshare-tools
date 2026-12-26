@@ -66,10 +66,7 @@ impl Workspace {
     #[must_use]
     pub fn with_app_dir(app: impl Into<PathBuf>) -> Self {
         let app = app.into();
-        let root = app
-            .parent()
-            .map(Path::to_path_buf)
-            .unwrap_or_else(|| app.clone());
+        let root = app.parent().map_or_else(|| app.clone(), Path::to_path_buf);
         Self {
             root,
             app: Some(app),
@@ -83,6 +80,10 @@ impl Workspace {
     /// repository is found, which is the same answer whether the tools
     /// are run from the workspace, from a repository in it, or from a
     /// directory inside one.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when no workspace root can be found.
     pub fn discover() -> Result<Self> {
         if let Some(root) = std::env::var_os(ROOT_ENV) {
             let root = PathBuf::from(root);

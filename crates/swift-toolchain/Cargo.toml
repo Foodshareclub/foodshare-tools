@@ -9,14 +9,11 @@ description = "Swift toolchain version management for the Foodshare workspace"
 
 [dependencies]
 # Core dependencies
-anyhow.workspace = true
 thiserror.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-toml.workspace = true
 
 # CLI
-clap.workspace = true
 colored = "2.1"
 
 # File system

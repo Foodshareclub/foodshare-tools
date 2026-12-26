@@ -114,7 +114,10 @@ async fn merged_pr_with_green_rollup_posts_exactly_one_comment() {
         report.posted,
         vec!["Foodshareclub/foodshare-tools#1".to_string()]
     );
-    assert!(report.skipped.is_empty());
+    assert_eq!(
+        report.skipped,
+        [] as [(std::string::String, std::string::String); 0]
+    );
     let comments = &gh.comments_posted;
     assert_eq!(comments.len(), 1);
     assert_eq!(comments[0].0, REPO);
@@ -125,8 +128,18 @@ async fn merged_pr_with_green_rollup_posts_exactly_one_comment() {
     );
     // The merge never touches the card.
     assert_eq!(kb.cards[0].status, "ready");
-    assert!(kb.blocked.is_empty());
-    assert!(kb.completed.is_empty());
+    assert_eq!(
+        kb.blocked,
+        [] as [(
+            std::string::String,
+            std::string::String,
+            std::string::String
+        ); 0]
+    );
+    assert_eq!(
+        kb.completed,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[tokio::test]
@@ -142,7 +155,7 @@ async fn second_run_posts_no_duplicate() {
     assert_eq!(first.posted.len(), 1);
     let second = run_pr(&mut kb, &mut gh, &cfg, false).await;
 
-    assert!(second.posted.is_empty());
+    assert_eq!(second.posted, [] as [std::string::String; 0]);
     assert_eq!(second.skipped.len(), 1);
     assert!(second.skipped[0].1.contains("already posted"));
     assert_eq!(gh.comments_posted.len(), 1, "still exactly one comment");
@@ -167,7 +180,7 @@ async fn unmerged_pr_posts_nothing() {
 
     let report = run_pr(&mut kb, &mut gh, &cfg, false).await;
 
-    assert!(report.posted.is_empty());
+    assert_eq!(report.posted, [] as [std::string::String; 0]);
     assert_eq!(gh.comments_posted.len(), 0);
     assert_eq!(report.skipped.len(), 1);
     assert!(report.skipped[0].1.contains("not merged"));
@@ -214,7 +227,7 @@ async fn card_completed_before_merge_still_gets_evidence_once() {
     assert_eq!(gh.comments_posted.len(), 1);
     // And it stays one.
     let again = run_pr(&mut kb, &mut gh, &cfg, false).await;
-    assert!(again.posted.is_empty());
+    assert_eq!(again.posted, [] as [std::string::String; 0]);
     assert_eq!(gh.comments_posted.len(), 1);
 }
 
@@ -248,8 +261,11 @@ async fn pr_url_in_contract_and_foreign_orgs_are_scoped() {
     let foreign = "see https://github.com/someone-else/other/pull/9";
     linked_card_with_pr(&mut kb2, &mut gh2, foreign, None, "running").await;
     let report2 = run_pr(&mut kb2, &mut gh2, &cfg, false).await;
-    assert!(report2.posted.is_empty());
-    assert!(gh2.comments_posted.is_empty());
+    assert_eq!(report2.posted, [] as [std::string::String; 0]);
+    assert_eq!(
+        gh2.comments_posted,
+        [] as [(std::string::String, u32, std::string::String); 0]
+    );
 }
 
 #[tokio::test]
@@ -267,8 +283,11 @@ async fn dry_run_reports_without_posting() {
         report.would_post,
         vec!["Foodshareclub/foodshare-tools#1".to_string()]
     );
-    assert!(report.posted.is_empty());
-    assert!(gh.comments_posted.is_empty());
+    assert_eq!(report.posted, [] as [std::string::String; 0]);
+    assert_eq!(
+        gh.comments_posted,
+        [] as [(std::string::String, u32, std::string::String); 0]
+    );
 }
 
 #[test]
@@ -354,10 +373,16 @@ async fn discussion_linked_card_gets_no_pr_evidence() {
 
     let report = run_pr(&mut kb, &mut gh, &cfg, false).await;
 
-    assert!(report.posted.is_empty());
-    assert!(report.would_post.is_empty());
-    assert!(report.skipped.is_empty());
-    assert!(gh.comments_posted.is_empty());
+    assert_eq!(report.posted, [] as [std::string::String; 0]);
+    assert_eq!(report.would_post, [] as [std::string::String; 0]);
+    assert_eq!(
+        report.skipped,
+        [] as [(std::string::String, std::string::String); 0]
+    );
+    assert_eq!(
+        gh.comments_posted,
+        [] as [(std::string::String, u32, std::string::String); 0]
+    );
 }
 
 #[tokio::test]
@@ -422,11 +447,14 @@ async fn pr_in_a_different_configured_repo_is_out_of_scope() {
         .await
         .unwrap();
 
-    assert!(report.posted.is_empty());
+    assert_eq!(report.posted, [] as [std::string::String; 0]);
     assert!(
         report.skipped.is_empty(),
         "an out-of-scope PR is not even a skip row: {:?}",
         report.skipped
     );
-    assert!(gh.comments_posted.is_empty());
+    assert_eq!(
+        gh.comments_posted,
+        [] as [(std::string::String, u32, std::string::String); 0]
+    );
 }

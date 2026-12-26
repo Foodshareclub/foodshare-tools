@@ -8,6 +8,7 @@ use foodshare_core::error::exit_codes;
 use owo_colors::OwoColorize;
 use std::path::PathBuf;
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn run_format(
     files: &[PathBuf],
     lang: &str,
@@ -25,10 +26,7 @@ pub(crate) fn run_format(
     if lang == "kotlin" || lang == "both" || lang == "android" {
         use fs_app::kotlin_tools;
 
-        if !kotlin_tools::has_ktlint() {
-            Status::error("ktlint not found. Install with: brew install ktlint");
-            exit_code = exit_codes::FAILURE;
-        } else {
+        if kotlin_tools::has_ktlint() {
             Status::info("Formatting Kotlin files...");
             match kotlin_tools::format_directory(std::path::Path::new("app")) {
                 Ok(result) => {
@@ -41,10 +39,13 @@ pub(crate) fn run_format(
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Format error: {}", e));
+                    Status::error(&format!("Format error: {e}"));
                     exit_code = exit_codes::FAILURE;
                 }
             }
+        } else {
+            Status::error("ktlint not found. Install with: brew install ktlint");
+            exit_code = exit_codes::FAILURE;
         }
     }
 
@@ -63,7 +64,7 @@ pub(crate) fn run_format(
             {
                 Ok(f) => f,
                 Err(e) => {
-                    Status::error(&format!("Failed to get staged files: {}", e));
+                    Status::error(&format!("Failed to get staged files: {e}"));
                     return exit_codes::FAILURE;
                 }
             }
@@ -111,7 +112,7 @@ pub(crate) fn run_format(
                 let safe_format = match SafeFormat::new(format_config) {
                     Ok(sf) => sf,
                     Err(e) => {
-                        Status::error(&format!("Failed to initialize SafeFormat: {}", e));
+                        Status::error(&format!("Failed to initialize SafeFormat: {e}"));
                         return exit_codes::FAILURE;
                     }
                 };
@@ -167,7 +168,7 @@ pub(crate) fn run_format(
                         }
                     }
                     Err(e) => {
-                        Status::error(&format!("Format error: {}", e));
+                        Status::error(&format!("Format error: {e}"));
                         exit_code = exit_codes::FAILURE;
                     }
                 }
@@ -194,7 +195,7 @@ pub(crate) fn run_legacy_format_check(files: &[PathBuf]) -> i32 {
                     }
                 }
                 Err(e) => {
-                    Status::error(&format!("Format check error: {}", e));
+                    Status::error(&format!("Format check error: {e}"));
                     return exit_codes::FAILURE;
                 }
             }

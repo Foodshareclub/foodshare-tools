@@ -1,6 +1,6 @@
 //! Audit: persistent operation history.
 //!
-//! OperationHistory records hook operations for auditing and rollback.
+//! `OperationHistory` records hook operations for auditing and rollback.
 
 use chrono::{DateTime, Utc};
 use foodshare_core::error::Result;

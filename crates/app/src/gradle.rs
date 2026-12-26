@@ -81,6 +81,6 @@ mod tests {
         } else {
             "./gradlew"
         };
-        assert!(!wrapper.is_empty());
+        assert_ne!(wrapper, "");
     }
 }

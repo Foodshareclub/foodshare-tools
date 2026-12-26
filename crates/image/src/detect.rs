@@ -26,6 +26,7 @@ pub enum ImageFormat {
 
 impl ImageFormat {
     /// Get the MIME type for this format.
+    #[must_use]
     pub fn mime_type(&self) -> &'static str {
         match self {
             ImageFormat::Jpeg => "image/jpeg",
@@ -40,6 +41,7 @@ impl ImageFormat {
     }
 
     /// Get common file extensions for this format.
+    #[must_use]
     pub fn extensions(&self) -> &'static [&'static str] {
         match self {
             ImageFormat::Jpeg => &["jpg", "jpeg"],

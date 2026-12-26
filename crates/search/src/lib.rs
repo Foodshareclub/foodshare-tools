@@ -1,4 +1,4 @@
-//! High-performance search and ranking algorithms for FoodShare.
+//! High-performance search and ranking algorithms for `FoodShare`.
 //!
 //! This crate provides:
 //! - Multi-level relevance scoring

@@ -3,7 +3,6 @@
 //! OWASP-based security checks for Next.js applications.
 
 use foodshare_core::error::exit_codes;
-use once_cell::sync::Lazy;
 use owo_colors::OwoColorize;
 use regex::Regex;
 use std::path::Path;
@@ -50,6 +49,7 @@ pub enum OwaspCategory {
 
 impl OwaspCategory {
     /// Get the OWASP category code (e.g., "A01:2021")
+    #[must_use]
     pub fn code(&self) -> &'static str {
         match self {
             Self::A01BrokenAccessControl => "A01:2021",
@@ -94,7 +94,7 @@ struct SecurityPattern {
 }
 
 /// Built-in security patterns
-static PATTERNS: Lazy<Vec<SecurityPattern>> = Lazy::new(|| {
+static PATTERNS: std::sync::LazyLock<Vec<SecurityPattern>> = std::sync::LazyLock::new(|| {
     vec![
         SecurityPattern {
             name: "dangerouslySetInnerHTML",
@@ -150,18 +150,19 @@ pub fn scan_files(paths: &[std::path::PathBuf]) -> anyhow::Result<Vec<SecurityFi
     let mut all_findings = Vec::new();
 
     for path in paths {
-        if path.is_file() {
-            if let Ok(findings) = scan_file(path) {
-                all_findings.extend(findings);
-            }
+        if path.is_file()
+            && let Ok(findings) = scan_file(path)
+        {
+            all_findings.extend(findings);
         }
     }
 
-    all_findings.sort_by(|a, b| b.severity.cmp(&a.severity));
+    all_findings.sort_by_key(|f| std::cmp::Reverse(f.severity));
     Ok(all_findings)
 }
 
 /// Print scan results
+#[must_use]
 pub fn print_results(findings: &[SecurityFinding]) -> i32 {
     if findings.is_empty() {
         println!("{} No security issues detected", "OK".green());

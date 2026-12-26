@@ -144,7 +144,7 @@ async fn fresh_org_setup_provisions_everything_and_records_ids() {
     );
     // No unused responses left: every queued response was consumed in
     // order (a wrong call order would have consumed a mismatched one).
-    assert!(gh.graphql_responses.is_empty());
+    assert_eq!(gh.graphql_responses, [] as [serde_json::Value; 0]);
 
     // The ids land in the config file, which is re-loadable and keeps the
     // token.

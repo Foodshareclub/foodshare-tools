@@ -23,6 +23,7 @@ pub struct RankedResult<T> {
 ///
 /// # Returns
 /// A single merged and descending-sorted vector of results with their aggregated RRF score.
+#[must_use]
 pub fn apply_rrf<T: Clone + Eq + Hash>(ranked_lists: &[Vec<T>], k: f32) -> Vec<RankedResult<T>> {
     let mut scores: HashMap<T, f32> = HashMap::new();
 

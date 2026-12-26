@@ -2,7 +2,10 @@
 //!
 //! This module provides a thin wrapper around `FoodshareClient` for backwards compatibility.
 
-use crate::types::*;
+use crate::types::{
+    AuditResponse, BffInfoResponse, DeltaSyncResponse, HealthResponse, LocalesResponse,
+    TranslateBatchResponse, TranslationResponse,
+};
 use anyhow::{Context, Result};
 use foodshare_api_client::{ClientConfig, FoodshareClient};
 use std::time::Duration;
@@ -18,11 +21,11 @@ pub struct ApiClient {
 impl ApiClient {
     /// Create a new API client
     pub fn new() -> Result<Self> {
-        let config = ClientConfig::from_env()
-            .map_err(|e| anyhow::anyhow!("Failed to load config: {}", e))?;
+        let config =
+            ClientConfig::from_env().map_err(|e| anyhow::anyhow!("Failed to load config: {e}"))?;
 
         let client = FoodshareClient::with_config(config)
-            .map_err(|e| anyhow::anyhow!("Failed to create client: {}", e))?;
+            .map_err(|e| anyhow::anyhow!("Failed to create client: {e}"))?;
 
         Ok(Self { client })
     }
@@ -31,7 +34,7 @@ impl ApiClient {
     #[allow(dead_code)]
     pub fn with_config(config: ClientConfig) -> Result<Self> {
         let client = FoodshareClient::with_config(config)
-            .map_err(|e| anyhow::anyhow!("Failed to create client: {}", e))?;
+            .map_err(|e| anyhow::anyhow!("Failed to create client: {e}"))?;
 
         Ok(Self { client })
     }
@@ -110,7 +113,7 @@ impl ApiClient {
         Ok((translations, elapsed))
     }
 
-    /// Test ETag caching
+    /// Test `ETag` caching
     pub async fn test_etag_caching(&self, locale: &str, etag: &str) -> Result<u16> {
         self.client
             .translations()

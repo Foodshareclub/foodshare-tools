@@ -10,7 +10,7 @@ pub fn run(path: PathBuf, json: bool) -> anyhow::Result<()> {
     let mut results = Vec::new();
     let entries: Vec<_> = WalkDir::new(&path)
         .into_iter()
-        .filter_map(|e| e.ok())
+        .filter_map(std::result::Result::ok)
         .filter(|e| e.file_type().is_file())
         .collect();
 
@@ -25,19 +25,19 @@ pub fn run(path: PathBuf, json: bool) -> anyhow::Result<()> {
 
     for entry in entries {
         pb.inc(1);
-        if let Ok(data) = std::fs::read(entry.path()) {
-            if let Some(meta) = extract_metadata(&data) {
-                let target_width = calculate_target_width(meta.size_bytes, meta.width, meta.height);
-                results.push(serde_json::json!({
-                    "path": entry.path().to_string_lossy(),
-                    "format": meta.format,
-                    "width": meta.width,
-                    "height": meta.height,
-                    "size_bytes": meta.size_bytes,
-                    "needs_resize": target_width > 0,
-                    "target_width": target_width,
-                }));
-            }
+        if let Ok(data) = std::fs::read(entry.path())
+            && let Some(meta) = extract_metadata(&data)
+        {
+            let target_width = calculate_target_width(meta.size_bytes, meta.width, meta.height);
+            results.push(serde_json::json!({
+                "path": entry.path().to_string_lossy(),
+                "format": meta.format,
+                "width": meta.width,
+                "height": meta.height,
+                "size_bytes": meta.size_bytes,
+                "needs_resize": target_width > 0,
+                "target_width": target_width,
+            }));
         }
     }
     pb.finish_with_message("Done");

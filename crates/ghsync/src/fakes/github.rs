@@ -22,11 +22,11 @@ pub struct FakeGitHub {
     pub bodies_set: HashMap<(String, u32), String>,
     /// Project items: "repo#number" -> item id.
     pub project_items: HashMap<String, String>,
-    /// Project field values: (item_id, field_id) -> value.
+    /// Project field values: (`item_id`, `field_id`) -> value.
     pub project_fields: HashMap<(String, String), String>,
-    /// Recorded project field reads: (item_id, field_id), in order.
+    /// Recorded project field reads: (`item_id`, `field_id`), in order.
     pub project_field_reads: Vec<(String, String)>,
-    /// Recorded project field writes: (item_id, field_id, value input),
+    /// Recorded project field writes: (`item_id`, `field_id`, value input),
     /// in order.
     pub project_field_writes: Vec<(String, String, serde_json::Value)>,
     /// GraphQL calls in order: (query, variables).
@@ -58,9 +58,9 @@ pub struct FakeGitHub {
     pub discussions: HashMap<String, Vec<Discussion>>,
     /// Recorded discussion creations: (repo, category, title), in order.
     pub created_discussions: Vec<(String, String, String)>,
-    /// Recorded discussion comments: (discussion_id, body), in order.
+    /// Recorded discussion comments: (`discussion_id`, body), in order.
     pub discussion_comments: Vec<(String, String)>,
-    /// Recorded label removals: (repo, discussion_id, label_id), in order.
+    /// Recorded label removals: (repo, `discussion_id`, `label_id`), in order.
     pub removed_labels: Vec<(String, String, String)>,
     /// Discussion-label support per repo (the probe setup records).
     pub discussion_labels_supported: HashMap<String, bool>,
@@ -300,8 +300,7 @@ impl GitHub for FakeGitHub {
         Ok(self
             .discussion_state
             .get(repo)
-            .map(|(enabled, _)| *enabled)
-            .unwrap_or(false))
+            .is_some_and(|(enabled, _)| *enabled))
     }
 
     async fn get_pull(&mut self, repo: &str, number: u32) -> Result<Pull, GitHubError> {
@@ -333,8 +332,7 @@ impl GitHub for FakeGitHub {
             out.retain(|d| {
                 self.discussion_categories
                     .get(&d.id)
-                    .map(|c| c == category)
-                    .unwrap_or(false)
+                    .is_some_and(|c| c == category)
             });
         }
         out.sort_by_key(|d| d.number);

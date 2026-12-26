@@ -1,4 +1,4 @@
-//! Image processing utilities for FoodShare.
+//! Image processing utilities for `FoodShare`.
 //!
 //! This crate provides:
 //! - Format detection from magic bytes

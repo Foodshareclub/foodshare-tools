@@ -4,7 +4,7 @@
 //! 597 lines):
 //!
 //! - `fetch.rs` — translation fetch test (`run`): BFF endpoint, direct
-//!   endpoint, ETag caching and delta sync.
+//!   endpoint, `ETag` caching and delta sync.
 //! - `llm.rs` — LLM translation test (`run_llm`).
 //! - `posts.rs` — posts translation test (`run_posts`).
 

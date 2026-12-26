@@ -34,7 +34,7 @@ fn test_variant_tasks() {
 fn test_clean_artifacts_of_a_missing_tree_is_empty() {
     let dir = tempfile::tempdir().expect("temp dir");
     let layout = Layout::new(dir.path());
-    assert!(clean_artifacts(&layout).is_empty());
+    assert_eq!(clean_artifacts(&layout), [] as [std::path::PathBuf; 0]);
 }
 
 #[tokio::test]

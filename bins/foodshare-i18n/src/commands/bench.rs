@@ -49,7 +49,7 @@ pub async fn run(count: usize, locale: &str, format: &str) -> Result<()> {
     );
     println!(
         "  {}",
-        format!("⚡ Benchmark: {} requests for '{}'", count, locale)
+        format!("⚡ Benchmark: {count} requests for '{locale}'")
             .blue()
             .bold()
     );
@@ -174,7 +174,7 @@ fn calculate_stats(times: &[Duration]) -> Stats {
     }
 
     let mut ms_times: Vec<u64> = times.iter().map(|d| d.as_millis() as u64).collect();
-    ms_times.sort();
+    ms_times.sort_unstable();
 
     let sum: u64 = ms_times.iter().sum();
     let avg = sum as f64 / ms_times.len() as f64;

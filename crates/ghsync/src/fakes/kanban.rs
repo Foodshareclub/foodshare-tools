@@ -11,11 +11,11 @@ pub struct FakeKanban {
     pub comments: HashMap<String, Vec<String>>,
     /// Recorded `create` calls, in order.
     pub created: Vec<CreatedCard>,
-    /// Recorded `block` calls: (task_id, kind, reason).
+    /// Recorded `block` calls: (`task_id`, kind, reason).
     pub blocked: Vec<(String, String, String)>,
-    /// Recorded `unblock` calls: (task_id, reason).
+    /// Recorded `unblock` calls: (`task_id`, reason).
     pub unblocked: Vec<(String, String)>,
-    /// Recorded `complete` calls: (task_id, summary).
+    /// Recorded `complete` calls: (`task_id`, summary).
     pub completed: Vec<(String, String)>,
     /// Cards whose `block` is refused (the kernel rejects an invalid
     /// block): `block` returns Err for these.

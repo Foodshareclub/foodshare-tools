@@ -1,4 +1,4 @@
-//! fs-auto — FoodShare headless auto-orchestrator
+//! fs-auto — `FoodShare` headless auto-orchestrator
 //!
 //! Run-until-green, build, auto-close & clean.
 //!
@@ -102,11 +102,11 @@ async fn main() -> Result<()> {
     }
     println!("==========================================\n");
 
-    if !cli.keep {
+    if cli.keep {
+        println!("📦 Keeping artifacts (--keep)");
+    } else {
         let removed = disk::clean_artifacts(&root);
         println!("✨ Auto-closed & cleaned — repo neat ({removed:?})");
-    } else {
-        println!("📦 Keeping artifacts (--keep)");
     }
 
     if !outcome.success {

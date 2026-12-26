@@ -78,6 +78,7 @@ fn form_heading(line: &str) -> Option<(String, String)> {
 /// followed by its value; a section's value runs to the next heading.
 /// This is the documented rendering — T14's live E2E re-verifies the
 /// exact text against a real form submission.
+#[must_use]
 pub fn parse_form(body: &str) -> FormFields {
     let mut lines: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut current: Option<String> = None;

@@ -9,8 +9,6 @@ description = "App-specific tools for Foodshare"
 
 [dependencies]
 foodshare-core.workspace = true
-foodshare-hooks.workspace = true
-foodshare-cli.workspace = true
 foodshare-device.workspace = true
 anyhow.workspace = true
 thiserror.workspace = true
@@ -20,13 +18,10 @@ serde_json.workspace = true
 owo-colors.workspace = true
 walkdir.workspace = true
 glob.workspace = true
-handlebars.workspace = true
-flate2.workspace = true
 uuid.workspace = true
 chrono.workspace = true
 sha2.workspace = true
 tokio.workspace = true
-tracing.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

@@ -155,9 +155,10 @@ pub fn capture_screenshot(
     app_dir: &Path,
     out_path: Option<&Path>,
 ) -> Result<PathBuf> {
-    let target = out_path
-        .map(Path::to_path_buf)
-        .unwrap_or_else(|| app_dir.join(".build").join("simulator_screenshot.png"));
+    let target = out_path.map_or_else(
+        || app_dir.join(".build").join("simulator_screenshot.png"),
+        Path::to_path_buf,
+    );
 
     if let Some(parent) = target.parent() {
         let _ = std::fs::create_dir_all(parent);

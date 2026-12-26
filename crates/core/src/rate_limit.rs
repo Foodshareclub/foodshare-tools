@@ -128,7 +128,13 @@ impl TokenBucket {
 
     fn available(&mut self) -> u32 {
         self.refill();
-        self.tokens as u32
+        // `tokens` was just clamped to `0.0..=max_requests + burst`, both of
+        // which are `u32` values, so the conversion cannot lose a sign or
+        // overflow.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        {
+            self.tokens as u32
+        }
     }
 
     fn time_until_available(&mut self, tokens: u32) -> Duration {

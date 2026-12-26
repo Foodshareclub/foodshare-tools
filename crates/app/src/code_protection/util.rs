@@ -11,7 +11,7 @@ pub(crate) fn generate_snapshot_id() -> String {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_millis();
-    format!("snap-{:x}", timestamp)
+    format!("snap-{timestamp:x}")
 }
 
 /// Compute SHA256 hash of content

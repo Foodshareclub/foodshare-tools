@@ -11,12 +11,13 @@ use std::path::Path;
 pub enum AndroidTarget {
     /// ARM64 architecture for physical Android devices
     Arm64,
-    /// x86_64 architecture for Android emulators
+    /// `x86_64` architecture for Android emulators
     X86_64,
 }
 
 impl AndroidTarget {
     /// Get the Swift triple for this target
+    #[must_use]
     pub fn swift_triple(&self) -> &'static str {
         match self {
             AndroidTarget::Arm64 => "aarch64-unknown-linux-android",
@@ -25,6 +26,7 @@ impl AndroidTarget {
     }
 
     /// Get the NDK architecture name
+    #[must_use]
     pub fn ndk_arch(&self) -> &'static str {
         match self {
             AndroidTarget::Arm64 => "arm64-v8a",
@@ -34,11 +36,13 @@ impl AndroidTarget {
 }
 
 /// Check if Swift is available
+#[must_use]
 pub fn has_swift() -> bool {
     command_exists("swift")
 }
 
 /// Check if swift-java is available
+#[must_use]
 pub fn has_swift_java() -> bool {
     command_exists("swift-java")
 }

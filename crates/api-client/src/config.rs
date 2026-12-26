@@ -103,6 +103,10 @@ impl ClientConfig {
     /// - `SUPABASE_SERVICE_ROLE_KEY`: Service role key for admin endpoints
     /// - `FOODSHARE_ENV`: Environment (development/staging/production)
     /// - `FOODSHARE_TIMEOUT_SECS`: Request timeout in seconds
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a required environment variable is missing or a value cannot be parsed.
     pub fn from_env() -> ApiResult<Self> {
         let environment = Environment::from_env();
 
@@ -253,6 +257,10 @@ impl ClientConfig {
     }
 
     /// Validate the configuration
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when a required setting is missing or malformed.
     pub fn validate(&self) -> ApiResult<()> {
         if self.base_url.is_empty() {
             return Err(ApiError::config("base_url cannot be empty"));

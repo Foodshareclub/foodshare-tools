@@ -10,6 +10,7 @@ use std::path::Path;
 use std::time::Duration;
 
 /// Check if xcodebuild is available
+#[must_use]
 pub fn is_xcode_available() -> bool {
     command_exists("xcodebuild")
 }

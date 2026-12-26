@@ -89,7 +89,6 @@ impl AppState {
 /// them open: a health check or a Prometheus scrape has no secret to
 /// present. The control routes start builds, so they take a token when
 /// one is configured.
-#[must_use]
 pub fn router(state: AppState) -> Router {
     let token = state.token.clone();
 

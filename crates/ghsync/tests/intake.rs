@@ -34,7 +34,10 @@ fn config_with(profiles: &[&str]) -> Config {
             default_milestone: "Rust + TypeScript".into(),
             ..Default::default()
         }],
-        profiles: profiles.iter().map(|s| s.to_string()).collect(),
+        profiles: profiles
+            .iter()
+            .map(std::string::ToString::to_string)
+            .collect(),
         ..Config::default()
     };
     // The operator login the seeded issues are authored by.
@@ -125,7 +128,10 @@ async fn form_issue_creates_one_card_with_key_assignee_and_milestone() {
             .copied(),
         Some(3)
     );
-    assert!(report.skipped.is_empty());
+    assert_eq!(
+        report.skipped,
+        [] as [(std::string::String, std::string::String); 0]
+    );
 }
 
 #[tokio::test]
@@ -139,7 +145,7 @@ async fn second_run_creates_nothing() {
     let report = intake_issues(&mut kb, &mut gh, &cfg, false).await.unwrap();
 
     assert_eq!(kb.created.len(), 1, "still exactly one card");
-    assert!(report.created.is_empty());
+    assert_eq!(report.created, [] as [ghsync::intake::IntakeCard; 0]);
     // After the first run the issue lost its `intake` label, so it no
     // longer lists as intake at all — nothing to skip either.
     assert!(
@@ -201,7 +207,7 @@ security
     assert!(why.contains("`security`"), "{why}");
     assert!(why.contains("default, architect"), "{why}");
     // Nothing was created; labels untouched.
-    assert!(kb.created.is_empty());
+    assert_eq!(kb.created, [] as [ghsync::fakes::CreatedCard; 0]);
     let labels = &gh.issues[&("foodshare-tools".to_string(), 7)].labels;
     assert_eq!(labels, &vec![INTAKE_LABEL.to_string()], "labels untouched");
     // One note comment naming the problem.
@@ -232,8 +238,8 @@ async fn dry_run_reports_without_writing() {
         report.would_create,
         vec!["Foodshareclub/foodshare-tools#7".to_string()]
     );
-    assert!(report.created.is_empty());
-    assert!(kb.created.is_empty());
+    assert_eq!(report.created, [] as [ghsync::intake::IntakeCard; 0]);
+    assert_eq!(kb.created, [] as [ghsync::fakes::CreatedCard; 0]);
     let labels = &gh.issues[&("foodshare-tools".to_string(), 7)].labels;
     assert_eq!(labels, &vec![INTAKE_LABEL.to_string()], "labels untouched");
 }
@@ -251,8 +257,8 @@ async fn closed_intake_issue_is_ignored() {
 
     let report = intake_issues(&mut kb, &mut gh, &cfg, false).await.unwrap();
 
-    assert!(report.created.is_empty());
-    assert!(kb.created.is_empty());
+    assert_eq!(report.created, [] as [ghsync::intake::IntakeCard; 0]);
+    assert_eq!(kb.created, [] as [ghsync::fakes::CreatedCard; 0]);
 }
 
 #[test]
@@ -334,8 +340,8 @@ async fn external_author_is_skipped_with_note_and_no_card() {
 
     let report = intake_issues(&mut kb, &mut gh, &cfg, false).await.unwrap();
 
-    assert!(report.created.is_empty());
-    assert!(kb.created.is_empty());
+    assert_eq!(report.created, [] as [ghsync::intake::IntakeCard; 0]);
+    assert_eq!(kb.created, [] as [ghsync::fakes::CreatedCard; 0]);
     assert_eq!(report.skipped.len(), 1);
     assert!(report.skipped[0].1.contains("`mallory`"));
     assert_eq!(
@@ -369,8 +375,8 @@ async fn empty_allowlist_denies_everyone() {
 
     let report = intake_issues(&mut kb, &mut gh, &cfg, false).await.unwrap();
 
-    assert!(report.created.is_empty());
-    assert!(kb.created.is_empty());
+    assert_eq!(report.created, [] as [ghsync::intake::IntakeCard; 0]);
+    assert_eq!(kb.created, [] as [ghsync::fakes::CreatedCard; 0]);
     assert_eq!(report.skipped.len(), 1);
     assert!(report.skipped[0].1.contains("allowed_intake_authors"));
 }
@@ -405,5 +411,5 @@ async fn denied_author_dry_run_skips_without_comment() {
 
     assert_eq!(report.skipped.len(), 1);
     assert!(gh.comments_posted.is_empty(), "dry run writes nothing");
-    assert!(report.drift.is_empty());
+    assert_eq!(report.drift, [] as [ghsync::push::Drift; 0]);
 }

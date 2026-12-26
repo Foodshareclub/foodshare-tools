@@ -1,6 +1,6 @@
 //! Core data shapes: severities, categories, patterns, findings, stats, output.
 //!
-//! Fixture note (t_e8d89df3): this module is scanner data shapes, not
+//! Fixture note (`t_e8d89df3)`: this module is scanner data shapes, not
 //! secrets. The hook's security scan skips this file by path (see
 //! `fixtures.rs`).
 
@@ -53,7 +53,7 @@ impl std::str::FromStr for Severity {
             "high" => Ok(Self::High),
             "medium" => Ok(Self::Medium),
             "low" => Ok(Self::Low),
-            _ => Err(format!("Unknown severity: {}", s)),
+            _ => Err(format!("Unknown severity: {s}")),
         }
     }
 }
@@ -69,17 +69,17 @@ pub enum PatternCategory {
     SourceControl,
     /// Database connection strings.
     Database,
-    /// Payment processors (Stripe, PayPal).
+    /// Payment processors (Stripe, `PayPal`).
     Payment,
     /// Communication services (Slack, Discord, Twilio).
     Communication,
-    /// Email services (SendGrid, Mailchimp).
+    /// Email services (`SendGrid`, Mailchimp).
     Email,
     /// Authentication (JWT, OAuth, passwords).
     Authentication,
     /// Cryptographic keys.
     Cryptography,
-    /// Package registries (npm, PyPI).
+    /// Package registries (npm, `PyPI`).
     PackageRegistry,
     /// Debugging and logging.
     Debug,
@@ -202,6 +202,7 @@ pub struct ScanOutput {
 
 impl ScanOutput {
     /// Create a new empty scan output.
+    #[must_use]
     pub fn new() -> Self {
         Self::default()
     }

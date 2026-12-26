@@ -30,12 +30,13 @@ pub const SYNC_PREFIX: &str = "sync:github ";
 /// The prefix of an escalation block reason.
 pub const ESCALATION_PREFIX: &str = "escalation:";
 /// The kanban kernel records a block reason as a `BLOCKED: <reason>`
-/// comment (hermes_cli/kanban.py `_commented`), so the marker sits
+/// comment (`hermes_cli/kanban.py` `_commented`), so the marker sits
 /// behind that prefix in production.
 pub const BLOCK_COMMENT_PREFIX: &str = "BLOCKED:";
 
 /// The verdict tokens ghsync posts on. Anything else after the prefix
 /// is logged, not posted (the verdict vocabulary is deliberate).
+#[must_use]
 pub fn verdict_from_line(line: &str) -> Option<&'static str> {
     let rest = line.trim().strip_prefix(SYNC_PREFIX)?;
     match rest.split_whitespace().next()? {
@@ -69,6 +70,7 @@ fn is_escalation_line(line: &str) -> bool {
 /// The verdict a card currently carries, if any: the latest
 /// `sync:github <verdict>` comment, else an `escalation:` block reason
 /// on a blocked card.
+#[must_use]
 pub fn verdict_for(view: &CardView) -> Option<&'static str> {
     if let Some(v) = view
         .comments

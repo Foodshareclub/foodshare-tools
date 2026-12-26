@@ -17,6 +17,9 @@
 //! file exposed so `crate::error::{...}` keeps working unchanged.
 
 mod code;
+// The inner `error` module holds the `Error` type; the file is the facade
+// the rest of the crate imports from, so the name repeats on purpose.
+#[allow(clippy::module_inception)]
 mod error;
 pub mod exit_codes;
 mod report;

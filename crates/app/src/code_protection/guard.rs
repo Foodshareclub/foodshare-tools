@@ -1,6 +1,6 @@
 //! Guards: pending commit and pending push inspection.
 //!
-//! CommitGuard and PushGuard report exactly what would be committed
+//! `CommitGuard` and `PushGuard` report exactly what would be committed
 //! or pushed before it leaves the machine.
 
 use foodshare_core::error::Result;
@@ -14,7 +14,7 @@ pub struct CommitGuard {
 }
 
 impl CommitGuard {
-    /// Create a new CommitGuard instance for the current repository
+    /// Create a new `CommitGuard` instance for the current repository
     pub fn new() -> Result<Self> {
         Ok(Self {
             repo: GitRepo::open_current()?,
@@ -80,8 +80,14 @@ impl CommitGuard {
         let result = run_command("git", &["log", "-1", "--stat", "--format=%H%n%s"])?;
         let lines: Vec<&str> = result.stdout.lines().collect();
 
-        let hash = lines.first().map(|s| s.to_string()).unwrap_or_default();
-        let message = lines.get(1).map(|s| s.to_string()).unwrap_or_default();
+        let hash = lines
+            .first()
+            .map(std::string::ToString::to_string)
+            .unwrap_or_default();
+        let message = lines
+            .get(1)
+            .map(std::string::ToString::to_string)
+            .unwrap_or_default();
 
         // Get files in last commit
         let files_result = run_command(
@@ -153,7 +159,7 @@ pub struct PushGuard {
 }
 
 impl PushGuard {
-    /// Create a new PushGuard instance for the current repository
+    /// Create a new `PushGuard` instance for the current repository
     pub fn new() -> Result<Self> {
         Ok(Self {
             _repo: GitRepo::open_current()?,
@@ -165,7 +171,7 @@ impl PushGuard {
         // Get commits that will be pushed
         let result = run_command(
             "git",
-            &["log", &format!("{}/{}..HEAD", remote, branch), "--oneline"],
+            &["log", &format!("{remote}/{branch}..HEAD"), "--oneline"],
         )?;
 
         let commits: Vec<CommitSummary> = result
@@ -175,8 +181,14 @@ impl PushGuard {
             .map(|line| {
                 let parts: Vec<&str> = line.splitn(2, ' ').collect();
                 CommitSummary {
-                    hash: parts.first().map(|s| s.to_string()).unwrap_or_default(),
-                    message: parts.get(1).map(|s| s.to_string()).unwrap_or_default(),
+                    hash: parts
+                        .first()
+                        .map(std::string::ToString::to_string)
+                        .unwrap_or_default(),
+                    message: parts
+                        .get(1)
+                        .map(std::string::ToString::to_string)
+                        .unwrap_or_default(),
                 }
             })
             .collect();
@@ -184,7 +196,7 @@ impl PushGuard {
         // Get total diff stats
         let diff_result = run_command(
             "git",
-            &["diff", "--stat", &format!("{}/{}..HEAD", remote, branch)],
+            &["diff", "--stat", &format!("{remote}/{branch}..HEAD")],
         )?;
 
         let stats = parse_diff_stats(&diff_result.stdout);
@@ -246,10 +258,10 @@ fn parse_diff_stats(output: &str) -> DiffStats {
                     if let Some(num) = part.split_whitespace().next() {
                         stats.insertions = num.parse().unwrap_or(0);
                     }
-                } else if part.contains("deletion") {
-                    if let Some(num) = part.split_whitespace().next() {
-                        stats.deletions = num.parse().unwrap_or(0);
-                    }
+                } else if part.contains("deletion")
+                    && let Some(num) = part.split_whitespace().next()
+                {
+                    stats.deletions = num.parse().unwrap_or(0);
                 }
             }
         }

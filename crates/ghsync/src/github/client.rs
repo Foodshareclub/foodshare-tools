@@ -11,6 +11,7 @@ pub struct RealGitHub {
 }
 
 impl RealGitHub {
+    #[must_use]
     pub fn new(api: &str, org: &str, token: &str) -> Self {
         Self {
             // A stalled endpoint must not hang the 15-minute cron run
@@ -86,7 +87,10 @@ impl RealGitHub {
         Issue {
             owner: self.org.clone(),
             repo: repo.to_string(),
-            number: v.get("number").and_then(|n| n.as_u64()).unwrap_or(0) as u32,
+            number: v
+                .get("number")
+                .and_then(serde_json::Value::as_u64)
+                .unwrap_or(0) as u32,
             author: v
                 .pointer("/user/login")
                 .and_then(|u| u.as_str())

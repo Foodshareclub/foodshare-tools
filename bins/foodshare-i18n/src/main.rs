@@ -160,7 +160,7 @@ enum TestTarget {
         #[arg(short, long)]
         delta: bool,
 
-        /// Test ETag caching
+        /// Test `ETag` caching
         #[arg(short, long)]
         cache: bool,
     },
@@ -289,7 +289,7 @@ async fn main() -> ExitCode {
     };
 
     match result {
-        Ok(_) => ExitCode::SUCCESS,
+        Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("{} {}", "Error:".red().bold(), e);
             ExitCode::FAILURE

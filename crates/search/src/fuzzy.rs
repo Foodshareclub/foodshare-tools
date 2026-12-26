@@ -8,6 +8,7 @@
 ///
 /// # Returns
 /// Number of single-character edits needed to transform a into b
+#[must_use]
 pub fn levenshtein_distance(a: &str, b: &str) -> usize {
     let a_chars: Vec<char> = a.chars().collect();
     let b_chars: Vec<char> = b.chars().collect();
@@ -29,11 +30,7 @@ pub fn levenshtein_distance(a: &str, b: &str) -> usize {
     for i in 1..=m {
         curr[0] = i;
         for j in 1..=n {
-            let cost = if a_chars[i - 1] == b_chars[j - 1] {
-                0
-            } else {
-                1
-            };
+            let cost = usize::from(a_chars[i - 1] != b_chars[j - 1]);
             curr[j] = (prev[j] + 1).min(curr[j - 1] + 1).min(prev[j - 1] + cost);
         }
         std::mem::swap(&mut prev, &mut curr);
@@ -53,6 +50,7 @@ pub fn levenshtein_distance(a: &str, b: &str) -> usize {
 ///
 /// # Returns
 /// true if all query characters are found in order
+#[must_use]
 pub fn fuzzy_match(text: &str, query: &str) -> bool {
     let mut text_chars = text.chars().peekable();
 

@@ -36,6 +36,7 @@ pub enum GeoErrorCode {
 
 impl GeoError {
     /// Returns the error code for this error.
+    #[must_use]
     pub fn code(&self) -> GeoErrorCode {
         match self {
             GeoError::InvalidWkt(_) => GeoErrorCode::InvalidWkt,

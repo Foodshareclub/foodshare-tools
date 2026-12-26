@@ -19,6 +19,7 @@ use super::timeout::step_timeout;
 /// This is the one place a command is run: the plan's steps and the
 /// verification's stages both come through here, so both get the same
 /// timeout, the same cancellation and the same errors.
+#[allow(clippy::too_many_arguments)]
 pub async fn run_command(
     label: &str,
     program: &str,
@@ -79,10 +80,10 @@ pub async fn run_command(
     };
 
     if let Some(task) = stdout_task {
-        let _ = task.await;
+        let () = task.await;
     }
     if let Some(task) = stderr_task {
-        let _ = task.await;
+        let () = task.await;
     }
 
     Ok(CommandOutcome {

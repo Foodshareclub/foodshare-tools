@@ -37,6 +37,7 @@ pub fn hmac_sha1_raw(key: &[u8], message: &[u8]) -> [u8; 20] {
 ///
 /// # Returns
 /// Signature as hex string
+#[must_use]
 pub fn hmac_sha256(key: &[u8], message: &[u8]) -> String {
     let raw = hmac_sha256_raw(key, message);
     hex::encode(raw)
@@ -50,6 +51,7 @@ pub fn hmac_sha256(key: &[u8], message: &[u8]) -> String {
 ///
 /// # Returns
 /// Signature as hex string
+#[must_use]
 pub fn hmac_sha1(key: &[u8], message: &[u8]) -> String {
     let raw = hmac_sha1_raw(key, message);
     hex::encode(raw)

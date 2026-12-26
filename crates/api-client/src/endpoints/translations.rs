@@ -20,17 +20,29 @@ impl TranslationsApi {
     }
 
     /// Get supported locales
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn locales(&self) -> ApiResult<LocalesResponse> {
         self.client.get("get-translations/locales").await
     }
 
     /// Get translations for a locale
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn get(&self, locale: &str) -> ApiResult<TranslationResponse> {
         let path = format!("get-translations?locale={locale}&platform=ios");
         self.client.get(&path).await
     }
 
     /// Get translations with timing information
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn get_timed(&self, locale: &str) -> ApiResult<(TranslationResponse, Duration)> {
         let path = format!("get-translations?locale={locale}&platform=ios");
         self.client.timed_get(&path).await
@@ -39,6 +51,10 @@ impl TranslationsApi {
     /// Get translations with `ETag` for caching
     ///
     /// Returns `Ok(None)` if the `ETag` matches (304 Not Modified).
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn get_with_etag(
         &self,
         locale: &str,
@@ -67,6 +83,10 @@ impl TranslationsApi {
     }
 
     /// Check if `ETag` caching is working
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn test_etag_caching(&self, locale: &str, etag: &str) -> ApiResult<u16> {
         let path = format!("get-translations?locale={locale}&platform=ios");
 
@@ -80,18 +100,30 @@ impl TranslationsApi {
     }
 
     /// Get delta sync for translations since a version
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn delta(&self, locale: &str, since_version: &str) -> ApiResult<DeltaSyncResponse> {
         let path = format!("get-translations/delta?locale={locale}&since={since_version}");
         self.client.get(&path).await
     }
 
     /// Audit translation coverage for a locale
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn audit(&self, locale: &str, limit: usize) -> ApiResult<AuditResponse> {
         let path = format!("translation-audit?locale={locale}&limit={limit}");
         self.client.get(&path).await
     }
 
     /// Translate a batch of keys
+    ///
+    /// # Errors
+    ///
+    /// Returns an error on transport failure, on a non-2xx response, or when the response body cannot be deserialized.
     pub async fn translate_batch(
         &self,
         locale: &str,

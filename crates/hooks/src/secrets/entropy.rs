@@ -1,6 +1,5 @@
 //! Entropy-based detection of high-entropy secret material.
 
-use once_cell::sync::Lazy;
 use regex::Regex;
 
 /// Calculate Shannon entropy of a string.
@@ -20,7 +19,7 @@ pub(crate) fn shannon_entropy(s: &str) -> f64 {
     freq.iter()
         .filter(|&&count| count > 0)
         .map(|&count| {
-            let p = count as f64 / len;
+            let p = f64::from(count) / len;
             -p * p.log2()
         })
         .sum()
@@ -53,5 +52,5 @@ pub(crate) fn is_high_entropy_secret(s: &str, threshold: f64, min_length: usize)
 }
 
 /// Regex for extracting potential secret values.
-pub(crate) static ASSIGNMENT_PATTERN: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r#"[=:]\s*["']?([A-Za-z0-9_+/=-]{20,})["']?"#).unwrap());
+pub(crate) static ASSIGNMENT_PATTERN: std::sync::LazyLock<Regex> =
+    std::sync::LazyLock::new(|| Regex::new(r#"[=:]\s*["']?([A-Za-z0-9_+/=-]{20,})["']?"#).unwrap());

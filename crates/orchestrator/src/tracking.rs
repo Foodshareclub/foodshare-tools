@@ -12,13 +12,16 @@ use crate::state::Status;
 
 impl Orchestrator {
     pub(crate) fn begin_run(&self) {
-        let mut state = self.inner.state.write().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .inner
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         state.running = true;
         state.started_at_ms = Some(
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_millis() as u64)
-                .unwrap_or(0),
+                .map_or(0, |d| d.as_millis() as u64),
         );
         for domain in &mut state.domains {
             domain.reset();
@@ -27,13 +30,16 @@ impl Orchestrator {
 
     /// Start a single domain, leaving the others' results alone.
     pub(crate) fn begin_domain_run(&self, kind: DomainKind) {
-        let mut state = self.inner.state.write().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .inner
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         state.running = true;
         state.started_at_ms = Some(
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_millis() as u64)
-                .unwrap_or(0),
+                .map_or(0, |d| d.as_millis() as u64),
         );
         if let Some(domain) = state.domains.iter_mut().find(|d| d.kind == kind) {
             domain.reset();
@@ -41,13 +47,21 @@ impl Orchestrator {
     }
 
     pub(crate) fn end_run(&self) {
-        let mut state = self.inner.state.write().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .inner
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         state.running = false;
     }
 
     /// Say which steps are running.
     pub(crate) fn set_current_steps(&self, steps: &[crate::Step]) {
-        let mut state = self.inner.state.write().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .inner
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         for step in steps {
             if let Some(domain) = state.domains.iter_mut().find(|d| d.kind == step.domain) {
                 domain.current_step = Some(match domain.current_step.take() {
@@ -60,7 +74,11 @@ impl Orchestrator {
 
     /// Say that nothing is running.
     pub(crate) fn clear_current_steps(&self, steps: &[crate::Step]) {
-        let mut state = self.inner.state.write().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .inner
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         for step in steps {
             if let Some(domain) = state.domains.iter_mut().find(|d| d.kind == step.domain) {
                 domain.current_step = None;
@@ -69,7 +87,11 @@ impl Orchestrator {
     }
 
     pub(crate) fn set_status(&self, kind: DomainKind, status: Status) {
-        let mut state = self.inner.state.write().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .inner
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(domain) = state.domains.iter_mut().find(|d| d.kind == kind) {
             domain.status = status;
         }
@@ -82,7 +104,11 @@ impl Orchestrator {
         duration_ms: u64,
         last_error: Option<String>,
     ) {
-        let mut state = self.inner.state.write().unwrap_or_else(|e| e.into_inner());
+        let mut state = self
+            .inner
+            .state
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Some(domain) = state.domains.iter_mut().find(|d| d.kind == kind) {
             domain.status = if success { Status::Pass } else { Status::Fail };
             domain.duration_ms = Some(duration_ms);

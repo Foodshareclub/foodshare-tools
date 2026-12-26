@@ -79,7 +79,10 @@ mod tests {
     #[test]
     fn test_discover_of_a_missing_directory_is_empty() {
         let dir = tempfile::tempdir().expect("temp dir");
-        assert!(discover(&dir.path().join("nope")).is_empty());
+        assert_eq!(
+            discover(&dir.path().join("nope")),
+            [] as [std::path::PathBuf; 0]
+        );
     }
 
     #[test]

@@ -34,8 +34,8 @@ pub(crate) async fn update_locale(
     });
 
     let response = client
-        .post(format!("{}/functions/v1/update-translations", base_url))
-        .header("Authorization", format!("Bearer {}", service_key))
+        .post(format!("{base_url}/functions/v1/update-translations"))
+        .header("Authorization", format!("Bearer {service_key}"))
         .header("Content-Type", "application/json")
         .json(&payload)
         .send()
@@ -45,7 +45,7 @@ pub(crate) async fn update_locale(
     if !response.status().is_success() {
         let status = response.status();
         let body = response.text().await.unwrap_or_default();
-        anyhow::bail!("HTTP {}: {}", status, body);
+        anyhow::bail!("HTTP {status}: {body}");
     }
 
     response

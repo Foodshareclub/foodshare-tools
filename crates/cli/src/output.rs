@@ -51,7 +51,7 @@ impl Status {
 
     /// Print a step message (for multi-step operations)
     pub fn step(step: usize, total: usize, message: &str) {
-        println!("{} {}", format!("[{}/{}]", step, total).dimmed(), message);
+        println!("{} {}", format!("[{step}/{total}]").dimmed(), message);
     }
 
     /// Print a header
@@ -69,20 +69,22 @@ impl Status {
 }
 
 /// Format a duration for display
+#[must_use]
 pub fn format_duration(duration: std::time::Duration) -> String {
     let secs = duration.as_secs_f32();
     if secs < 1.0 {
         format!("{:.0}ms", secs * 1000.0)
     } else if secs < 60.0 {
-        format!("{:.1}s", secs)
+        format!("{secs:.1}s")
     } else {
         let mins = (secs / 60.0).floor();
         let remaining_secs = secs % 60.0;
-        format!("{}m {:.0}s", mins, remaining_secs)
+        format!("{mins}m {remaining_secs:.0}s")
     }
 }
 
 /// Format a file size for display
+#[must_use]
 pub fn format_size(bytes: u64) -> String {
     const KB: u64 = 1024;
     const MB: u64 = KB * 1024;
@@ -95,16 +97,17 @@ pub fn format_size(bytes: u64) -> String {
     } else if bytes >= KB {
         format!("{:.2} KB", bytes as f64 / KB as f64)
     } else {
-        format!("{} B", bytes)
+        format!("{bytes} B")
     }
 }
 
 /// Format a count with singular/plural
+#[must_use]
 pub fn format_count(count: usize, singular: &str, plural: &str) -> String {
     if count == 1 {
-        format!("{} {}", count, singular)
+        format!("{count} {singular}")
     } else {
-        format!("{} {}", count, plural)
+        format!("{count} {plural}")
     }
 }
 

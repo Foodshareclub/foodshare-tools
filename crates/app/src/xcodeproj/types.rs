@@ -10,7 +10,7 @@ use std::path::PathBuf;
 pub struct PBXObject {
     /// 24-character uppercase hex ID
     pub id: String,
-    /// The 'isa' property (e.g., PBXFileReference)
+    /// The 'isa' property (e.g., `PBXFileReference`)
     pub isa: String,
     /// Map of all immediate properties extracted from the object
     pub properties: HashMap<String, String>,
@@ -18,7 +18,7 @@ pub struct PBXObject {
     pub raw: String,
 }
 
-/// File reference in the project (PBXFileReference)
+/// File reference in the project (`PBXFileReference`)
 #[derive(Debug, Clone)]
 pub struct FileReference {
     /// 24-character ID of the file reference
@@ -27,27 +27,27 @@ pub struct FileReference {
     pub path: String,
     /// Optional display name of the file
     pub name: Option<String>,
-    /// Source tree reference (e.g. SOURCE_ROOT)
+    /// Source tree reference (e.g. `SOURCE_ROOT`)
     pub source_tree: String,
     /// Optional explicit file type
     pub file_type: Option<String>,
 }
 
-/// Build file reference (PBXBuildFile) linking a file to a build phase
+/// Build file reference (`PBXBuildFile`) linking a file to a build phase
 #[derive(Debug, Clone)]
 pub struct BuildFile {
     /// 24-character ID of the build file entry
     pub id: String,
-    /// ID of the associated PBXFileReference
+    /// ID of the associated `PBXFileReference`
     pub file_ref_id: String,
 }
 
-/// Target in the project (PBXNativeTarget)
+/// Target in the project (`PBXNativeTarget`)
 #[derive(Debug, Clone)]
 pub struct Target {
     /// 24-character ID of the target
     pub id: String,
-    /// Name of the target (e.g. "FoodShare")
+    /// Name of the target (e.g. "`FoodShare`")
     pub name: String,
     /// List of IDs for the target's build phases
     pub build_phases: Vec<String>,
@@ -74,6 +74,7 @@ pub enum FileType {
 
 impl FileType {
     /// Determine file type from extension
+    #[must_use]
     pub fn from_extension(ext: &str) -> Self {
         match ext.to_lowercase().as_str() {
             "swift" => FileType::Swift,
@@ -88,6 +89,7 @@ impl FileType {
     }
 
     /// Get Xcode's lastKnownFileType value for this file type
+    #[must_use]
     pub fn last_known_file_type(&self) -> &'static str {
         match self {
             FileType::Swift => "sourcecode.swift",
@@ -101,6 +103,7 @@ impl FileType {
     }
 
     /// Whether this file type should be added to the Sources build phase
+    #[must_use]
     pub fn should_add_to_sources(&self) -> bool {
         matches!(self, FileType::Swift | FileType::ObjC | FileType::Metal)
     }
@@ -109,11 +112,11 @@ impl FileType {
 /// Result of adding a file to the Xcode project
 #[derive(Debug)]
 pub struct AddFileResult {
-    /// ID of the created PBXFileReference
+    /// ID of the created `PBXFileReference`
     pub file_ref_id: String,
-    /// ID of the created PBXBuildFile if added to a build phase
+    /// ID of the created `PBXBuildFile` if added to a build phase
     pub build_file_id: Option<String>,
-    /// ID of the PBXGroup the file was added to
+    /// ID of the `PBXGroup` the file was added to
     pub group_id: String,
     /// Resolved path of the file
     pub path: PathBuf,
@@ -121,7 +124,7 @@ pub struct AddFileResult {
     pub already_exists: bool,
 }
 
-/// Reference to a group in the project hierarchy (PBXGroup)
+/// Reference to a group in the project hierarchy (`PBXGroup`)
 #[derive(Debug, Clone)]
 pub struct GroupReference {
     /// 24-character ID of the group

@@ -49,19 +49,18 @@ pub async fn push_issues(
 
     for view in sorted {
         let card = &view.card;
-        let status = match Status::from_kanban(&card.status) {
-            Some(s) => s,
-            None => {
-                report
-                    .skipped
-                    .push((card.id.clone(), "unknown-status".into()));
-                report.drift.push(Drift {
-                    card: card.id.clone(),
-                    kind: "unknown-status".into(),
-                    detail: card.status.clone(),
-                });
-                continue;
-            }
+        let status = if let Some(s) = Status::from_kanban(&card.status) {
+            s
+        } else {
+            report
+                .skipped
+                .push((card.id.clone(), "unknown-status".into()));
+            report.drift.push(Drift {
+                card: card.id.clone(),
+                kind: "unknown-status".into(),
+                detail: card.status.clone(),
+            });
+            continue;
         };
         if status == Status::Archived {
             report.skipped.push((card.id.clone(), "archived".into()));
@@ -128,19 +127,18 @@ pub async fn push_issues(
                     });
                     continue;
                 };
-                let issue = match gh.get_issue(&linked.repo, linked.number).await {
-                    Ok(i) => i,
-                    Err(_) => {
-                        report
-                            .skipped
-                            .push((card.id.clone(), "issue-missing".into()));
-                        report.drift.push(Drift {
-                            card: card.id.clone(),
-                            kind: "issue-missing".into(),
-                            detail: linked.key(),
-                        });
-                        continue;
-                    }
+                let issue = if let Ok(i) = gh.get_issue(&linked.repo, linked.number).await {
+                    i
+                } else {
+                    report
+                        .skipped
+                        .push((card.id.clone(), "issue-missing".into()));
+                    report.drift.push(Drift {
+                        card: card.id.clone(),
+                        kind: "issue-missing".into(),
+                        detail: linked.key(),
+                    });
+                    continue;
                 };
 
                 // 1. The footer must live in the body.

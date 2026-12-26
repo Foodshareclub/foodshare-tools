@@ -92,9 +92,8 @@ pub async fn run_posts(
     }
 
     // Trigger translations
-    if !skip_trigger && service_key.is_some() {
+    if !skip_trigger && let Some(key) = service_key.as_ref() {
         print!("Triggering translations... ");
-        let key = service_key.as_ref().unwrap();
         for post in &posts {
             trigger_translation(&client, &supabase_url, key, post).await?;
         }
@@ -136,8 +135,7 @@ async fn run_posts_json(
         .await
         .unwrap_or_default();
 
-    if !skip_trigger && service_key.is_some() {
-        let key = service_key.unwrap();
+    if !skip_trigger && let Some(key) = service_key {
         for post in &posts {
             let _ = trigger_translation(&client, supabase_url, key, post).await;
         }
@@ -164,9 +162,9 @@ async fn run_posts_json(
 
 async fn check_schema(client: &Client, url: &str, key: &str) -> Result<()> {
     let resp = client
-        .get(format!("{}/rest/v1/content_translations?limit=1", url))
+        .get(format!("{url}/rest/v1/content_translations?limit=1"))
         .header("apikey", key)
-        .header("Authorization", format!("Bearer {}", key))
+        .header("Authorization", format!("Bearer {key}"))
         .send()
         .await
         .context("Failed to check schema")?;
@@ -179,11 +177,10 @@ async fn check_schema(client: &Client, url: &str, key: &str) -> Result<()> {
 async fn fetch_posts(client: &Client, url: &str, key: &str, limit: usize) -> Result<Vec<Post>> {
     let resp = client
         .get(format!(
-            "{}/rest/v1/posts?select=id,post_name,post_description&is_active=eq.true&limit={}",
-            url, limit
+            "{url}/rest/v1/posts?select=id,post_name,post_description&is_active=eq.true&limit={limit}"
         ))
         .header("apikey", key)
-        .header("Authorization", format!("Bearer {}", key))
+        .header("Authorization", format!("Bearer {key}"))
         .send()
         .await
         .context("Failed to fetch posts")?;
@@ -202,13 +199,13 @@ async fn trigger_translation(client: &Client, url: &str, key: &str, post: &Post)
         name: "title".to_string(),
         text: post.post_name.clone(),
     }];
-    if let Some(desc) = &post.post_description {
-        if !desc.is_empty() {
-            fields.push(TranslationField {
-                name: "description".to_string(),
-                text: desc.clone(),
-            });
-        }
+    if let Some(desc) = &post.post_description
+        && !desc.is_empty()
+    {
+        fields.push(TranslationField {
+            name: "description".to_string(),
+            text: desc.clone(),
+        });
     }
     let req = TranslateBatchRequest {
         content_type: "post".to_string(),
@@ -216,8 +213,8 @@ async fn trigger_translation(client: &Client, url: &str, key: &str, post: &Post)
         fields,
     };
     client
-        .post(format!("{}/functions/v1/localization/translate-batch", url))
-        .header("Authorization", format!("Bearer {}", key))
+        .post(format!("{url}/functions/v1/localization/translate-batch"))
+        .header("Authorization", format!("Bearer {key}"))
         .json(&req)
         .send()
         .await?;
@@ -232,8 +229,8 @@ async fn fetch_translations(
     locale: &str,
 ) -> Result<TranslationResponse> {
     let ids: Vec<String> = posts.iter().map(|p| p.id.to_string()).collect();
-    let resp = client.post(format!("{}/functions/v1/localization/get-translations", url))
-        .header("Authorization", format!("Bearer {}", key))
+    let resp = client.post(format!("{url}/functions/v1/localization/get-translations"))
+        .header("Authorization", format!("Bearer {key}"))
         .json(&json!({ "contentType": "post", "contentIds": ids, "locale": locale, "fields": ["title", "description"] }))
         .send().await.context("Failed to fetch translations")?;
     if !resp.status().is_success() {

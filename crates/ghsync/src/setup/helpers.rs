@@ -61,47 +61,44 @@ pub(crate) async fn ensure_single_select(
     option_names: &[String],
     existing: Option<(String, Vec<(String, String)>)>,
 ) -> Result<String, GitHubError> {
-    match existing {
-        Some((field_id, existing_options)) => {
-            let missing: Vec<&String> = option_names
-                .iter()
-                .filter(|want| !existing_options.iter().any(|(_, n)| n == *want))
-                .collect();
-            if missing.is_empty() {
-                return Ok(field_id);
-            }
-            // Merged list: existing options first (ids preserved), then
-            // the new ones.
-            let options: Vec<serde_json::Value> = existing_options
-                .iter()
-                .map(|(id, n)| option_input(Some(id), n))
-                .chain(missing.iter().map(|n| option_input(None, n)))
-                .collect();
-            gh.graphql(
-                GHSYNC_SET_FIELD_OPTIONS_MUTATION,
-                serde_json::json!({ "fieldId": field_id, "options": options }),
+    if let Some((field_id, existing_options)) = existing {
+        let missing: Vec<&String> = option_names
+            .iter()
+            .filter(|want| !existing_options.iter().any(|(_, n)| n == *want))
+            .collect();
+        if missing.is_empty() {
+            return Ok(field_id);
+        }
+        // Merged list: existing options first (ids preserved), then
+        // the new ones.
+        let options: Vec<serde_json::Value> = existing_options
+            .iter()
+            .map(|(id, n)| option_input(Some(id), n))
+            .chain(missing.iter().map(|n| option_input(None, n)))
+            .collect();
+        gh.graphql(
+            GHSYNC_SET_FIELD_OPTIONS_MUTATION,
+            serde_json::json!({ "fieldId": field_id, "options": options }),
+        )
+        .await?;
+        Ok(field_id)
+    } else {
+        let options: Vec<serde_json::Value> =
+            option_names.iter().map(|n| option_input(None, n)).collect();
+        let data = gh
+            .graphql(
+                GHSYNC_CREATE_SINGLE_SELECT_MUTATION,
+                serde_json::json!({
+                    "projectId": project_id,
+                    "name": name,
+                    "options": options
+                }),
             )
             .await?;
-            Ok(field_id)
-        }
-        None => {
-            let options: Vec<serde_json::Value> =
-                option_names.iter().map(|n| option_input(None, n)).collect();
-            let data = gh
-                .graphql(
-                    GHSYNC_CREATE_SINGLE_SELECT_MUTATION,
-                    serde_json::json!({
-                        "projectId": project_id,
-                        "name": name,
-                        "options": options
-                    }),
-                )
-                .await?;
-            data.pointer("/createProjectV2Field/projectV2Field/id")
-                .and_then(|v| v.as_str())
-                .map(str::to_string)
-                .ok_or_else(|| GitHubError::Io(format!("createProjectV2Field({name}): missing id")))
-        }
+        data.pointer("/createProjectV2Field/projectV2Field/id")
+            .and_then(|v| v.as_str())
+            .map(str::to_string)
+            .ok_or_else(|| GitHubError::Io(format!("createProjectV2Field({name}): missing id")))
     }
 }
 

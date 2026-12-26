@@ -65,7 +65,7 @@ impl Variant {
 pub struct Layout {
     /// The app repository.
     pub app_dir: PathBuf,
-    /// The DerivedData directory.
+    /// The `DerivedData` directory.
     pub derived_data: PathBuf,
     /// The Android project directory.
     pub android_dir: PathBuf,

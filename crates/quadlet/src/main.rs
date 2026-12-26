@@ -47,6 +47,7 @@ pub struct Error {
 }
 
 impl Error {
+    #[must_use]
     pub fn new(code: ErrorCode, message: String, suggestion: String) -> Self {
         Error {
             code,
@@ -89,19 +90,19 @@ fn check_container_file(path: &Path) -> QuadletResult<()> {
         if trimmed.starts_with('#') {
             continue;
         }
-        if trimmed.contains("Volume=/Users/") || trimmed.to_lowercase().contains("volume=/users/") {
-            if let Some(eq_pos) = trimmed.find('=') {
-                let after_eq = &trimmed[eq_pos + 1..];
-                if after_eq.starts_with("/Users/") || after_eq.contains("/Users/") {
-                    issues.push(
-                        format!(
-                            "{} : absolute /Users/ Volume directive (laptop-only)",
-                            path.display()
-                        )
-                        .to_string(),
-                    );
-                    break;
-                }
+        if (trimmed.contains("Volume=/Users/") || trimmed.to_lowercase().contains("volume=/users/"))
+            && let Some(eq_pos) = trimmed.find('=')
+        {
+            let after_eq = &trimmed[eq_pos + 1..];
+            if after_eq.starts_with("/Users/") || after_eq.contains("/Users/") {
+                issues.push(
+                    format!(
+                        "{} : absolute /Users/ Volume directive (laptop-only)",
+                        path.display()
+                    )
+                    .to_string(),
+                );
+                break;
             }
         }
     }
@@ -170,7 +171,7 @@ fn check_files(paths: &[PathBuf]) -> QuadletResult<()> {
     if failures > 0 {
         Err(Error::new(
             ErrorCode::ValidationError,
-            format!("{} file(s) failed check", failures).to_string(),
+            format!("{failures} file(s) failed check").to_string(),
             "see individual errors above".to_string(),
         ))
     } else {
@@ -199,7 +200,7 @@ fn main() {
         match find_container_files(Path::new(".")) {
             Ok(paths) => paths,
             Err(e) => {
-                eprintln!("quadlet hygiene FAILED: {}", e);
+                eprintln!("quadlet hygiene FAILED: {e}");
                 std::process::exit(1);
             }
         }
@@ -217,7 +218,7 @@ fn main() {
             println!("All {} hygiene checks passed.", paths_to_check.len());
         }
         Err(e) => {
-            eprintln!("quadlet hygiene FAILED: {}", e);
+            eprintln!("quadlet hygiene FAILED: {e}");
             std::process::exit(1);
         }
     }
@@ -355,6 +356,6 @@ Volume=/home/runner/work:/home/runner/work
     fn a_directory_with_no_container_files_finds_none() {
         let dir = tempfile::tempdir().expect("a temporary directory");
         let found = find_container_files(dir.path()).expect("the tree should be walked");
-        assert!(found.is_empty());
+        assert_eq!(found, [] as [std::path::PathBuf; 0]);
     }
 }

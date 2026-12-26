@@ -33,7 +33,8 @@ pub fn copy_to_android_project(output_dir: &Path, android_project_dir: &Path) ->
     Ok(())
 }
 
-/// Detect Android project relative to FoodshareCore
+/// Detect Android project relative to `FoodshareCore`
+#[must_use]
 pub fn detect_android_project(project_dir: &Path) -> Option<PathBuf> {
     // Check ../fs-app (matches shell script)
     let android_dir = project_dir.join("../fs-app");

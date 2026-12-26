@@ -82,10 +82,10 @@ pub async fn run(
         .context("SUPABASE_SERVICE_ROLE_KEY environment variable required")?;
 
     println!("Configuration:");
-    println!("  Batch size: {}", batch_size);
-    println!("  Delay between batches: {}ms", delay_ms);
+    println!("  Batch size: {batch_size}");
+    println!("  Delay between batches: {delay_ms}ms");
     if let Some(l) = limit {
-        println!("  Limit: {} posts", l);
+        println!("  Limit: {l} posts");
     }
     if dry_run {
         println!("  {} Dry run mode", "!".yellow());
@@ -181,18 +181,17 @@ async fn fetch_active_posts(
     let client = reqwest::Client::new();
 
     let mut url = format!(
-        "{}/rest/v1/posts?select=id,post_name,post_description&is_active=eq.true&post_name=not.is.null&order=created_at.desc",
-        base_url
+        "{base_url}/rest/v1/posts?select=id,post_name,post_description&is_active=eq.true&post_name=not.is.null&order=created_at.desc"
     );
 
     if let Some(l) = limit {
-        url.push_str(&format!("&limit={}", l));
+        url.push_str(&format!("&limit={l}"));
     }
 
     let response = client
         .get(&url)
         .header("apikey", service_key)
-        .header("Authorization", format!("Bearer {}", service_key))
+        .header("Authorization", format!("Bearer {service_key}"))
         .send()
         .await
         .context("Failed to connect to Supabase")?;
@@ -200,7 +199,7 @@ async fn fetch_active_posts(
     if !response.status().is_success() {
         let status = response.status();
         let body = response.text().await.unwrap_or_default();
-        anyhow::bail!("Failed to fetch posts: HTTP {} - {}", status, body);
+        anyhow::bail!("Failed to fetch posts: HTTP {status} - {body}");
     }
 
     let posts: Vec<Post> = response.json().await.context("Failed to parse posts")?;
@@ -217,13 +216,13 @@ async fn translate_post(base_url: &str, service_key: &str, post: &Post) -> Resul
         text: post.post_name.clone(),
     }];
 
-    if let Some(desc) = &post.post_description {
-        if !desc.trim().is_empty() {
-            fields.push(TranslationField {
-                name: "description".to_string(),
-                text: desc.clone(),
-            });
-        }
+    if let Some(desc) = &post.post_description
+        && !desc.trim().is_empty()
+    {
+        fields.push(TranslationField {
+            name: "description".to_string(),
+            text: desc.clone(),
+        });
     }
 
     let request = BatchTranslateRequest {
@@ -234,10 +233,9 @@ async fn translate_post(base_url: &str, service_key: &str, post: &Post) -> Resul
 
     let response = client
         .post(format!(
-            "{}/functions/v1/localization/translate-batch",
-            base_url
+            "{base_url}/functions/v1/localization/translate-batch"
         ))
-        .header("Authorization", format!("Bearer {}", service_key))
+        .header("Authorization", format!("Bearer {service_key}"))
         .header("Content-Type", "application/json")
         .json(&request)
         .send()
@@ -247,14 +245,14 @@ async fn translate_post(base_url: &str, service_key: &str, post: &Post) -> Resul
     if !response.status().is_success() {
         let status = response.status();
         let body = response.text().await.unwrap_or_default();
-        anyhow::bail!("HTTP {}: {}", status, body);
+        anyhow::bail!("HTTP {status}: {body}");
     }
 
     let result: BatchTranslateResponse =
         response.json().await.context("Failed to parse response")?;
 
     if let Some(err) = result.error {
-        anyhow::bail!("{}", err);
+        anyhow::bail!("{err}");
     }
 
     Ok(result.total_translations.unwrap_or(0))
@@ -316,7 +314,7 @@ async fn process_posts(
 
         // Delay between batches
         if batch_idx + 1 < total_batches {
-            println!("  Waiting {}ms before next batch...", delay_ms);
+            println!("  Waiting {delay_ms}ms before next batch...");
             sleep(Duration::from_millis(delay_ms)).await;
         }
 

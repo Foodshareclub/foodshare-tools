@@ -1,4 +1,4 @@
-//! Translation fetch test (test fetch): BFF, direct, ETag caching and delta sync.
+//! Translation fetch test (test fetch): BFF, direct, `ETag` caching and delta sync.
 
 use crate::api::ApiClient;
 use crate::types::{DeltaTestResult, JsonTestOutput, TestResult};
@@ -119,11 +119,7 @@ pub async fn run(locale: &str, delta: bool, cache: bool, format: &str) -> Result
 async fn run_json(client: &ApiClient, locale: &str, delta: bool, cache: bool) -> Result<()> {
     let bff_result = match client.fetch_bff_translations(locale, None).await {
         Ok((resp, elapsed)) => {
-            let keys = resp
-                .data
-                .as_ref()
-                .map(|d| count_keys(&d.messages))
-                .unwrap_or(0);
+            let keys = resp.data.as_ref().map_or(0, |d| count_keys(&d.messages));
             let version = resp.data.as_ref().and_then(|d| d.version.clone());
             TestResult {
                 success: resp.success,
@@ -142,11 +138,7 @@ async fn run_json(client: &ApiClient, locale: &str, delta: bool, cache: bool) ->
 
     let (direct_result, direct_version) = match client.fetch_direct_translations(locale).await {
         Ok((resp, elapsed)) => {
-            let keys = resp
-                .data
-                .as_ref()
-                .map(|d| count_keys(&d.messages))
-                .unwrap_or(0);
+            let keys = resp.data.as_ref().map_or(0, |d| count_keys(&d.messages));
             let version = resp.data.as_ref().and_then(|d| d.version.clone());
             (
                 TestResult {
@@ -191,9 +183,9 @@ async fn run_json(client: &ApiClient, locale: &str, delta: bool, cache: bool) ->
             .map(|resp| DeltaTestResult {
                 success: resp.success,
                 has_changes: resp.has_changes.unwrap_or(false),
-                added: resp.stats.as_ref().map(|s| s.added).unwrap_or(0),
-                updated: resp.stats.as_ref().map(|s| s.updated).unwrap_or(0),
-                deleted: resp.stats.as_ref().map(|s| s.deleted).unwrap_or(0),
+                added: resp.stats.as_ref().map_or(0, |s| s.added),
+                updated: resp.stats.as_ref().map_or(0, |s| s.updated),
+                deleted: resp.stats.as_ref().map_or(0, |s| s.deleted),
             })
     } else {
         None

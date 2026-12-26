@@ -38,6 +38,7 @@ impl SwiftConfig {
     }
 
     /// Generate shell export commands for environment configuration
+    #[must_use]
     pub fn generate_env_exports(&self, toolchain_path: &Path) -> Vec<String> {
         vec![
             "export TOOLCHAINS=swift".to_string(),

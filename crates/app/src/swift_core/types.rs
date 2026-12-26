@@ -4,10 +4,10 @@ use std::path::PathBuf;
 
 use super::targets::{DEFAULT_API_LEVEL, SwiftAndroidTarget};
 
-/// Configuration for a FoodshareCore build
+/// Configuration for a `FoodshareCore` build
 #[derive(Debug, Clone)]
 pub struct BuildConfig {
-    /// Root directory of the FoodshareCore project
+    /// Root directory of the `FoodshareCore` project
     pub project_dir: PathBuf,
     /// Directory where built libraries will be stored
     pub output_dir: PathBuf,

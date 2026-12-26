@@ -104,6 +104,7 @@ pub fn scan_file(path: &Path, config: &SecretsConfig) -> anyhow::Result<Vec<Secr
 }
 
 /// Legacy: Scan multiple files in parallel.
+#[must_use]
 pub fn scan_files(paths: &[PathBuf], config: &SecretsConfig) -> Vec<SecretMatch> {
     scan_files_with_stats(paths, config).0
 }
@@ -186,11 +187,13 @@ pub fn scan_files_with_fixture_exclusions(
 }
 
 /// Legacy: Print scan results.
+#[must_use]
 pub fn print_results(matches: &[SecretMatch]) -> i32 {
     print_results_with_stats(matches, None)
 }
 
 /// Legacy: Print scan results with statistics.
+#[must_use]
 pub fn print_results_with_stats(matches: &[SecretMatch], stats: Option<&ScanStats>) -> i32 {
     if let Some(s) = stats {
         eprintln!(

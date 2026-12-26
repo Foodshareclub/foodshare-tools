@@ -29,7 +29,7 @@ pub struct CommandResult {
 impl CommandResult {
     /// Create from `std::process::Output`
     #[must_use]
-    pub fn from_output(output: Output) -> Self {
+    pub fn from_output(output: &Output) -> Self {
         Self {
             success: output.status.success(),
             exit_code: output.status.code().unwrap_or(-1),
@@ -52,6 +52,10 @@ impl CommandResult {
 }
 
 /// Run a command and capture output
+///
+/// # Errors
+///
+/// Returns an error when the command cannot be spawned or its output cannot be collected.
 pub fn run_command(program: &str, args: &[&str]) -> Result<CommandResult> {
     let output = Command::new(program)
         .args(args)
@@ -60,10 +64,14 @@ pub fn run_command(program: &str, args: &[&str]) -> Result<CommandResult> {
         .output()
         .map_err(|e| Error::process(format!("Failed to execute {program}: {e}")))?;
 
-    Ok(CommandResult::from_output(output))
+    Ok(CommandResult::from_output(&output))
 }
 
 /// Run a command in a specific directory
+///
+/// # Errors
+///
+/// Returns an error when the command cannot be spawned or its output cannot be collected.
 pub fn run_command_in_dir(program: &str, args: &[&str], dir: &Path) -> Result<CommandResult> {
     let output = Command::new(program)
         .args(args)
@@ -73,7 +81,7 @@ pub fn run_command_in_dir(program: &str, args: &[&str], dir: &Path) -> Result<Co
         .output()
         .map_err(|e| Error::process(format!("Failed to execute {program}: {e}")))?;
 
-    Ok(CommandResult::from_output(output))
+    Ok(CommandResult::from_output(&output))
 }
 
 /// How often the timeout watcher looks to see whether the child has finished.
@@ -164,8 +172,8 @@ fn run_spawned_with_timeout(
             // The readers are joined so the pipes are closed before the
             // error is returned; a detached reader would keep the child's
             // output alive for as long as the process lives.
-            let _ = stdout.map(|handle| handle.join());
-            let _ = stderr.map(|handle| handle.join());
+            let _ = stdout.map(std::thread::JoinHandle::join);
+            let _ = stderr.map(std::thread::JoinHandle::join);
             return Err(Error::new(
                 ErrorCode::ProcessTimeout,
                 format!("{program} did not finish within {}s", timeout.as_secs()),
@@ -201,6 +209,10 @@ fn read_pipe(mut pipe: impl Read + Send + 'static) -> std::thread::JoinHandle<St
 }
 
 /// Run a command with environment variables
+///
+/// # Errors
+///
+/// Returns an error when the command cannot be spawned or its output cannot be collected.
 pub fn run_command_with_env(
     program: &str,
     args: &[&str],
@@ -217,7 +229,7 @@ pub fn run_command_with_env(
         .output()
         .map_err(|e| Error::process(format!("Failed to execute {program}: {e}")))?;
 
-    Ok(CommandResult::from_output(output))
+    Ok(CommandResult::from_output(&output))
 }
 
 /// Characters that could enable shell injection attacks.
@@ -262,6 +274,10 @@ fn is_safe_program_name(program: &str) -> bool {
 }
 
 /// Run a command and stream output to stdout/stderr (for interactive use)
+///
+/// # Errors
+///
+/// Returns an error when the command cannot be spawned or its output cannot be collected.
 pub fn run_command_streaming(program: &str, args: &[&str]) -> Result<i32> {
     let status = Command::new(program)
         .args(args)
@@ -274,6 +290,10 @@ pub fn run_command_streaming(program: &str, args: &[&str]) -> Result<i32> {
 }
 
 /// Run a command and stream output in a specific directory
+///
+/// # Errors
+///
+/// Returns an error when the command cannot be spawned or its output cannot be collected.
 pub fn run_command_streaming_in_dir(program: &str, args: &[&str], dir: &Path) -> Result<i32> {
     let status = Command::new(program)
         .args(args)

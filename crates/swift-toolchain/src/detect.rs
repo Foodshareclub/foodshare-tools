@@ -20,7 +20,7 @@ impl SwiftVersion {
         // Handle "Apple Swift version 6.3-dev" format
         let version_part = version_str
             .split_whitespace()
-            .find(|s| s.chars().next().is_some_and(|c| c.is_numeric()))
+            .find(|s| s.chars().next().is_some_and(char::is_numeric))
             .ok_or_else(|| SwiftError::ParseError(version_str.to_string()))?;
 
         let is_dev = version_part.contains("-dev") || version_part.contains("DEVELOPMENT");
@@ -50,6 +50,7 @@ impl SwiftVersion {
     }
 
     /// Check if this version matches the required version (major.minor)
+    #[must_use]
     pub fn matches(&self, required: &str) -> bool {
         let parts: Vec<&str> = required.split('.').collect();
         if parts.len() < 2 {
@@ -63,6 +64,7 @@ impl SwiftVersion {
     }
 
     /// Format as major.minor
+    #[must_use]
     pub fn short_version(&self) -> String {
         format!("{}.{}", self.major, self.minor)
     }
@@ -143,28 +145,28 @@ impl SwiftToolchain {
             .map(|h| h.join("Library/Developer/Toolchains"))
             .filter(|p| p.exists());
 
-        if let Some(toolchains_dir) = user_toolchains {
-            if let Ok(entries) = std::fs::read_dir(toolchains_dir) {
-                for entry in entries.flatten() {
-                    if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain") {
-                        if let Ok(toolchain) = Self::from_path(&entry.path()) {
-                            toolchains.push(toolchain);
-                        }
-                    }
+        if let Some(toolchains_dir) = user_toolchains
+            && let Ok(entries) = std::fs::read_dir(toolchains_dir)
+        {
+            for entry in entries.flatten() {
+                if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain")
+                    && let Ok(toolchain) = Self::from_path(&entry.path())
+                {
+                    toolchains.push(toolchain);
                 }
             }
         }
 
         // Check system toolchains
         let system_toolchains = Path::new("/Library/Developer/Toolchains");
-        if system_toolchains.exists() {
-            if let Ok(entries) = std::fs::read_dir(system_toolchains) {
-                for entry in entries.flatten() {
-                    if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain") {
-                        if let Ok(toolchain) = Self::from_path(&entry.path()) {
-                            toolchains.push(toolchain);
-                        }
-                    }
+        if system_toolchains.exists()
+            && let Ok(entries) = std::fs::read_dir(system_toolchains)
+        {
+            for entry in entries.flatten() {
+                if entry.path().extension().and_then(|s| s.to_str()) == Some("xctoolchain")
+                    && let Ok(toolchain) = Self::from_path(&entry.path())
+                {
+                    toolchains.push(toolchain);
                 }
             }
         }

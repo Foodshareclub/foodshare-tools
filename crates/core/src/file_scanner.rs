@@ -47,12 +47,16 @@ impl FileScanner {
     }
 
     /// Scan and return matching files
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the root directory cannot be walked.
     pub fn scan(&self) -> Result<Vec<PathBuf>> {
         let mut files = Vec::new();
 
         for entry in WalkDir::new(&self.root)
             .into_iter()
-            .filter_entry(|e| !self.is_hidden(e.path()))
+            .filter_entry(|e| !Self::is_hidden(e.path()))
             .filter_map(std::result::Result::ok)
         {
             let path = entry.path();
@@ -81,7 +85,7 @@ impl FileScanner {
         Ok(files)
     }
 
-    fn is_hidden(&self, path: &Path) -> bool {
+    fn is_hidden(path: &Path) -> bool {
         path.file_name()
             .and_then(|n| n.to_str())
             .is_some_and(|n| n.starts_with('.') && n != "." && n != "..")
@@ -98,10 +102,10 @@ impl FileScanner {
                         return true;
                     }
                 }
-            } else if let Ok(pat) = glob::Pattern::new(pattern) {
-                if pat.matches(path_str) {
-                    return true;
-                }
+            } else if let Ok(pat) = glob::Pattern::new(pattern)
+                && pat.matches(path_str)
+            {
+                return true;
             }
         }
         false
@@ -109,6 +113,10 @@ impl FileScanner {
 }
 
 /// Scan for Swift files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the root directory cannot be walked.
 pub fn scan_swift_files(root: &Path) -> Result<Vec<PathBuf>> {
     FileScanner::new(root)
         .with_extensions(&["swift"])
@@ -121,6 +129,10 @@ pub fn scan_swift_files(root: &Path) -> Result<Vec<PathBuf>> {
 /// The extra exclusions are the ones the repository's configuration
 /// names. A repository that excludes its build directories should not
 /// have them scanned, whatever the scanner's own defaults are.
+///
+/// # Errors
+///
+/// Returns an error when the root directory cannot be walked.
 pub fn scan_swift_files_excluding(root: &Path, excludes: &[String]) -> Result<Vec<PathBuf>> {
     let mut scanner = FileScanner::new(root)
         .with_extensions(&["swift"])
@@ -132,6 +144,10 @@ pub fn scan_swift_files_excluding(root: &Path, excludes: &[String]) -> Result<Ve
 }
 
 /// Scan for Kotlin files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the root directory cannot be walked.
 pub fn scan_kotlin_files(root: &Path) -> Result<Vec<PathBuf>> {
     FileScanner::new(root)
         .with_extensions(&["kt", "kts"])
@@ -140,6 +156,10 @@ pub fn scan_kotlin_files(root: &Path) -> Result<Vec<PathBuf>> {
 }
 
 /// Scan for TypeScript/JavaScript files in a directory
+///
+/// # Errors
+///
+/// Returns an error when the root directory cannot be walked.
 pub fn scan_ts_files(root: &Path) -> Result<Vec<PathBuf>> {
     FileScanner::new(root)
         .with_extensions(&["ts", "tsx", "js", "jsx"])
@@ -148,12 +168,20 @@ pub fn scan_ts_files(root: &Path) -> Result<Vec<PathBuf>> {
 }
 
 /// Count lines of code in a file
+///
+/// # Errors
+///
+/// Returns an error when the file cannot be read.
 pub fn count_lines(path: &Path) -> Result<usize> {
     let content = std::fs::read_to_string(path)?;
     Ok(content.lines().count())
 }
 
 /// Get file size in bytes
+///
+/// # Errors
+///
+/// Returns an error when the file metadata cannot be read.
 pub fn file_size(path: &Path) -> Result<u64> {
     Ok(std::fs::metadata(path)?.len())
 }
