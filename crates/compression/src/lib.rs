@@ -69,7 +69,10 @@ mod canary_scope {
         let restored = decompress(&compressed, Algorithm::Gzip).expect("decompress");
         // CANARY (t_4de2c8f0 acceptance 3a): failing assertion in an AFFECTED
         // crate must FAIL the scoped Test leg.
-        assert_eq!(original, restored, "canary-affected-must-fail");
-        assert_ne!(original, b"deliberately-wrong".to_vec());
+        assert_eq!(
+            original,
+            b"deliberately-wrong".to_vec(),
+            "canary-affected-must-fail"
+        );
     }
 }
