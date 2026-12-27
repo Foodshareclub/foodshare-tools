@@ -4,12 +4,12 @@
 //! board and only writes the GitHub side. All tests run against the
 //! in-memory fakes — no network, no live GitHub.
 
-use ghsync::config::{Config, RepoConfig, card_link_comment, issue_link_comment, labels_for};
+use ghsync::config::{card_link_comment, issue_link_comment, labels_for, Config, RepoConfig};
 use ghsync::fakes::{FakeGitHub, FakeKanban};
 use ghsync::github::GitHub;
 use ghsync::kanban::{CardView, Kanban};
 use ghsync::link::resolve_links_views;
-use ghsync::push::{FOOTER_NOTE, PushReport, push_issues};
+use ghsync::push::{push_issues, PushReport, FOOTER_NOTE};
 
 /// The exact reason push blocks a card when a human closes its issue.
 const CLOSED_REASON: &str = "issue closed on GitHub (ghsync)";
@@ -77,4 +77,5 @@ async fn prelink(kb: &mut FakeKanban, gh: &mut FakeGitHub, card_id: &str, repo: 
 mod create_and_idempotent;
 mod drift;
 mod restoration;
+mod skip_done;
 mod state_gestures;
