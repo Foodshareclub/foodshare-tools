@@ -70,7 +70,7 @@ mod canary_scope {
         // CANARY (t_4de2c8f0 acceptance 3a): failing assertion in an AFFECTED
         // crate must FAIL the scoped Test leg.
         assert_eq!(
-            original,
+            restored,
             b"deliberately-wrong".to_vec(),
             "canary-affected-must-fail"
         );
