@@ -311,6 +311,17 @@ async fn real_kanban_create_parses_task_json() {
         args.contains("--initial-status running"),
         "argv was: {args}"
     );
+
+    // The exact value intake passes reaches the argv verbatim
+    // (t_768e22c0: `blocked`, the CLI's sticky-park status).
+    kb.create("New card", "b", "default", "key3", "blocked")
+        .await
+        .unwrap();
+    let args = std::fs::read_to_string(&args_file).unwrap();
+    assert!(
+        args.contains("--initial-status blocked"),
+        "argv was: {args}"
+    );
 }
 
 #[tokio::test]

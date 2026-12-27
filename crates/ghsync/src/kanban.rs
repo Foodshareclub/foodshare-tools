@@ -421,9 +421,11 @@ impl Kanban for RealKanban {
             "--idempotency-key",
             idempotency_key,
         ];
-        // `ready` is the board's default; the CLI has no `--initial-status
-        // ready`, so it is expressed by omitting the flag (Q1: intake
-        // cards default to ready).
+        // The CLI has no `--initial-status ready` (its accepted set is
+        // `blocked`/`running`, derived from the kernel's
+        // `VALID_INITIAL_STATUSES`), so `ready` is expressed by omitting
+        // the flag. Intake cards pass `blocked` to park them for a human
+        // (t_768e22c0).
         if initial_status != "ready" {
             args.push("--initial-status");
             args.push(initial_status);
