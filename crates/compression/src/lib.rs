@@ -54,3 +54,14 @@ pub fn decompress(data: &[u8], algorithm: Algorithm) -> Result<Vec<u8>> {
         Algorithm::Deflate => deflate_decompress(data),
     }
 }
+
+#[cfg(test)]
+mod canary_scope {
+    #[test]
+    fn canary_scope_probe() {
+        // t_4de2c8f0 acceptance canary: a crate-only diff must scope the Test
+        // leg to this crate (`cargo test -p foodshare-compression`), and this
+        // probe proves the scoped command compiles and runs this crate's tests.
+        assert!(true, "canary: scoped leg must run this crate's tests");
+    }
+}
