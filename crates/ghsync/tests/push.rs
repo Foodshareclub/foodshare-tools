@@ -77,4 +77,5 @@ async fn prelink(kb: &mut FakeKanban, gh: &mut FakeGitHub, card_id: &str, repo: 
 mod create_and_idempotent;
 mod drift;
 mod restoration;
+mod skip_done;
 mod state_gestures;
