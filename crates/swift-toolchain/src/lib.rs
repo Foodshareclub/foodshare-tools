@@ -26,3 +26,27 @@ pub use verify::VerificationReport;
 pub const REQUIRED_SWIFT_VERSION: &str = "6.3";
 /// Default Swift tools version for Package.swift files
 pub const SWIFT_TOOLS_VERSION: &str = "6.3";
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn test_published_constants() {
+        assert_eq!(super::REQUIRED_SWIFT_VERSION, "6.3");
+        assert_eq!(super::SWIFT_TOOLS_VERSION, "6.3");
+    }
+
+    #[test]
+    fn test_pub_use_surface_compiles() {
+        // The re-exports are part of the crate's public API; referencing
+        // each type through the crate root pins the surface.
+        fn _surface(
+            _config: &super::SwiftConfig,
+            _toolchain: &super::SwiftToolchain,
+            _version: &super::SwiftVersion,
+            _error: &super::SwiftError,
+            _report: &super::VerificationReport,
+        ) {
+        }
+        let _ = std::any::type_name::<super::Result<()>>();
+    }
+}

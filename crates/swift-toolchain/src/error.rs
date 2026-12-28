@@ -48,3 +48,50 @@ pub enum SwiftError {
     /// The configuration is invalid.
     Config(String),
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_display_messages() {
+        assert_eq!(
+            SwiftError::SwiftNotFound.to_string(),
+            "Swift not found in PATH"
+        );
+        assert_eq!(
+            SwiftError::VersionMismatch {
+                expected: "6.3".to_string(),
+                found: "6.2".to_string(),
+            }
+            .to_string(),
+            "Swift version mismatch: expected 6.3, found 6.2"
+        );
+        assert_eq!(
+            SwiftError::ToolchainNotFound("/opt/x".to_string()).to_string(),
+            "Toolchain not found at path: /opt/x"
+        );
+        assert_eq!(
+            SwiftError::InvalidPackageFile("bad".to_string()).to_string(),
+            "Invalid Package.swift file: bad"
+        );
+        assert_eq!(
+            SwiftError::ParseError("zz".to_string()).to_string(),
+            "Failed to parse Swift version: zz"
+        );
+        assert_eq!(
+            SwiftError::Regex("re".to_string()).to_string(),
+            "Regex error: re"
+        );
+        assert_eq!(
+            SwiftError::CommandFailed("cmd".to_string()).to_string(),
+            "Command execution failed: cmd"
+        );
+        assert_eq!(
+            SwiftError::Config("cfg".to_string()).to_string(),
+            "Configuration error: cfg"
+        );
+        let io_err = std::io::Error::other("boom");
+        assert_eq!(SwiftError::from(io_err).to_string(), "IO error: boom");
+    }
+}

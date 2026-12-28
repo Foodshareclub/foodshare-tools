@@ -232,4 +232,153 @@ mod tests {
         assert!(version.matches("6.3"));
         assert!(!version.matches("6.2"));
     }
+
+    #[test]
+    fn test_parse_rejects_non_version_input() {
+        assert!(matches!(
+            SwiftVersion::parse(""),
+            Err(SwiftError::ParseError(_))
+        ));
+        assert!(matches!(
+            SwiftVersion::parse("no digits at all"),
+            Err(SwiftError::ParseError(_))
+        ));
+        // A lone major number is not a version.
+        assert!(matches!(
+            SwiftVersion::parse("6"),
+            Err(SwiftError::ParseError(_))
+        ));
+    }
+
+    #[test]
+    fn test_parse_development_and_trimmed_input() {
+        let dev = SwiftVersion::parse("6.2-DEVELOPMENT-SNAPSHOT-2024-01-01-a").unwrap();
+        assert!(dev.is_dev);
+        assert_eq!(dev.short_version(), "6.2");
+
+        let trimmed = SwiftVersion::parse("  6.2.1  ").unwrap();
+        assert!(!trimmed.is_dev);
+        assert_eq!(trimmed.patch, Some(1));
+        // raw preserves the trimmed input verbatim.
+        assert_eq!(trimmed.raw, "6.2.1");
+    }
+
+    #[test]
+    fn test_short_version_drops_patch_and_dev() {
+        let version = SwiftVersion::parse("6.3.2-dev").unwrap();
+        assert_eq!(version.short_version(), "6.3");
+    }
+
+    #[test]
+    fn test_matches_compares_major_minor_only() {
+        let version = SwiftVersion::parse("6.3.2").unwrap();
+        // A required string with fewer than two components never matches.
+        assert!(!version.matches("6"));
+        // Extra components in the required string are ignored.
+        assert!(version.matches("6.3.1"));
+        assert!(!version.matches("6.4"));
+        // Unparseable required components fall back to 0 and never match.
+        assert!(!version.matches("x.y"));
+    }
+
+    #[test]
+    fn test_detect_active_or_swift_not_found() {
+        match SwiftToolchain::detect_active() {
+            Ok(toolchain) => {
+                // The detected toolchain is the one `which` resolves, and the
+                // version is the one `swift --version` prints on stdout.
+                assert_eq!(toolchain.path, which::which("swift").unwrap());
+                assert_eq!(
+                    toolchain.is_xcode,
+                    toolchain.path.to_string_lossy().contains("Xcode.app")
+                );
+                let output = Command::new("swift").arg("--version").output().unwrap();
+                let stdout = String::from_utf8_lossy(&output.stdout);
+                assert!(
+                    stdout.contains(toolchain.version.short_version().as_str()),
+                    "detected {} not present in swift --version stdout: {stdout}",
+                    toolchain.version.short_version()
+                );
+            }
+            Err(err) => {
+                // Hosts without Swift must report SwiftNotFound, nothing else.
+                assert!(
+                    matches!(err, SwiftError::SwiftNotFound),
+                    "unexpected error: {err:?}"
+                );
+            }
+        }
+    }
+
+    fn write_fake_swift(dir: &Path, body: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        let bin = dir.join("usr").join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        let swift = bin.join("swift");
+        std::fs::write(&swift, format!("#!/bin/sh\n{body}\n")).unwrap();
+        std::fs::set_permissions(&swift, std::fs::Permissions::from_mode(0o755)).unwrap();
+        swift
+    }
+
+    #[test]
+    fn test_from_path_reads_toolchain_version() {
+        let dir = tempfile::tempdir().unwrap();
+        let swift = write_fake_swift(
+            dir.path(),
+            "echo \"Apple Swift version 6.2.3 (swiftlang-6.2.3.3.21)\"",
+        );
+        let toolchain = SwiftToolchain::from_path(dir.path()).unwrap();
+        assert_eq!(toolchain.version.short_version(), "6.2");
+        assert_eq!(toolchain.version.patch, Some(3));
+        assert_eq!(toolchain.path, swift);
+        assert!(!toolchain.is_xcode);
+    }
+
+    #[test]
+    fn test_from_path_missing_toolchain() {
+        let dir = tempfile::tempdir().unwrap();
+        match SwiftToolchain::from_path(dir.path()) {
+            Err(SwiftError::ToolchainNotFound(path)) => {
+                assert_eq!(path, dir.path().display().to_string());
+            }
+            other => panic!("expected ToolchainNotFound, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_from_path_command_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        write_fake_swift(dir.path(), "exit 1");
+        match SwiftToolchain::from_path(dir.path()) {
+            Err(SwiftError::CommandFailed(message)) => {
+                assert_eq!(message, "Failed to get Swift version");
+            }
+            other => panic!("expected CommandFailed, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn test_from_path_unparseable_output() {
+        let dir = tempfile::tempdir().unwrap();
+        write_fake_swift(dir.path(), "echo \"no digits here\"");
+        assert!(matches!(
+            SwiftToolchain::from_path(dir.path()),
+            Err(SwiftError::ParseError(_))
+        ));
+    }
+
+    #[test]
+    fn test_list_available_entries_are_well_formed() {
+        // The scan directories are host-fixed; the contract is that the call
+        // never fails and every entry points at a usr/bin/swift binary that
+        // is not flagged as Xcode.
+        for toolchain in SwiftToolchain::list_available().unwrap() {
+            assert!(
+                toolchain.path.ends_with("usr/bin/swift"),
+                "{}",
+                toolchain.path.display()
+            );
+            assert!(!toolchain.is_xcode);
+        }
+    }
 }

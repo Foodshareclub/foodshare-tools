@@ -64,3 +64,67 @@ impl Default for SwiftConfig {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn test_from_swift_version_file_maps_known_versions() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join(".swift-version");
+
+        fs::write(&file, "6.3.1\n").unwrap();
+        let config = SwiftConfig::from_swift_version_file(dir.path()).unwrap();
+        assert_eq!(config.required_version, "6.3");
+        assert!(config.auto_configure);
+        assert_eq!(config.toolchain_path, None);
+
+        fs::write(&file, "6.2\n").unwrap();
+        let config = SwiftConfig::from_swift_version_file(dir.path()).unwrap();
+        assert_eq!(config.required_version, "6.2");
+    }
+
+    #[test]
+    fn test_from_swift_version_file_passes_through_unknown() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join(".swift-version"), "5.9\n").unwrap();
+        let config = SwiftConfig::from_swift_version_file(dir.path()).unwrap();
+        assert_eq!(config.required_version, "5.9");
+    }
+
+    #[test]
+    fn test_from_swift_version_file_missing_falls_back_to_default() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = SwiftConfig::from_swift_version_file(dir.path()).unwrap();
+        assert_eq!(
+            config.required_version,
+            SwiftConfig::default().required_version
+        );
+        assert_eq!(config.required_version, crate::REQUIRED_SWIFT_VERSION);
+        assert!(config.auto_configure);
+        assert_eq!(config.toolchain_path, None);
+    }
+
+    #[test]
+    fn test_default_uses_required_swift_version() {
+        let config = SwiftConfig::default();
+        assert_eq!(config.required_version, crate::REQUIRED_SWIFT_VERSION);
+        assert_eq!(config.toolchain_path, None);
+        assert!(config.auto_configure);
+    }
+
+    #[test]
+    fn test_generate_env_exports() {
+        let config = SwiftConfig::default();
+        let exports = config.generate_env_exports(Path::new("/opt/swift-6.3"));
+        assert_eq!(
+            exports,
+            vec![
+                "export TOOLCHAINS=swift".to_string(),
+                "export PATH=\"/opt/swift-6.3/usr/bin:$PATH\"".to_string(),
+            ]
+        );
+    }
+}

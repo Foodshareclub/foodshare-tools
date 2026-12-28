@@ -209,3 +209,196 @@ impl SwiftMigrator {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+    use std::path::PathBuf;
+
+    /// The walkers skip dot-named roots, so the fixture lives one level
+    /// below the tempdir. The guard must outlive the returned path.
+    fn fixture() -> (tempfile::TempDir, PathBuf) {
+        let dir = tempfile::tempdir().unwrap();
+        let project = dir.path().join("project");
+        fs::create_dir_all(&project).unwrap();
+        (dir, project)
+    }
+
+    fn sorted(mut paths: Vec<String>) -> Vec<String> {
+        paths.sort();
+        paths
+    }
+
+    #[test]
+    fn test_migrate_package_files_rewrites_matching_manifests() {
+        let (_dir, project) = fixture();
+        fs::write(
+            project.join("Package.swift"),
+            "// swift-tools-version: 6.2\nimport PackageDescription\n",
+        )
+        .unwrap();
+        fs::create_dir_all(project.join("nested")).unwrap();
+        fs::write(
+            project.join("nested/Package.swift"),
+            "// swift-tools-version: 6.2\n",
+        )
+        .unwrap();
+
+        let migrator = SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), false);
+        let migrated = migrator.migrate_package_files(&project).unwrap();
+        assert_eq!(migrated.len(), 2);
+        for path in [
+            &project.join("Package.swift"),
+            &project.join("nested/Package.swift"),
+        ] {
+            let content = fs::read_to_string(path).unwrap();
+            assert!(content.contains("swift-tools-version: 6.3"), "{content}");
+            assert!(!content.contains("6.2"), "{content}");
+        }
+    }
+
+    #[test]
+    fn test_migrate_package_files_dry_run_leaves_files_untouched() {
+        let (_dir, project) = fixture();
+        let manifest = project.join("Package.swift");
+        fs::write(&manifest, "// swift-tools-version: 6.2\n").unwrap();
+
+        let migrator = SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), true);
+        let migrated = migrator.migrate_package_files(&project).unwrap();
+        assert_eq!(sorted(migrated), vec![manifest.display().to_string()]);
+        assert!(
+            fs::read_to_string(&manifest)
+                .unwrap()
+                .contains("swift-tools-version: 6.2")
+        );
+    }
+
+    #[test]
+    fn test_migrate_package_files_skips_excluded_and_non_matching() {
+        let (_dir, project) = fixture();
+        for excluded in [
+            ".hidden",
+            "build",
+            "SourcePackages",
+            "swift-android-contributions",
+        ] {
+            fs::create_dir_all(project.join(excluded)).unwrap();
+            fs::write(
+                project.join(excluded).join("Package.swift"),
+                "// swift-tools-version: 6.2\n",
+            )
+            .unwrap();
+        }
+        fs::create_dir_all(project.join("other")).unwrap();
+        fs::write(
+            project.join("other/Package.swift"),
+            "// swift-tools-version: 5.9\n",
+        )
+        .unwrap();
+
+        let migrator = SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), false);
+        let migrated = migrator.migrate_package_files(&project).unwrap();
+        assert!(migrated.is_empty(), "{migrated:?}");
+        assert!(
+            fs::read_to_string(project.join("build/Package.swift"))
+                .unwrap()
+                .contains("6.2")
+        );
+        assert!(
+            fs::read_to_string(project.join("other/Package.swift"))
+                .unwrap()
+                .contains("5.9")
+        );
+    }
+
+    #[test]
+    fn test_migrate_xcode_projects_rewrites_pbxproj() {
+        let (_dir, project) = fixture();
+        let app = project.join("App.xcodeproj");
+        fs::create_dir_all(&app).unwrap();
+        fs::write(app.join("project.pbxproj"), "SWIFT_VERSION = 6.2;\n").unwrap();
+        // An .xcodeproj without a pbxproj is skipped.
+        fs::create_dir_all(project.join("Empty.xcodeproj")).unwrap();
+
+        let migrator = SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), false);
+        let migrated = migrator.migrate_xcode_projects(&project).unwrap();
+        assert_eq!(sorted(migrated), vec![app.display().to_string()]);
+        let content = fs::read_to_string(app.join("project.pbxproj")).unwrap();
+        assert!(content.contains("SWIFT_VERSION = 6.3;"), "{content}");
+        assert!(!content.contains("6.2"), "{content}");
+    }
+
+    #[test]
+    fn test_migrate_documentation_updates_md_and_sh_only() {
+        let (_dir, project) = fixture();
+        fs::write(
+            project.join("README.md"),
+            "Use Swift 6.2 and swift 6.2 tooling.\n",
+        )
+        .unwrap();
+        fs::write(
+            project.join("setup.sh"),
+            "#!/bin/sh\n# swift-tools-version: 6.2\n",
+        )
+        .unwrap();
+        fs::write(project.join("notes.txt"), "Swift 6.2 mention\n").unwrap();
+
+        let dry = SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), true);
+        let reported = dry.migrate_documentation(&project).unwrap();
+        assert_eq!(
+            sorted(reported),
+            vec![
+                project.join("README.md").display().to_string(),
+                project.join("setup.sh").display().to_string()
+            ]
+        );
+        assert!(
+            fs::read_to_string(project.join("README.md"))
+                .unwrap()
+                .contains("Swift 6.2")
+        );
+
+        let apply = SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), false);
+        let migrated = apply.migrate_documentation(&project).unwrap();
+        assert_eq!(migrated.len(), 2);
+        let readme = fs::read_to_string(project.join("README.md")).unwrap();
+        assert!(
+            readme.contains("Swift 6.3") && readme.contains("swift 6.3"),
+            "{readme}"
+        );
+        assert!(!readme.contains("6.2"), "{readme}");
+        let setup = fs::read_to_string(project.join("setup.sh")).unwrap();
+        assert!(setup.contains("swift-tools-version: 6.3"), "{setup}");
+        assert!(
+            fs::read_to_string(project.join("notes.txt"))
+                .unwrap()
+                .contains("Swift 6.2")
+        );
+    }
+
+    #[test]
+    fn test_run_dry_run_then_apply() {
+        let (_dir, project) = fixture();
+        let manifest = project.join("Package.swift");
+        fs::write(&manifest, "// swift-tools-version: 6.2\n").unwrap();
+
+        SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), true)
+            .run(&project)
+            .unwrap();
+        assert!(
+            fs::read_to_string(&manifest)
+                .unwrap()
+                .contains("swift-tools-version: 6.2")
+        );
+
+        SwiftMigrator::new("6.2".to_string(), "6.3".to_string(), false)
+            .run(&project)
+            .unwrap();
+        assert!(
+            fs::read_to_string(&manifest)
+                .unwrap()
+                .contains("swift-tools-version: 6.3")
+        );
+    }
+}

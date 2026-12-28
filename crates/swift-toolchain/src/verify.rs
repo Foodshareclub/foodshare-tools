@@ -260,3 +260,176 @@ impl VerificationReport {
         serde_json::to_string_pretty(self).map_err(|e| SwiftError::Config(e.to_string()))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    /// The walkers skip dot-named roots, so the fixture lives one level
+    /// below the tempdir. The guard must outlive the returned path.
+    fn fixture() -> (tempfile::TempDir, PathBuf) {
+        let dir = tempfile::tempdir().unwrap();
+        let project = dir.path().join("project");
+        fs::create_dir_all(&project).unwrap();
+        (dir, project)
+    }
+
+    #[test]
+    fn test_check_package_swift_extracts_tools_version() {
+        let (_dir, project) = fixture();
+        let manifest = project.join("Package.swift");
+        fs::write(
+            &manifest,
+            "// swift-tools-version: 6.2\nimport PackageDescription\n",
+        )
+        .unwrap();
+
+        let info = VerificationReport::check_package_swift(&manifest, "6.2").unwrap();
+        assert_eq!(info.tools_version, "6.2");
+        assert!(info.matches_required);
+        assert_eq!(info.path, manifest);
+
+        // Matching is a prefix check on the tools version.
+        let mismatched = VerificationReport::check_package_swift(&manifest, "6.3").unwrap();
+        assert!(!mismatched.matches_required);
+
+        // A manifest without the directive reports "unknown".
+        let bare = project.join("Bare.swift");
+        fs::write(&bare, "import PackageDescription\n").unwrap();
+        let unknown = VerificationReport::check_package_swift(&bare, "6.2").unwrap();
+        assert_eq!(unknown.tools_version, "unknown");
+        assert!(!unknown.matches_required);
+    }
+
+    #[test]
+    fn test_check_xcode_project_counts_and_reads_versions() {
+        let (_dir, project) = fixture();
+        let app = project.join("App.xcodeproj");
+        fs::create_dir_all(&app).unwrap();
+        fs::write(
+            app.join("project.pbxproj"),
+            "buildSettings = {\nSWIFT_VERSION = 6.2;\n};\nOTHER = {\nSWIFT_VERSION = 6.2;\n};\n",
+        )
+        .unwrap();
+
+        let info = VerificationReport::check_xcode_project(&app, "6.2").unwrap();
+        assert_eq!(info.swift_version, "6.2");
+        assert_eq!(info.configuration_count, 2);
+        assert!(info.matches_required);
+        assert_eq!(info.path, app);
+
+        // A project without a pbxproj is an invalid-package error.
+        fs::create_dir_all(project.join("Empty.xcodeproj")).unwrap();
+        assert!(matches!(
+            VerificationReport::check_xcode_project(&project.join("Empty.xcodeproj"), "6.2"),
+            Err(SwiftError::InvalidPackageFile(_))
+        ));
+    }
+
+    #[test]
+    fn test_to_json_round_trips() {
+        let report = VerificationReport {
+            installed_version: "6.2".to_string(),
+            required_version: "6.3".to_string(),
+            active_toolchain: "/usr/bin/swift".to_string(),
+            package_files: vec![PackageSwiftInfo {
+                path: PathBuf::from("/pkg/Package.swift"),
+                tools_version: "6.2".to_string(),
+                matches_required: false,
+            }],
+            xcode_projects: vec![],
+            all_match: false,
+            issues: vec!["mismatch".to_string()],
+        };
+        let json = report.to_json().unwrap();
+        let parsed: serde_json::Value = serde_json::from_str(&json).unwrap();
+        assert_eq!(parsed["installed_version"], "6.2");
+        assert_eq!(parsed["required_version"], "6.3");
+        assert_eq!(parsed["package_files"][0]["tools_version"], "6.2");
+        assert_eq!(parsed["issues"][0], "mismatch");
+        assert_eq!(parsed["all_match"], false);
+    }
+
+    #[test]
+    fn test_print_smoke() {
+        let report = VerificationReport {
+            installed_version: "6.2".to_string(),
+            required_version: "6.2".to_string(),
+            active_toolchain: "/usr/bin/swift".to_string(),
+            package_files: vec![],
+            xcode_projects: vec![],
+            all_match: true,
+            issues: vec![],
+        };
+        report.print();
+    }
+
+    #[test]
+    fn test_generate_tracks_installed_version_and_issues() {
+        let toolchain = match SwiftToolchain::detect_active() {
+            Ok(toolchain) => toolchain,
+            // Hosts without Swift: generate must surface SwiftNotFound.
+            Err(err) => {
+                assert!(matches!(err, SwiftError::SwiftNotFound));
+                let (_dir, project) = fixture();
+                assert!(matches!(
+                    VerificationReport::generate(&project, "6.2"),
+                    Err(SwiftError::SwiftNotFound)
+                ));
+                return;
+            }
+        };
+        let installed = toolchain.version.short_version();
+
+        let (_dir, project) = fixture();
+        fs::write(
+            project.join("Package.swift"),
+            format!("// swift-tools-version: {installed}\n"),
+        )
+        .unwrap();
+        let app = project.join("App.xcodeproj");
+        fs::create_dir_all(&app).unwrap();
+        fs::write(
+            app.join("project.pbxproj"),
+            format!("SWIFT_VERSION = {installed};\n"),
+        )
+        .unwrap();
+
+        // Everything pinned to the installed version: clean report.
+        let clean = VerificationReport::generate(&project, &installed).unwrap();
+        assert_eq!(clean.installed_version, installed);
+        assert_eq!(clean.required_version, installed);
+        assert_eq!(clean.active_toolchain, toolchain.path.display().to_string());
+        assert_eq!(clean.package_files.len(), 1);
+        assert!(clean.package_files[0].matches_required);
+        assert_eq!(clean.xcode_projects.len(), 1);
+        assert!(clean.xcode_projects[0].matches_required);
+        assert!(clean.all_match);
+        assert_eq!(clean.issues.len(), 0);
+
+        // Required version nobody installed: mismatch issues, not all_match.
+        let drifted = VerificationReport::generate(&project, "9.9").unwrap();
+        assert!(!drifted.all_match);
+        // Exactly three: package mismatch, Xcode mismatch, installed mismatch.
+        assert_eq!(drifted.issues.len(), 3);
+        assert!(
+            drifted
+                .issues
+                .iter()
+                .any(|issue| issue.contains("Installed Swift version"))
+        );
+        assert!(
+            drifted
+                .issues
+                .iter()
+                .any(|issue| issue.contains("Package.swift"))
+        );
+        assert!(
+            drifted
+                .issues
+                .iter()
+                .any(|issue| issue.contains("Xcode project"))
+        );
+    }
+}
