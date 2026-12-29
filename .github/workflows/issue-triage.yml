@@ -1,0 +1,13 @@
+name: Issue AI Triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  triage:
+    uses: ./.github/workflows/reusable-issue-triage.yml
