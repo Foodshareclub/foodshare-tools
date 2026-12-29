@@ -14,13 +14,17 @@ permissions:
   pull-requests: write
   issues: read
 
+concurrency:
+  group: repo-hygiene-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   hygiene:
     name: Report Stale PRs
     runs-on: [self-hosted, Linux]
     timeout-minutes: 10
     steps:
-      - name: Audit stale PRs
+      - name: Audit stale PRs and publish step summary
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -29,5 +33,17 @@ jobs:
           set -euo pipefail
           cutoff="$(date -u -d "${STALE_DAYS} days ago" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -v-"${STALE_DAYS}"d '+%Y-%m-%dT%H:%M:%SZ')"
           echo "Stale PR cutoff (${STALE_DAYS}d): $cutoff"
-          gh pr list --repo "$REPO" --limit 100 --json number,title,updatedAt,mergeStateStatus \
-            --jq ".[] | select(.updatedAt < \"${cutoff}\") | \"#\(.number) [\(.mergeStateStatus)] \(.updatedAt) — \(.title)\""
+          rows="$(gh pr list --repo "$REPO" --limit 100 --json number,title,updatedAt,mergeStateStatus \
+            --jq ".[] | select(.updatedAt < \"${cutoff}\") | \"| #\(.number) | \(.mergeStateStatus) | \(.updatedAt) | \(.title) |\"")"
+
+          {
+            echo "### Stale PR Audit (older than ${STALE_DAYS} days)"
+            if [ -n "$rows" ]; then
+              echo "| PR | State | Updated | Title |"
+              echo "| :--- | :--- | :--- | :--- |"
+              printf '%s\n' "$rows"
+            else
+              echo "No stale PRs."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ -n "$rows" ] && printf '%s\n' "$rows" || echo "No stale PRs."
