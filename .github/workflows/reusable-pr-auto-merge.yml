@@ -21,7 +21,7 @@ on:
         description: Maximum UNKNOWN PRs to resolve via gh pr view per run
         required: false
         type: number
-        default: 30
+        default: 50
       auto_handoff:
         description: Automatically open deduplicated Hermes Kanban tasks for DIRTY/UNSTABLE PRs
         required: false
@@ -70,11 +70,11 @@ jobs:
           set -euo pipefail
           # GitHub's GraphQL list returns mergeStateStatus="UNKNOWN" for idle PRs until
           # individually viewed. Resolve UNKNOWN entries before classifying.
-          raw_prs="$(gh pr list --repo "$REPO" --limit 100 --json number,isDraft,mergeStateStatus,title)"
+          raw_prs="$(gh pr list --repo "$REPO" --limit 100 --json number,isDraft,mergeStateStatus,title,updatedAt)"
           resolved_file="$(mktemp)"
           trap 'rm -f "$resolved_file"' EXIT
           probed=0
-          printf '%s' "$raw_prs" | jq -c '.[] | select(.isDraft == false)' | while IFS= read -r row; do
+          printf '%s' "$raw_prs" | jq -c '[.[] | select(.isDraft == false)] | sort_by(.updatedAt) | reverse | .[]' | while IFS= read -r row; do
             pr="$(printf '%s' "$row" | jq -r '.number')"
             st="$(printf '%s' "$row" | jq -r '.mergeStateStatus')"
             if [ "$st" = "UNKNOWN" ] && [ "$probed" -lt "$MAX_PROBE" ]; then
@@ -209,9 +209,16 @@ jobs:
               echo "- **State:** \`${state}\`"
               echo "Rebase cleanly onto \`main\` (if DIRTY) or fix failing CI checks (if UNSTABLE), verify locally, and push."
             } > "$body_file"
+            repo_name="${REPO#*/}"
+            ws_flag=()
+            if [[ "${repo_name}" =~ ^[A-Za-z0-9._-]+$ ]] && [ -e "/Users/organic/dev/work/foodshare/${repo_name}/.git" ]; then
+              ws_flag=(--workspace "worktree:/Users/organic/dev/work/foodshare/${repo_name}")
+            fi
+            # Priority 90: below red-main triage (95), above refactor queue (75-85).
             hermes kanban --board foodshare create "$title" \
               --assignee default \
-              --priority 65 \
+              --priority 90 \
+              ${ws_flag[@]+"${ws_flag[@]}"} \
               --idempotency-key "$idem_key" \
               --body-file "$body_file" || true
             rm -f "$body_file"
