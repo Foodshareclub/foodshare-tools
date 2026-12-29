@@ -73,7 +73,9 @@ jobs:
           fi
 
           if [ -n "$ai_out" ]; then
-            comment_body="$(printf '<!-- issue-ai-triage:category=%s severity=%s model=%s -->\n### Automated Issue Triage (\`%s\`)\n- **Category:** `%s`\n- **Severity:** `%s`\n\n%s' \
+            # shellcheck disable=SC2016
+
+            comment_body="$(printf '<!-- issue-ai-triage:category=%s severity=%s model=%s -->\n### Automated Issue Triage (`%s`)\n- **Category:** `%s`\n- **Severity:** `%s`\n\n%s' \
               "$category" "$severity" "$detected_model" "$detected_model" "$category" "$severity" "$ai_out")"
             existing="$(gh api "repos/${REPO}/issues/${ISSUE_NUMBER}/comments" --jq '.[] | select(.body | contains("<!-- issue-ai-triage")) | .id' | head -n 1 || true)"
             if [ -n "$existing" ]; then

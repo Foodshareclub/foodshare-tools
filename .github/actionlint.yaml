@@ -1,0 +1,11 @@
+self-hosted-runner:
+  labels:
+    - foodshareclub
+    - foodshare-studio-build
+    - foodshare-isolated
+    - ghrunner
+    - org
+    - omarchy
+    - backend-runner
+    - frontend-runner
+    - pool-backend
