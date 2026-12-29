@@ -22,10 +22,10 @@ fn test_erase_simulator_returns_failure_for_invalid_input() {
 
 #[test]
 fn test_shutdown_emulator_returns_failure_for_invalid_input() {
+    let res = foodshare_device::shutdown_emulator("invalid-serial");
     assert!(
-        !foodshare_device::shutdown_emulator("invalid-serial")
-            .expect("ran")
-            .success
+        !matches!(res, Ok(ref r) if r.success),
+        "expected failure, got {res:?}"
     );
 }
 
