@@ -74,9 +74,16 @@ jobs:
             echo "Inspect the PR logs or conflict state, fix or rebase cleanly, verify checks, and push to the PR branch."
           } > "$body_file"
 
+          repo_name="${REPO#*/}"
+          ws_flag=()
+          if [[ "${repo_name}" =~ ^[A-Za-z0-9._-]+$ ]] && [ -e "/Users/organic/dev/work/foodshare/${repo_name}/.git" ]; then
+            ws_flag=(--workspace "worktree:/Users/organic/dev/work/foodshare/${repo_name}")
+          fi
+          # Priority 90: below red-main triage (95), above refactor queue (75-85).
           card_id="$(hermes kanban --board foodshare create "$title" \
             --assignee default \
-            --priority 70 \
+            --priority 90 \
+            ${ws_flag[@]+"${ws_flag[@]}"} \
             --idempotency-key "$idem_key" \
             --body-file "$body_file" \
             --json 2>/dev/null | jq -r '.id // empty' 2>/dev/null || true)"
@@ -84,7 +91,8 @@ jobs:
           if [ -z "$card_id" ]; then
             hermes kanban --board foodshare create "$title" \
               --assignee default \
-              --priority 70 \
+              --priority 90 \
+              ${ws_flag[@]+"${ws_flag[@]}"} \
               --idempotency-key "$idem_key" \
               --body-file "$body_file" || true
             card_id="(submitted)"

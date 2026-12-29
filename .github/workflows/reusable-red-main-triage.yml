@@ -108,9 +108,15 @@ jobs:
               echo "### Root-Cause Diagnosis"
               printf '%s\n' "$diagnosis"
             } > "$body_file"
+            repo_name="${REPO#*/}"
+            ws_flag=()
+            if [[ "${repo_name}" =~ ^[A-Za-z0-9._-]+$ ]] && [ -e "/Users/organic/dev/work/foodshare/${repo_name}/.git" ]; then
+              ws_flag=(--workspace "worktree:/Users/organic/dev/work/foodshare/${repo_name}")
+            fi
             hermes kanban --board foodshare create "$title" \
               --assignee default \
               --priority 95 \
+              ${ws_flag[@]+"${ws_flag[@]}"} \
               --idempotency-key "$idem_key" \
               --body-file "$body_file" || true
           fi
