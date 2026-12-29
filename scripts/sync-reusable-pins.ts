@@ -92,6 +92,9 @@ for (const repo of TARGET_REPOS) {
   }
   // Use gh as git credential helper so fresh runners with GH_TOKEN can push
   // (actions/checkout sets persist-credentials: false).
+  // Fetch the existing remote branch ref (if any) so --force-with-lease works
+  // accurately on a shallow --depth 1 --branch main clone.
+  run(["git", "-C", tmp, "-c", "credential.helper=!gh auth git-credential", "fetch", "--depth", "1", "origin", branch]);
   const push = run([
     "git",
     "-C",
@@ -102,7 +105,7 @@ for (const repo of TARGET_REPOS) {
     "-u",
     "origin",
     branch,
-    "--force",
+    "--force-with-lease",
   ]);
   if (!push.ok) {
     console.error(`::error::Push failed for ${ORG}/${repo} (${branch}): ${push.err || push.out}`);
