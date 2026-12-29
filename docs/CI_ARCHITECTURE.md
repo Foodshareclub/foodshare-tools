@@ -1,31 +1,33 @@
 # FoodShare Org CI/CD Architecture
 
-Single source of truth for reusable GitHub Actions workflows and model-agnostic AI automation across `Foodshareclub`.
+Single source of truth for reusable GitHub Actions workflows, model-agnostic AI automation, and org runner isolation across `Foodshareclub`.
 
 ## Reusable Workflows (`.github/workflows/reusable-*.yml`)
 
-| Workflow | Purpose | Runner Policy |
-| :--- | :--- | :--- |
-| `reusable-pr-auto-review.yml` | Tier classification + model-agnostic AI review with 128-bit nonce-delimited `<untrusted_data>` fence & `VERDICT:` marker | `[self-hosted, macOS, ARM64, foodshare-studio-build]` |
-| `reusable-pr-auto-merge.yml` | Squash-merges `CLEAN` Tier 1/2 PRs (honoring AI `REQUEST_CHANGES`), updates `BEHIND` branches (capped), and hands off `DIRTY`/`UNSTABLE` PRs to Hermes | `[self-hosted, foodshareclub]` + chained `handoff-stuck` on `foodshare-studio-build` |
-| `reusable-pr-autofix-handoff.yml` | Creates deduplicated Hermes Kanban auto-fix tasks (`--idempotency-key`) on PR CI failures | `[self-hosted, macOS, ARM64, foodshare-studio-build]` |
-| `reusable-kanban-closeout.yml` | Closes linked `(t_xxxxxxxx)` cards in PR title or body (caller-gated so non-card merges never queue) | `[self-hosted, macOS, ARM64, foodshare-studio-build]` |
-| `reusable-red-main-triage.yml` | Diagnoses failed `main` runs from failed logs (`CODE_REGRESSION` vs `INFRA_FLAKE`) and opens P95 deduplicated Hermes tasks | `[self-hosted, macOS, ARM64, foodshare-studio-build]` |
-| `reusable-issue-triage.yml` | Classifies newly opened issues (`category`/`severity`) and escalates actionable bugs to Hermes Kanban | `[self-hosted, macOS, ARM64, foodshare-studio-build]` |
-| `reusable-repo-hygiene.yml` | Reports stale PRs & stale open issues (least-privilege `contents: read`) | `[self-hosted, foodshareclub]` |
-| `storage-hygiene.yml` | Bounds artifact retention and cache keys across repos | `ubuntu-24.04` |
+| Workflow | Purpose | Private Repos | Public Repos |
+| :--- | :--- | :--- | :--- |
+| `reusable-pr-auto-review.yml` | Tier classification + model-agnostic AI review with 128-bit nonce `<untrusted_data>` fence, `VERDICT:` marker, and optional Groq/Z.AI fallback | `foodshare-studio-build` (`use_studio_runner: true`) | `ubuntu-latest` (`use_studio_runner: false`, optional Groq/Z.AI secrets) |
+| `reusable-pr-auto-merge.yml` | Resolves lazy `UNKNOWN` `mergeStateStatus` via `gh pr view`, squash-merges `CLEAN` Tier 1/2 PRs (honoring AI `REQUEST_CHANGES`), updates `BEHIND` branches (capped), and chains `handoff-stuck` for `DIRTY`/`UNSTABLE` | `[self-hosted, foodshareclub]` + `handoff-stuck` on `foodshare-studio-build` | `ubuntu-latest` (`use_hosted: true`, `auto_handoff: false`) |
+| `reusable-pr-autofix-handoff.yml` | Creates deduplicated Hermes Kanban auto-fix tasks (`--idempotency-key`) on PR CI failures | `foodshare-studio-build` | `ubuntu-latest` (skips cleanly if no `hermes` CLI) |
+| `reusable-kanban-closeout.yml` | Closes linked `(t_xxxxxxxx)` cards in PR title or body (caller-gated so non-card merges never queue) | `foodshare-studio-build` | `ubuntu-latest` |
+| `reusable-red-main-triage.yml` | Diagnoses failed `main` logs (`CODE_REGRESSION` vs `INFRA_FLAKE`) and opens P95 deduplicated Hermes tasks | `foodshare-studio-build` | `ubuntu-latest` |
+| `reusable-issue-triage.yml` | Classifies newly opened issues (`category`/`severity`) and escalates actionable bugs to Hermes Kanban | `foodshare-studio-build` | `ubuntu-latest` |
+| `reusable-repo-hygiene.yml` | Reports stale PRs & stale open issues (least-privilege `contents: read`) | `[self-hosted, foodshareclub]` | `ubuntu-latest` (`use_hosted: true`) |
+| `storage-hygiene.yml` | Bounds artifact retention and cache keys across repos | `ubuntu-24.04` | `ubuntu-24.04` |
+| `sync-reusable-pins.yml` | Audits (or opens PRs for) drifted caller pins via `scripts/sync-reusable-pins.ts` | `ubuntu-latest` | `ubuntu-latest` |
 
 ## Model-Agnostic AI Contract
 
-Both `.github/actions/ai-review/review.sh` and the reusable workflows:
-1. Auto-discover the active resident model via `GET ${base_url}/models` (`.data[0].id`) — works unchanged for Qwen 4, Muse, or any future OpenAI-compatible server on Mac Studio.
-2. Read `context_length` / `max_model_len` and `reasoning.efforts` dynamically (passing `reasoning_effort: "low"` when supported, `120s` default timeout to absorb inference queue wait).
-3. Wrap all untrusted diffs, logs, and issue bodies in a 128-bit CSPRNG nonce-delimited JSON-encoded `<untrusted_data>` boundary (`t_b5273e27`).
-4. Fall back cleanly: `local /v1` → `GROQ_API_KEY` → `ZAI_API_KEY` (where configured) → tier-only / `inconclusive` (never crashes CI when offline).
+Provider priority (identical in `actions/ai-review/review.sh` and `reusable-pr-auto-review.yml`):
+1. **Local OpenAI-compatible `/v1`** — auto-discovers active model via `GET ${base_url}/models` (`.data[0].id`), proven live across both **`Qwen4-35B-A3B-Q8_0`** and **`Muse-Glimmer-1.5-30B-Q8_0`** (`local/glimmer`) with zero workflow edits. Reads `context_length` and `reasoning.efforts` (`reasoning_effort: "low"` when supported, `120s` timeout to absorb inference queue wait).
+2. **Groq** (`GROQ_API_KEY`, optional fallback for public hosted repos or Mac Studio restarts).
+3. **Z.AI** (`ZAI_API_KEY`, optional secondary fallback).
+4. **Graceful tier-only / `inconclusive`** (never breaks CI when offline).
 
-## Runner Policy
+Security: all untrusted PR diffs, failed CI logs, and issue bodies ride inside a **128-bit CSPRNG nonce-delimited JSON-encoded `<untrusted_data>` boundary** (`t_b5273e27`).
 
-- **Loopback AI + local `hermes` CLI:** `[self-hosted, macOS, ARM64, foodshare-studio-build]` (`mac-studio-ultra`, ARM64 / 30 cores / 96 GB). Always caller-gated so idle merges/drafts never consume slots.
-- **General API, merge, hygiene:** `[self-hosted, foodshareclub]` — runs on whichever org runner is free first.
-- **iOS release / isolated signing:** `[self-hosted, macOS, foodshare-isolated]`.
-- **Out-of-band queue breakers & alerts** (`cancel-superseded.yml`, `red-main-alert.yml`, `watchdog-deploy.yml`) and **public zero-cost cron** (`storage-cleanup-central.yml`): stay on `ubuntu-latest` intentionally so they never deadlock behind a saturated self-hosted queue.
+## Runner Group Security Matrix
+
+- **Group `13` (`foodshare-macos` → `foodshare-studio-1` 30-core/96 GB + `foodshare-macos-1`):** `visibility=selected`, **`allows_public_repositories: false`**. Grants access strictly to **private** repos: `foodshare-app`, `foodshare-backend`, `foodshare-analytics`. External public fork PRs can never execute on `mac-studio-ultra`.
+- **Public repos (`foodshare-tools`, `supamigrate`):** Pass `use_studio_runner: false` / `use_hosted: true` to run on free, instant `ubuntu-latest` (zero 13h queue deadlocks, zero pwn-request risk).
+- **Out-of-band guards & central cleanup** (`cancel-superseded.yml`, `red-main-alert.yml`, `watchdog-deploy.yml`, `storage-cleanup-central.yml`): stay on `ubuntu-latest` intentionally so they never deadlock behind a saturated self-hosted pool.

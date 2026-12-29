@@ -1,3 +1,5 @@
+//! Contract tests for `foodshare-device`.
+
 use foodshare_device::{DeviceState, Emulator, Simulator};
 
 #[test]
