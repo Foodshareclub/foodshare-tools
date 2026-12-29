@@ -7,6 +7,16 @@ on:
         description: Regex of protected Tier 3 file paths skipped by auto-merge
         required: true
         type: string
+      require_ai_approval:
+        description: Hold CLEAN Tier 1/2 PRs when the latest AI review marker is REQUEST_CHANGES
+        required: false
+        type: boolean
+        default: true
+      max_branch_updates:
+        description: Maximum BEHIND PR branches to auto-update per run
+        required: false
+        type: number
+        default: 5
 
 permissions:
   contents: write
@@ -18,35 +28,34 @@ concurrency:
 
 jobs:
   auto-merge:
-    name: Squash-Merge Clean Tier 1/2 PRs
+    name: Squash-Merge Clean PRs & Refresh Behind Branches
     runs-on: [self-hosted, foodshareclub]
     timeout-minutes: 10
     steps:
-      - name: Merge CLEAN non-Tier-3 PRs and flag ready Tier 3 PRs
+      - name: Merge CLEAN Tier 1/2 PRs, update BEHIND branches, and report stuck PRs
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TIER3_REGEX: ${{ inputs.tier3_regex }}
+          REQUIRE_AI_APPROVAL: ${{ inputs.require_ai_approval }}
+          MAX_BRANCH_UPDATES: ${{ inputs.max_branch_updates }}
         run: |
           set -euo pipefail
-          prs="$(gh pr list --repo "$REPO" --limit 50 --json number,isDraft,mergeStateStatus --jq '.[] | select(.isDraft == false and .mergeStateStatus == "CLEAN") | .number')"
-          merged=0
-          held=0
-          if [ -z "$prs" ]; then
-            echo "No CLEAN PRs to merge."
-            {
-              echo "### PR Auto-Merge Summary"
-              echo "- Merged: 0"
-              echo "- Held (Tier 3): 0"
-            } >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
+          all_prs="$(gh pr list --repo "$REPO" --limit 100 --json number,isDraft,mergeStateStatus,title)"
+          clean_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and .mergeStateStatus == "CLEAN") | .number')"
+          behind_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and .mergeStateStatus == "BEHIND") | .number')"
+          dirty_rows="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and (.mergeStateStatus == "DIRTY" or .mergeStateStatus == "UNSTABLE")) | "| #\(.number) | \(.mergeStateStatus) | \(.title) |"')"
 
-          for pr in $prs; do
+          merged=0
+          held_tier3=0
+          held_ai=0
+          updated=0
+
+          for pr in $clean_prs; do
             files="$(gh pr view "$pr" --repo "$REPO" --json files --jq '.files[].path')"
             if printf '%s\n' "$files" | grep -qE "$TIER3_REGEX"; then
               echo "Holding CLEAN Tier 3 PR #${pr} for human review."
-              held=$((held + 1))
+              held_tier3=$((held_tier3 + 1))
               body="<!-- pr-tier3-ready -->
           ### Ready for 1-Click Human Review
           This PR is **CLEAN** (CI green, no conflicts) but touches protected Tier 3 paths, so auto-merge held it for human approval."
@@ -58,6 +67,17 @@ jobs:
               fi
               continue
             fi
+
+            if [ "$REQUIRE_AI_APPROVAL" = "true" ]; then
+              verdict="$(gh api "repos/${REPO}/issues/${pr}/comments" --jq '[.[] | select(.body | contains("<!-- pr-auto-review")) | .body] | last // empty' 2>/dev/null \
+                | grep -oE 'verdict=[A-Z0-9_]+' | head -n 1 | cut -d= -f2 || true)"
+              if [ "$verdict" = "REQUEST_CHANGES" ]; then
+                echo "Holding CLEAN PR #${pr}: AI review verdict is REQUEST_CHANGES."
+                held_ai=$((held_ai + 1))
+                continue
+              fi
+            fi
+
             echo "Auto-merging Tier 1/2 PR #${pr}..."
             if gh pr merge "$pr" --repo "$REPO" --squash --delete-branch; then
               merged=$((merged + 1))
@@ -66,8 +86,29 @@ jobs:
             fi
           done
 
+          for pr in $behind_prs; do
+            if [ "$updated" -ge "$MAX_BRANCH_UPDATES" ]; then
+              break
+            fi
+            echo "Updating BEHIND PR branch #${pr}..."
+            if gh pr update-branch "$pr" --repo "$REPO" 2>/dev/null; then
+              updated=$((updated + 1))
+            else
+              echo "Could not update branch for #${pr}"
+            fi
+          done
+
           {
             echo "### PR Auto-Merge Summary"
             echo "- Merged (Tier 1/2): ${merged}"
-            echo "- Held for human review (Tier 3): ${held}"
+            echo "- Updated (BEHIND): ${updated} (cap: ${MAX_BRANCH_UPDATES})"
+            echo "- Held for human review (Tier 3): ${held_tier3}"
+            echo "- Held (AI REQUEST_CHANGES): ${held_ai}"
+            if [ -n "$dirty_rows" ]; then
+              echo ""
+              echo "#### Conflicting / Failing PRs (candidates for Hermes auto-fix)"
+              echo "| PR | State | Title |"
+              echo "| :--- | :--- | :--- |"
+              printf '%s\n' "$dirty_rows"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"

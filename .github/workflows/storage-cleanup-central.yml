@@ -33,7 +33,7 @@ jobs:
             echo "::error::ORG_ACTIONS_TOKEN is not configured or empty"
             exit 1
           fi
-          repos="foodshare-web foodshare-backend foodshare-tools foodshare-app supamigrate"
+          repos="foodshare-web foodshare-backend foodshare-tools foodshare-app supamigrate foodshare-analytics"
           failed=0
           for repo in $repos; do
             full="Foodshareclub/$repo"

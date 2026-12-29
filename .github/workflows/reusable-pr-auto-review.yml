@@ -17,6 +17,11 @@ on:
         required: false
         type: string
         default: ""
+      ai_timeout_seconds:
+        description: Curl timeout in seconds for the AI review call (covers inference queue wait)
+        required: false
+        type: number
+        default: 120
 
 permissions:
   contents: read
@@ -29,6 +34,7 @@ concurrency:
 jobs:
   classify-and-review:
     name: Classify Tier & Model-Agnostic AI Review
+    if: github.event.pull_request.draft == false
     runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
     timeout-minutes: 10
     steps:
@@ -40,6 +46,7 @@ jobs:
           TIER3_REGEX: ${{ inputs.tier3_regex }}
           AI_REVIEW_URL_RAW: ${{ inputs.ai_review_url || 'http://127.0.0.1:8081/v1/chat/completions' }}
           AI_MODEL_OVERRIDE: ${{ inputs.ai_model || '' }}
+          AI_TIMEOUT_SECONDS: ${{ inputs.ai_timeout_seconds || 120 }}
         run: |
           set -euo pipefail
           files="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json files --jq '.files[].path')"
@@ -48,10 +55,16 @@ jobs:
 
           if [ -n "$tier3_hits" ]; then
             tier="Tier 3 (Human Review Required)"
-            verdict="HOLD — touches protected paths"
+            verdict_text="HOLD — touches protected paths"
+            machine_verdict="HOLD_TIER3"
+            label_add="tier-3"
+            label_rm="ai-approved,ai-needs-changes"
           else
             tier="Tier 1 (Auto-Merge Eligible when CI is green)"
-            verdict="APPROVE (pending green CI)"
+            verdict_text="APPROVE (pending green CI)"
+            machine_verdict="APPROVE"
+            label_add="ai-approved"
+            label_rm="tier-3,ai-needs-changes"
           fi
 
           base_url="${AI_REVIEW_URL_RAW%/chat/completions}"
@@ -59,25 +72,76 @@ jobs:
           chat_url="${base_url}/chat/completions"
 
           detected_model="$AI_MODEL_OVERRIDE"
+          context_len="0"
+          has_low_effort="false"
           ai_note=""
+          ai_verdict=""
+
           if command -v jq >/dev/null 2>&1; then
-            if [ -z "$detected_model" ]; then
-              detected_model="$(curl -sf --max-time 5 "${base_url}/models" | jq -r '.data[0].id // empty' 2>/dev/null || true)"
+            models_json="$(curl -sf --max-time 5 "${base_url}/models" 2>/dev/null || true)"
+            if [ -z "$detected_model" ] && [ -n "$models_json" ]; then
+              detected_model="$(printf '%s' "$models_json" | jq -r '.data[0].id // empty' 2>/dev/null || true)"
             fi
+            if [ -n "$models_json" ] && [ -n "$detected_model" ]; then
+              meta="$(printf '%s' "$models_json" | jq -r --arg m "$detected_model" '(.data[] | select(.id == $m)) // .data[0] // {}' 2>/dev/null || echo '{}')"
+              context_len="$(printf '%s' "$meta" | jq -r '.context_length // .max_model_len // 0' 2>/dev/null || echo 0)"
+              has_low_effort="$(printf '%s' "$meta" | jq -r '((.reasoning.efforts // []) | index("low")) != null' 2>/dev/null || echo false)"
+            fi
+
             if [ -n "$detected_model" ]; then
-              diff_snippet="$(gh pr diff "$PR_NUMBER" --repo "$REPO" 2>/dev/null | head -c 8000 || true)"
+              diff_cap=8000
+              if [ "${context_len:-0}" -ge 65536 ] 2>/dev/null; then
+                diff_cap=24000
+              fi
+
+              # Filter lockfiles, snapshots, and generated catalog blobs before slicing.
+              diff_snippet="$(gh pr diff "$PR_NUMBER" --repo "$REPO" 2>/dev/null \
+                | awk '
+                    /^diff --git / {
+                      skip = ($0 ~ /(\.lock|catalog\.json|\.snap|\.png|\.jpg|\.svg|\.webp)($| )/)
+                    }
+                    !skip { print }
+                  ' \
+                | head -c "$diff_cap" || true)"
+
               if [ -n "$diff_snippet" ]; then
-                payload="$(jq -n --arg m "$detected_model" --arg d "$diff_snippet" '{model:$m,messages:[{role:"system",content:"You are a concise senior code reviewer. Return at most 5 bullet points covering real bugs, security risks, missing tests, or APPROVE. Cite filenames/lines when relevant."},{role:"user",content:$d}],max_tokens:450,temperature:0.1}')"
-                ai_note="$(curl -sf --max-time 60 -H 'Content-Type: application/json' -d "$payload" "$chat_url" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)"
+                sys_prompt="You are a concise senior code reviewer. Return at most 5 bullet points covering real bugs, security risks, or missing tests (cite filenames/lines). End with a final line containing exactly either 'VERDICT: APPROVE' or 'VERDICT: REQUEST_CHANGES'."
+                if [ "$has_low_effort" = "true" ]; then
+                  payload="$(jq -n --arg m "$detected_model" --arg s "$sys_prompt" --arg d "$diff_snippet" \
+                    '{model:$m,reasoning_effort:"low",messages:[{role:"system",content:$s},{role:"user",content:$d}],max_tokens:1500,temperature:0.1}')"
+                else
+                  payload="$(jq -n --arg m "$detected_model" --arg s "$sys_prompt" --arg d "$diff_snippet" \
+                    '{model:$m,messages:[{role:"system",content:$s},{role:"user",content:$d}],max_tokens:1500,temperature:0.1}')"
+                fi
+
+                resp="$(curl -sf --max-time "$AI_TIMEOUT_SECONDS" -H 'Content-Type: application/json' -d "$payload" "$chat_url" 2>/dev/null || true)"
+                if [ -n "$resp" ]; then
+                  ai_note="$(printf '%s' "$resp" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)"
+                  if [ -z "$ai_note" ]; then
+                    ai_note="$(printf '%s' "$resp" | jq -r '.choices[0].message.reasoning_content // empty' 2>/dev/null | head -c 1000 || true)"
+                  fi
+                  parsed="$(printf '%s\n' "$ai_note" | grep -iE 'VERDICT:[[:space:]]*(APPROVE|REQUEST_CHANGES)' | tail -n 1 | grep -ioE '(APPROVE|REQUEST_CHANGES)' | tr '[:lower:]' '[:upper:]' || true)"
+                  if [ -n "$parsed" ]; then
+                    ai_verdict="$parsed"
+                  fi
+                fi
               fi
             fi
           fi
 
+          if [ "$machine_verdict" != "HOLD_TIER3" ] && [ "$ai_verdict" = "REQUEST_CHANGES" ]; then
+            machine_verdict="REQUEST_CHANGES"
+            verdict_text="REQUEST_CHANGES (AI review flagged blocking issue)"
+            label_add="ai-needs-changes"
+            label_rm="ai-approved,tier-3"
+          fi
+
+          marker="<!-- pr-auto-review:verdict=${machine_verdict} model=${detected_model:-none} -->"
           body="$(cat <<BODY
-          <!-- pr-auto-review -->
+          ${marker}
           ### Automated PR Triage
           - **Classification:** ${tier}
-          - **Verdict:** ${verdict}
+          - **Verdict:** ${verdict_text}
           - **Files changed:** ${file_count}
           BODY
           )"
@@ -93,11 +157,26 @@ jobs:
 
           #### AI Reasoning Review (\`${detected_model}\`)
           ${ai_note}"
+          elif [ -n "$detected_model" ]; then
+            body="${body}
+
+          #### AI Reasoning Review (\`${detected_model}\`)
+          _Skipped or timed out after ${AI_TIMEOUT_SECONDS}s; fell back to tier-only triage._"
           fi
 
-          existing="$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq '.[] | select(.body | contains("<!-- pr-auto-review -->")) | .id' | head -n 1 || true)"
+          existing="$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq '.[] | select(.body | contains("<!-- pr-auto-review")) | .id' | head -n 1 || true)"
           if [ -n "$existing" ]; then
             gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -f body="$body" >/dev/null
           else
             gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$body"
           fi
+
+          # Best-effort label sync (succeeds when caller grants issues:write / labels exist).
+          gh pr edit "$PR_NUMBER" --repo "$REPO" --add-label "$label_add" --remove-label "$label_rm" >/dev/null 2>&1 || true
+
+          {
+            echo "### PR Auto-Review Summary"
+            echo "- **PR:** #${PR_NUMBER}"
+            echo "- **Verdict:** \`${machine_verdict}\`"
+            echo "- **Model:** \`${detected_model:-none}\` (low_effort=${has_low_effort}, ctx=${context_len})"
+          } >> "$GITHUB_STEP_SUMMARY"
