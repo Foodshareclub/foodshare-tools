@@ -28,6 +28,7 @@ const shortSha = targetSha.slice(0, 7);
 console.log(`Target foodshare-tools SHA: ${targetSha}`);
 
 let driftedRepos = 0;
+let failures = 0;
 for (const repo of TARGET_REPOS) {
   const listRes = run([
     "gh",
@@ -75,7 +76,7 @@ for (const repo of TARGET_REPOS) {
   run(["git", "-C", tmp, "config", "user.name", "foodshare-agent"]);
   run(["git", "-C", tmp, "config", "user.email", "agent@foodshare.club"]);
   run(["git", "-C", tmp, "add", ".github/workflows/"]);
-  run([
+  const commit = run([
     "git",
     "-C",
     tmp,
@@ -83,25 +84,50 @@ for (const repo of TARGET_REPOS) {
     "-m",
     `chore(ci): sync foodshare-tools workflow pins to ${shortSha}\n\nCo-Authored-By: foodshare-agent <agent@foodshare.club>`,
   ]);
-  if (run(["git", "-C", tmp, "push", "-u", "origin", branch, "--force-with-lease"]).ok) {
-    const pr = run([
-      "gh",
-      "pr",
-      "create",
-      "--repo",
-      `${ORG}/${repo}`,
-      "--head",
-      branch,
-      "--base",
-      "main",
-      "--title",
-      `chore(ci): sync foodshare-tools workflow pins to ${shortSha}`,
-      "--body",
-      `Automated pin sync from \`foodshare-tools/scripts/sync-reusable-pins.ts\` to \`${targetSha}\`.`,
-    ]);
-    console.log(pr.ok ? `  PR opened: ${pr.out}` : `  PR skipped/exists: ${pr.err}`);
+  if (!commit.ok) {
+    console.error(`::error::Commit failed for ${ORG}/${repo}: ${commit.err || commit.out}`);
+    failures += 1;
+    run(["rm", "-rf", tmp]);
+    continue;
   }
+  // Use gh as git credential helper so fresh runners with GH_TOKEN can push
+  // (actions/checkout sets persist-credentials: false).
+  const push = run([
+    "git",
+    "-C",
+    tmp,
+    "-c",
+    "credential.helper=!gh auth git-credential",
+    "push",
+    "-u",
+    "origin",
+    branch,
+    "--force",
+  ]);
+  if (!push.ok) {
+    console.error(`::error::Push failed for ${ORG}/${repo} (${branch}): ${push.err || push.out}`);
+    failures += 1;
+    run(["rm", "-rf", tmp]);
+    continue;
+  }
+  const pr = run([
+    "gh",
+    "pr",
+    "create",
+    "--repo",
+    `${ORG}/${repo}`,
+    "--head",
+    branch,
+    "--base",
+    "main",
+    "--title",
+    `chore(ci): sync foodshare-tools workflow pins to ${shortSha}`,
+    "--body",
+    `Automated pin sync from \`foodshare-tools/scripts/sync-reusable-pins.ts\` to \`${targetSha}\`.`,
+  ]);
+  console.log(pr.ok ? `  PR opened: ${pr.out}` : `  PR skipped/exists: ${pr.err}`);
   run(["rm", "-rf", tmp]);
 }
 
 console.log(`Drifted repos: ${driftedRepos}`);
+if (failures > 0) process.exit(1);
