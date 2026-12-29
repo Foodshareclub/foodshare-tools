@@ -1,11 +1,12 @@
 name: "AI Review"
 description: >-
-  AI-powered code review / test-gap analysis using Groq (primary) with Z.AI
-  fallback. Zero runtime deps beyond curl+jq. Writes findings to the job step
-  summary and optionally comments on PRs.
+  Model-agnostic AI code review, test-gap analysis, and PR triage. Tries local
+  OpenAI-compatible /v1 (auto-discovers active model via /v1/models — Qwen, Muse,
+  etc.) first, then falls back to Groq and Z.AI. Zero runtime deps beyond
+  curl+jq. Protects diffs inside a nonce-delimited untrusted-data channel.
 inputs:
   mode:
-    description: "review | test-gap"
+    description: "review | test-gap | pr-triage"
     required: false
     default: "review"
   since:
@@ -16,6 +17,22 @@ inputs:
     description: "Truncate collected diff/context to this many bytes"
     required: false
     default: "60000"
+  try-local:
+    description: "Probe local OpenAI-compatible /v1 endpoint before cloud fallbacks"
+    required: false
+    default: "true"
+  local-base-url:
+    description: "Local OpenAI-compatible /v1 base URL"
+    required: false
+    default: "http://127.0.0.1:8081/v1"
+  local-model:
+    description: "Optional local model override (empty = auto-discover from /v1/models)"
+    required: false
+    default: ""
+  local-timeout-seconds:
+    description: "Timeout in seconds for local inference (covers queue wait)"
+    required: false
+    default: "120"
   groq-model:
     description: "Groq model id"
     required: false
@@ -36,17 +53,21 @@ runs:
   using: "composite"
   steps:
     # NOTE: the `secrets` context is unavailable inside composite action
-    # steps. Callers MUST export GROQ_API_KEY / ZAI_API_KEY as job-level
-    # env (job env propagates into this script's process environment).
+    # steps. Callers using cloud fallbacks export GROQ_API_KEY / ZAI_API_KEY as
+    # job-level env. Local /v1 requires no API key.
     - name: Run AI review
       env:
         INPUT_MODE: ${{ inputs.mode }}
         INPUT_SINCE: ${{ inputs.since }}
         INPUT_MAX_DIFF_BYTES: ${{ inputs['max-diff-bytes'] }}
+        TRY_LOCAL: ${{ inputs['try-local'] }}
+        LOCAL_BASE_URL: ${{ inputs['local-base-url'] }}
+        LOCAL_MODEL: ${{ inputs['local-model'] }}
+        LOCAL_TIMEOUT_SECONDS: ${{ inputs['local-timeout-seconds'] }}
         GROQ_MODEL: ${{ inputs.groq-model }}
         ZAI_MODEL: ${{ inputs.zai-model }}
-        PR_NUMBER: ${{ inputs.pr-number }}
-        FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+        PR_NUMBER: ${{ inputs['pr-number'] }}
+        FAIL_ON_ERROR: ${{ inputs['fail-on-error'] }}
         GH_TOKEN: ${{ github.token }}
         REPO: ${{ github.repository }}
       shell: bash

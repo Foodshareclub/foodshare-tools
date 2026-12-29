@@ -17,6 +17,16 @@ on:
         required: false
         type: number
         default: 5
+      auto_handoff:
+        description: Automatically open deduplicated Hermes Kanban tasks for DIRTY/UNSTABLE PRs
+        required: false
+        type: boolean
+        default: true
+      max_handoffs:
+        description: Maximum DIRTY/UNSTABLE PRs handed off to Hermes per run
+        required: false
+        type: number
+        default: 3
 
 permissions:
   contents: write
@@ -31,20 +41,33 @@ jobs:
     name: Squash-Merge Clean PRs & Refresh Behind Branches
     runs-on: [self-hosted, foodshareclub]
     timeout-minutes: 10
+    outputs:
+      handoff_prs: ${{ steps.merge.outputs.handoff_prs }}
+      has_handoff: ${{ steps.merge.outputs.has_handoff }}
     steps:
-      - name: Merge CLEAN Tier 1/2 PRs, update BEHIND branches, and report stuck PRs
+      - id: merge
+        name: Merge CLEAN Tier 1/2 PRs, update BEHIND branches, and collect stuck PRs
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TIER3_REGEX: ${{ inputs.tier3_regex }}
           REQUIRE_AI_APPROVAL: ${{ inputs.require_ai_approval }}
           MAX_BRANCH_UPDATES: ${{ inputs.max_branch_updates }}
+          AUTO_HANDOFF: ${{ inputs.auto_handoff }}
+          MAX_HANDOFFS: ${{ inputs.max_handoffs }}
         run: |
           set -euo pipefail
           all_prs="$(gh pr list --repo "$REPO" --limit 100 --json number,isDraft,mergeStateStatus,title)"
           clean_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and .mergeStateStatus == "CLEAN") | .number')"
           behind_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and .mergeStateStatus == "BEHIND") | .number')"
           dirty_rows="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and (.mergeStateStatus == "DIRTY" or .mergeStateStatus == "UNSTABLE")) | "| #\(.number) | \(.mergeStateStatus) | \(.title) |"')"
+          handoff_json="$(printf '%s' "$all_prs" | jq -c --argjson cap "$MAX_HANDOFFS" '[.[] | select(.isDraft == false and (.mergeStateStatus == "DIRTY" or .mergeStateStatus == "UNSTABLE")) | {number: (.number | tostring), state: .mergeStateStatus}] | .[:$cap]')"
+          has_handoff="false"
+          if [ "$AUTO_HANDOFF" = "true" ] && [ "$handoff_json" != "[]" ]; then
+            has_handoff="true"
+          fi
+          echo "handoff_prs=${handoff_json}" >> "$GITHUB_OUTPUT"
+          echo "has_handoff=${has_handoff}" >> "$GITHUB_OUTPUT"
 
           merged=0
           held_tier3=0
@@ -104,11 +127,51 @@ jobs:
             echo "- Updated (BEHIND): ${updated} (cap: ${MAX_BRANCH_UPDATES})"
             echo "- Held for human review (Tier 3): ${held_tier3}"
             echo "- Held (AI REQUEST_CHANGES): ${held_ai}"
+            echo "- Queued for Hermes auto-fix handoff: ${has_handoff} (\`${handoff_json}\`)"
             if [ -n "$dirty_rows" ]; then
               echo ""
-              echo "#### Conflicting / Failing PRs (candidates for Hermes auto-fix)"
+              echo "#### Conflicting / Failing PRs"
               echo "| PR | State | Title |"
               echo "| :--- | :--- | :--- |"
               printf '%s\n' "$dirty_rows"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  handoff-stuck:
+    name: Hand Off Stuck PRs to Hermes Kanban
+    needs: auto-merge
+    if: needs.auto-merge.outputs.has_handoff == 'true'
+    runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
+    timeout-minutes: 5
+    steps:
+      - name: Create deduplicated Hermes Kanban tasks for DIRTY/UNSTABLE PRs
+        env:
+          REPO: ${{ github.repository }}
+          HANDOFF_JSON: ${{ needs.auto-merge.outputs.handoff_prs }}
+        run: |
+          set -euo pipefail
+          if ! command -v hermes >/dev/null 2>&1; then
+            echo "hermes CLI not installed on this runner; skipping."
+            exit 0
+          fi
+          printf '%s' "$HANDOFF_JSON" | jq -r '.[] | "\(.number)|\(.state)"' | while IFS='|' read -r pr state; do
+            [ -n "$pr" ] || continue
+            mode="ci_failure"
+            [ "$state" = "DIRTY" ] && mode="merge_conflict"
+            idem_key="autofix:${REPO}#${pr}:${mode}"
+            title="Auto-fix ${REPO}#${pr} (${mode}): mergeStateStatus=${state}"
+            body_file="$(mktemp)"
+            {
+              echo "Automated handoff from \`reusable-pr-auto-merge.yml\`."
+              echo "- **Repository:** \`${REPO}\`"
+              echo "- **PR:** #${pr}"
+              echo "- **State:** \`${state}\`"
+              echo "Rebase cleanly onto \`main\` (if DIRTY) or fix failing CI checks (if UNSTABLE), verify locally, and push."
+            } > "$body_file"
+            hermes kanban --board foodshare create "$title" \
+              --assignee default \
+              --priority 65 \
+              --idempotency-key "$idem_key" \
+              --body-file "$body_file" || true
+            rm -f "$body_file"
+          done
