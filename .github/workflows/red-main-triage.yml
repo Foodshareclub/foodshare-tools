@@ -1,7 +1,7 @@
 name: Red-Main AI Triage
 
 on:
-  workflow_run:
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- guarded: no untrusted checkout, metadata-only handoff
     workflows: ["CI", "CodeQL", "Supply chain"]
     types: [completed]
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.conclusion == 'failure'
-    uses: ./.github/workflows/reusable-red-main-triage.yml
+    uses: ./.github/workflows/reusable-red-main-triage.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
     with:
       run_id: "${{ github.event.workflow_run.id }}"
       workflow_name: "${{ github.event.workflow_run.name }}"
