@@ -4,9 +4,9 @@
  * Foodshareclub/foodshare-tools/.github/workflows/* SHA pins trail origin/main.
  * Uses `gh` CLI (GH_TOKEN must be able to read/write target repos).
  */
-const TARGET_REPOS = ["foodshare-backend", "foodshare-app", "supamigrate", "foodshare-analytics"];
+const TARGET_REPOS = ["foodshare-backend", "foodshare-app", "supamigrate", "foodshare-analytics", "foodshare-web"];
 const ORG = "Foodshareclub";
-const PIN_RE = /Foodshareclub\/foodshare-tools\/\.github\/workflows\/([^@\s]+)@([0-9a-f]{40})/g;
+const PIN_RE = /Foodshareclub\/foodshare-tools\/\.github\/(workflows|actions)\/([^@\s]+)@([0-9a-f]{40})/g;
 
 function run(cmd: string[]): { ok: boolean; out: string; err: string } {
   const res = Bun.spawnSync(cmd, { stdout: "pipe", stderr: "pipe" });
@@ -47,7 +47,7 @@ for (const repo of TARGET_REPOS) {
     if (!fileRes.ok) continue;
     const content = Buffer.from(fileRes.out.replace(/\s+/g, ""), "base64").toString("utf8");
     const matches = [...content.matchAll(PIN_RE)];
-    if (matches.some((m) => m[2] !== targetSha)) {
+    if (matches.some((m) => m[3] !== targetSha)) {
       driftedFiles.push(name);
     }
   }
@@ -70,7 +70,7 @@ for (const repo of TARGET_REPOS) {
   for (const name of driftedFiles) {
     const p = `${tmp}/.github/workflows/${name}`;
     const src = await Bun.file(p).text();
-    const updated = src.replace(PIN_RE, `${ORG}/foodshare-tools/.github/workflows/$1@${targetSha}`);
+    const updated = src.replace(PIN_RE, `${ORG}/foodshare-tools/.github/$1/$2@${targetSha}`);
     await Bun.write(p, updated);
   }
   run(["git", "-C", tmp, "config", "user.name", "foodshare-agent"]);

@@ -23,3 +23,6 @@ jobs:
       workflow_name: "${{ github.event.workflow_run.name }}"
       head_sha: "${{ github.event.workflow_run.head_sha }}"
       run_url: "${{ github.event.workflow_run.html_url }}"
+    secrets:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}

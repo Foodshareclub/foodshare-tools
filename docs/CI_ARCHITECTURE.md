@@ -31,3 +31,9 @@ Security: all untrusted PR diffs, failed CI logs, and issue bodies ride inside a
 - **Group `13` (`foodshare-macos` → `foodshare-studio-1` 30-core/96 GB + `foodshare-macos-1`):** `visibility=selected`, **`allows_public_repositories: false`**. Grants access strictly to **private** repos: `foodshare-app`, `foodshare-backend`, `foodshare-analytics`. External public fork PRs can never execute on `mac-studio-ultra`.
 - **Public repos (`foodshare-tools`, `supamigrate`):** Pass `use_studio_runner: false` / `use_hosted: true` to run on free, instant `ubuntu-latest` (zero 13h queue deadlocks, zero pwn-request risk).
 - **Out-of-band guards & central cleanup** (`cancel-superseded.yml`, `red-main-alert.yml`, `watchdog-deploy.yml`, `storage-cleanup-central.yml`): stay on `ubuntu-latest` intentionally so they never deadlock behind a saturated self-hosted pool.
+
+## Runner Capacity & Pin-Sync Policy (2026-12-29)
+- **Beefiest private runner:** `foodshare-studio-1` (30 cores / 96 GB, group 13, `allows_public_repositories: false`) handles AI inference, Hermes CLI handoffs, and Apple/Android builds for private repos.
+- **Prod VPS isolation:** `pool-backend` (Linux ARM64) is capped at `CPUQuota=75%` to protect the live API/PG17 host; never pin heavy cold Rust builds to `[self-hosted, Linux, ARM64]` — use `[self-hosted, Linux]` so `foodshare-omarchy-1` / X64 runners absorb them.
+- **Single-SHA sync covers both workflows and composite actions:** `scripts/sync-reusable-pins.ts` audits `Foodshareclub/foodshare-tools/.github/(workflows|actions)/*@<40-char-sha>` across all 5 caller repos (including `foodshare-web`).
+- **Unified AI fallback across all 4 AI workflows:** `pr-auto-review`, `daily-compat`, `red-main-triage`, and `issue-triage` all follow **local `/v1/models` auto-discovery → Groq → Z.AI** with a 128-bit nonce-delimited `<untrusted_data>` fence.
