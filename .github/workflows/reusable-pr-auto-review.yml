@@ -151,9 +151,11 @@ jobs:
           )"
 
           if [ -n "$tier3_hits" ]; then
+            # shellcheck disable=SC2016
+            tier3_list="$(printf '%s\n' "$tier3_hits" | sed 's/^/  - `/; s/$/`/')"
             body="${body}
           - **Protected paths touched:**
-          $(printf '%s\n' "$tier3_hits" | sed 's/^/  - `/; s/$/`/')"
+          ${tier3_list}"
           fi
 
           if [ -n "$ai_note" ]; then
