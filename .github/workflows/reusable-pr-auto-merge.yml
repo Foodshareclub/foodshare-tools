@@ -19,7 +19,7 @@ concurrency:
 jobs:
   auto-merge:
     name: Squash-Merge Clean Tier 1/2 PRs
-    runs-on: [self-hosted, Linux]
+    runs-on: [self-hosted, foodshareclub]
     timeout-minutes: 10
     steps:
       - name: Merge CLEAN non-Tier-3 PRs and flag ready Tier 3 PRs

@@ -21,7 +21,7 @@ concurrency:
 jobs:
   hygiene:
     name: Report Stale PRs
-    runs-on: [self-hosted, Linux]
+    runs-on: [self-hosted, foodshareclub]
     timeout-minutes: 10
     steps:
       - name: Audit stale PRs and publish step summary
