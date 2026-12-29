@@ -1,0 +1,83 @@
+name: Reusable PR Auto-Review
+
+on:
+  workflow_call:
+    inputs:
+      tier3_regex:
+        description: Regex of protected Tier 3 file paths requiring human review
+        required: true
+        type: string
+      ai_review_url:
+        description: Optional OpenAI-compatible chat completions endpoint (e.g. local Qwen 4)
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  classify-and-review:
+    name: Classify Tier & Post Review
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 10
+    steps:
+      - name: Classify PR files & optionally run AI reasoning review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          TIER3_REGEX: ${{ inputs.tier3_regex }}
+          AI_REVIEW_URL: ${{ inputs.ai_review_url }}
+        run: |
+          set -euo pipefail
+          files="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json files --jq '.files[].path')"
+          tier3_hits="$(printf '%s\n' "$files" | grep -E "$TIER3_REGEX" || true)"
+          file_count="$(printf '%s\n' "$files" | sed '/^$/d' | wc -l | tr -d ' ')"
+
+          if [ -n "$tier3_hits" ]; then
+            tier="Tier 3 (Human Review Required)"
+            verdict="HOLD — touches protected paths"
+          else
+            tier="Tier 1 (Auto-Merge Eligible when CI is green)"
+            verdict="APPROVE (pending green CI)"
+          fi
+
+          ai_note=""
+          if [ -n "$AI_REVIEW_URL" ] && command -v jq >/dev/null 2>&1; then
+            diff_snippet="$(gh pr diff "$PR_NUMBER" --repo "$REPO" 2>/dev/null | head -c 6000 || true)"
+            if [ -n "$diff_snippet" ]; then
+              payload="$(jq -n --arg d "$diff_snippet" '{model:"Qwen4-35B-A3B-Q8_0",messages:[{role:"system",content:"You are a concise senior code reviewer. Return at most 5 bullet points covering real bugs, security risks, or APPROVE."},{role:"user",content:$d}],max_tokens:400,temperature:0.1}')"
+              ai_note="$(curl -sf --max-time 60 -H 'Content-Type: application/json' -d "$payload" "$AI_REVIEW_URL" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)"
+            fi
+          fi
+
+          body="$(cat <<BODY
+          <!-- pr-auto-review -->
+          ### Automated PR Triage
+          - **Classification:** ${tier}
+          - **Verdict:** ${verdict}
+          - **Files changed:** ${file_count}
+          BODY
+          )"
+
+          if [ -n "$tier3_hits" ]; then
+            body="${body}
+          - **Protected paths touched:**
+          $(printf '%s\n' "$tier3_hits" | sed 's/^/  - `/; s/$/`/')"
+          fi
+
+          if [ -n "$ai_note" ]; then
+            body="${body}
+
+          #### AI Reasoning Summary
+          ${ai_note}"
+          fi
+
+          existing="$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --jq '.[] | select(.body | contains("<!-- pr-auto-review -->")) | .id' | head -n 1 || true)"
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -f body="$body" >/dev/null
+          else
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$body"
+          fi

@@ -1,0 +1,33 @@
+name: Reusable Repo Hygiene
+
+on:
+  workflow_call:
+    inputs:
+      stale_days:
+        description: Age threshold in days for stale PR reporting
+        required: false
+        type: number
+        default: 7
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+jobs:
+  hygiene:
+    name: Report Stale PRs
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 10
+    steps:
+      - name: Audit stale PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STALE_DAYS: ${{ inputs.stale_days }}
+        run: |
+          set -euo pipefail
+          cutoff="$(date -u -d "${STALE_DAYS} days ago" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -v-"${STALE_DAYS}"d '+%Y-%m-%dT%H:%M:%SZ')"
+          echo "Stale PR cutoff (${STALE_DAYS}d): $cutoff"
+          gh pr list --repo "$REPO" --limit 100 --json number,title,updatedAt,mergeStateStatus \
+            --jq ".[] | select(.updatedAt < \"${cutoff}\") | \"#\(.number) [\(.mergeStateStatus)] \(.updatedAt) — \(.title)\""
