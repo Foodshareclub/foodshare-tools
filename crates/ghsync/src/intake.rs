@@ -19,7 +19,7 @@
 //! link comment on the card.
 //!
 //! The issue text is untrusted input from a public form: the card body
-//! banners it as data, and the card starts in `todo` (never `ready`),
+//! banners it as data, and the card starts in `blocked` (never `ready`),
 //! so the dispatcher cannot claim it before a human has looked.
 
 use std::collections::BTreeMap;
@@ -34,11 +34,18 @@ use crate::kanban::{Kanban, KanbanError};
 pub const INTAKE_LABEL: &str = "intake";
 /// Phase value meaning "no project milestone".
 pub const PHASE_AD_HOC: &str = "Ad-hoc";
-/// The initial status of intake cards: `todo`. Intake text is untrusted
-/// input from a public form, and the dispatcher claims `ready` cards
-/// immediately — new cards sit in the backlog until a human promotes
-/// them.
-pub const INTAKE_INITIAL_STATUS: &str = "todo";
+/// The initial status of intake cards: `blocked`. Intake text is
+/// untrusted input from a public form, and the dispatcher claims `ready`
+/// cards immediately. The installed `hermes kanban create` CLI accepts
+/// only `blocked`/`running` for `--initial-status` (the kernel's
+/// `VALID_INITIAL_STATUSES`; its `choices` are derived from it), and
+/// `blocked` is the only accepted value that parks the card: creation
+/// appends a sticky blocked event, so `recompute_ready` skips it until
+/// a human `promote`s or `unblock`s it. `todo` is not creatable — it is
+/// a derived state (unfinished parents) that `recompute_ready`
+/// auto-promotes to `ready`, so it never provided this gate (`t_768e22c0`
+/// argument drift).
+pub const INTAKE_INITIAL_STATUS: &str = "blocked";
 
 /// A failure of the intake step.
 #[derive(Debug, Error)]

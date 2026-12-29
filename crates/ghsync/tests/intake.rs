@@ -7,7 +7,26 @@
 
 use ghsync::config::{Config, RepoConfig};
 use ghsync::fakes::{FakeGitHub, FakeKanban};
-use ghsync::intake::{INTAKE_LABEL, PHASE_AD_HOC, intake_issues, parse_form};
+use ghsync::intake::{
+    INTAKE_INITIAL_STATUS, INTAKE_LABEL, PHASE_AD_HOC, intake_issues, parse_form,
+};
+
+/// Regression guard (`t_768e22c0`): the installed `hermes kanban create`
+/// CLI accepts only `blocked`/`running` for `--initial-status` — the
+/// kernel's `VALID_INITIAL_STATUSES`, from which the parser's `choices`
+/// are derived. `todo` is not creatable (a derived state that
+/// `recompute_ready` auto-promotes to `ready`), so passing it was a hard
+/// argument error. Pin the accepted set here so the drift cannot return.
+#[test]
+fn intake_initial_status_is_cli_acceptable() {
+    const CLI_ACCEPTED_INITIAL_STATUSES: &[&str] = &["blocked", "running"];
+    assert!(
+        CLI_ACCEPTED_INITIAL_STATUSES.contains(&INTAKE_INITIAL_STATUS),
+        "INTAKE_INITIAL_STATUS={INTAKE_INITIAL_STATUS:?} is outside the CLI's \
+         accepted set {CLI_ACCEPTED_INITIAL_STATUSES:?}; \
+         `hermes kanban create --initial-status` would reject it"
+    );
+}
 
 /// The rendered body of the agent-intake form (phase P3, profile
 /// architect, multi-line acceptance).
@@ -96,8 +115,9 @@ async fn form_issue_creates_one_card_with_key_assignee_and_milestone() {
     );
     assert_eq!(card.assignee, "architect");
     assert_eq!(
-        card.initial_status, "todo",
-        "intake cards start in the backlog (untrusted input)"
+        card.initial_status, "blocked",
+        "intake cards park for a human (untrusted input); the CLI accepts \
+         only blocked/running"
     );
     // Card body = untrusted-input banner + issue body + link line.
     assert!(
