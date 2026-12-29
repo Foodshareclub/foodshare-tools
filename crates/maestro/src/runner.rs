@@ -350,12 +350,31 @@ mod tests {
     #[tokio::test]
     async fn test_run_test_without_log_does_not_block_on_large_output() {
         let (_dir, bin) = noisy_maestro();
-        let outcome = tokio::time::timeout(
+        let mut outcome = tokio::time::timeout(
             std::time::Duration::from_secs(20),
             run_test_with(&bin, &device(), &[], Path::new("."), None),
         )
         .await
         .expect("run_test blocked on an unread pipe");
+        // Linux can transiently return ETXTBSY when a concurrent test thread forks
+        // while the script file descriptor is still closing.
+        for _ in 0..5 {
+            if outcome.passed
+                || !outcome
+                    .error
+                    .as_deref()
+                    .is_some_and(|e| e.contains("Text file busy"))
+            {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+            outcome = tokio::time::timeout(
+                std::time::Duration::from_secs(20),
+                run_test_with(&bin, &device(), &[], Path::new("."), None),
+            )
+            .await
+            .expect("run_test blocked on an unread pipe");
+        }
         assert!(outcome.passed, "{:?}", outcome.error);
     }
 
