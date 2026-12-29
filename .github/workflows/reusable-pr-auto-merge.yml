@@ -12,13 +12,17 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: pr-auto-merge-${{ github.repository }}
+  cancel-in-progress: false
+
 jobs:
   auto-merge:
     name: Squash-Merge Clean Tier 1/2 PRs
     runs-on: [self-hosted, Linux]
     timeout-minutes: 10
     steps:
-      - name: Merge CLEAN non-Tier-3 PRs
+      - name: Merge CLEAN non-Tier-3 PRs and flag ready Tier 3 PRs
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -26,17 +30,44 @@ jobs:
         run: |
           set -euo pipefail
           prs="$(gh pr list --repo "$REPO" --limit 50 --json number,isDraft,mergeStateStatus --jq '.[] | select(.isDraft == false and .mergeStateStatus == "CLEAN") | .number')"
+          merged=0
+          held=0
           if [ -z "$prs" ]; then
             echo "No CLEAN PRs to merge."
+            {
+              echo "### PR Auto-Merge Summary"
+              echo "- Merged: 0"
+              echo "- Held (Tier 3): 0"
+            } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
           for pr in $prs; do
             files="$(gh pr view "$pr" --repo "$REPO" --json files --jq '.files[].path')"
             if printf '%s\n' "$files" | grep -qE "$TIER3_REGEX"; then
-              echo "Skipping Tier 3 PR #${pr} (requires human review)."
+              echo "Holding CLEAN Tier 3 PR #${pr} for human review."
+              held=$((held + 1))
+              body="<!-- pr-tier3-ready -->
+          ### Ready for 1-Click Human Review
+          This PR is **CLEAN** (CI green, no conflicts) but touches protected Tier 3 paths, so auto-merge held it for human approval."
+              existing="$(gh api "repos/${REPO}/issues/${pr}/comments" --jq '.[] | select(.body | contains("<!-- pr-tier3-ready -->")) | .id' | head -n 1 || true)"
+              if [ -n "$existing" ]; then
+                gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -f body="$body" >/dev/null
+              else
+                gh pr comment "$pr" --repo "$REPO" --body "$body"
+              fi
               continue
             fi
             echo "Auto-merging Tier 1/2 PR #${pr}..."
-            gh pr merge "$pr" --repo "$REPO" --squash --delete-branch || echo "Could not merge #${pr}"
+            if gh pr merge "$pr" --repo "$REPO" --squash --delete-branch; then
+              merged=$((merged + 1))
+            else
+              echo "Could not merge #${pr}"
+            fi
           done
+
+          {
+            echo "### PR Auto-Merge Summary"
+            echo "- Merged (Tier 1/2): ${merged}"
+            echo "- Held for human review (Tier 3): ${held}"
+          } >> "$GITHUB_STEP_SUMMARY"
