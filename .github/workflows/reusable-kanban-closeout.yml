@@ -1,0 +1,39 @@
+name: Reusable Kanban Closeout
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  closeout:
+    name: Close Linked Hermes Kanban Cards
+    runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
+    timeout-minutes: 5
+    if: github.event.pull_request.merged == true
+    steps:
+      - name: Comment merge SHA and close (t_xxxxxxxx) cards
+        env:
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+          if ! command -v hermes >/dev/null 2>&1; then
+            echo "hermes CLI not installed on this runner; skipping."
+            exit 0
+          fi
+          ids="$(printf '%s\n' "$PR_TITLE" | grep -oE 't_[0-9a-f]{8}' | sort -u || true)"
+          if [ -z "$ids" ]; then
+            echo "No (t_xxxxxxxx) card IDs found in PR title."
+            exit 0
+          fi
+          for id in $ids; do
+            echo "Closing linked card $id from ${REPO}#${PR_NUMBER}..."
+            hermes kanban --board foodshare comment "$id" "Merged via ${PR_URL} (${MERGE_SHA})." || true
+            hermes kanban --board foodshare complete "$id" || true
+          done

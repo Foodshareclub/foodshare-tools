@@ -1,0 +1,39 @@
+name: Reusable PR Auto-Fix Handoff
+
+on:
+  workflow_call:
+    inputs:
+      pr_number:
+        description: PR number with failing CI or merge conflicts
+        required: true
+        type: string
+      failure_summary:
+        description: Short summary of the failing check or conflict
+        required: false
+        type: string
+        default: "CI failure or merge conflict detected"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  handoff:
+    name: Route Failing PR to Hermes Kanban
+    runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
+    timeout-minutes: 5
+    steps:
+      - name: Create Hermes Kanban auto-fix task
+        env:
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          SUMMARY: ${{ inputs.failure_summary }}
+        run: |
+          set -euo pipefail
+          if ! command -v hermes >/dev/null 2>&1; then
+            echo "hermes CLI not installed on this runner; skipping."
+            exit 0
+          fi
+          title="Auto-fix ${REPO}#${PR_NUMBER}: CI/conflict failure"
+          body="Automated handoff from reusable-pr-autofix-handoff.yml for ${REPO}#${PR_NUMBER}. Summary: ${SUMMARY}. Inspect the PR logs, fix or rebase cleanly, and push."
+          hermes --board foodshare kanban create "$title" --assignee default --priority 70 --body "$body" || true
