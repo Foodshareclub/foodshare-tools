@@ -8,28 +8,32 @@ on:
         required: true
         type: string
       ai_review_url:
-        description: Optional OpenAI-compatible chat completions endpoint (e.g. local Qwen 4)
+        description: OpenAI-compatible chat completions endpoint (defaults to loopback Qwen 4 on mac-studio-ultra)
         required: false
         type: string
-        default: ""
+        default: "http://127.0.0.1:8081/v1/chat/completions"
 
 permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  group: pr-auto-review-${{ github.repository }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   classify-and-review:
-    name: Classify Tier & Post Review
-    runs-on: [self-hosted, Linux]
+    name: Classify Tier & Qwen 4 Review
+    runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
     timeout-minutes: 10
     steps:
-      - name: Classify PR files & optionally run AI reasoning review
+      - name: Classify PR files & run loopback Qwen 4 reasoning review
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
           TIER3_REGEX: ${{ inputs.tier3_regex }}
-          AI_REVIEW_URL: ${{ inputs.ai_review_url }}
+          AI_REVIEW_URL: ${{ inputs.ai_review_url || 'http://127.0.0.1:8081/v1/chat/completions' }}
         run: |
           set -euo pipefail
           files="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json files --jq '.files[].path')"
@@ -45,10 +49,10 @@ jobs:
           fi
 
           ai_note=""
-          if [ -n "$AI_REVIEW_URL" ] && command -v jq >/dev/null 2>&1; then
-            diff_snippet="$(gh pr diff "$PR_NUMBER" --repo "$REPO" 2>/dev/null | head -c 6000 || true)"
+          if command -v jq >/dev/null 2>&1; then
+            diff_snippet="$(gh pr diff "$PR_NUMBER" --repo "$REPO" 2>/dev/null | head -c 8000 || true)"
             if [ -n "$diff_snippet" ]; then
-              payload="$(jq -n --arg d "$diff_snippet" '{model:"Qwen4-35B-A3B-Q8_0",messages:[{role:"system",content:"You are a concise senior code reviewer. Return at most 5 bullet points covering real bugs, security risks, or APPROVE."},{role:"user",content:$d}],max_tokens:400,temperature:0.1}')"
+              payload="$(jq -n --arg d "$diff_snippet" '{model:"Qwen4-35B-A3B-Q8_0",messages:[{role:"system",content:"You are a concise senior code reviewer. Return at most 5 bullet points covering real bugs, security risks, missing tests, or APPROVE. Cite filenames/lines when relevant."},{role:"user",content:$d}],max_tokens:450,temperature:0.1}')"
               ai_note="$(curl -sf --max-time 60 -H 'Content-Type: application/json' -d "$payload" "$AI_REVIEW_URL" | jq -r '.choices[0].message.content // empty' 2>/dev/null || true)"
             fi
           fi
@@ -71,7 +75,7 @@ jobs:
           if [ -n "$ai_note" ]; then
             body="${body}
 
-          #### AI Reasoning Summary
+          #### Qwen 4 Reasoning Review
           ${ai_note}"
           fi
 
