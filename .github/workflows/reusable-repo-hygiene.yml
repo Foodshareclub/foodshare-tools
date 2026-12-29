@@ -10,8 +10,8 @@ on:
         default: 7
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
   issues: read
 
 concurrency:
@@ -20,30 +20,38 @@ concurrency:
 
 jobs:
   hygiene:
-    name: Report Stale PRs
+    name: Audit Stale PRs & Issues
     runs-on: [self-hosted, foodshareclub]
     timeout-minutes: 10
     steps:
-      - name: Audit stale PRs and publish step summary
+      - name: Audit stale PRs and open issues
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           STALE_DAYS: ${{ inputs.stale_days }}
         run: |
           set -euo pipefail
-          cutoff="$(date -u -d "${STALE_DAYS} days ago" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -v-"${STALE_DAYS}"d '+%Y-%m-%dT%H:%M:%SZ')"
-          echo "Stale PR cutoff (${STALE_DAYS}d): $cutoff"
-          rows="$(gh pr list --repo "$REPO" --limit 100 --json number,title,updatedAt,mergeStateStatus \
-            --jq ".[] | select(.updatedAt < \"${cutoff}\") | \"| #\(.number) | \(.mergeStateStatus) | \(.updatedAt) | \(.title) |\"")"
+          issue_days=$((STALE_DAYS * 2))
+          pr_cutoff="$(date -u -d "${STALE_DAYS} days ago" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -v-"${STALE_DAYS}"d '+%Y-%m-%dT%H:%M:%SZ')"
+          issue_cutoff="$(date -u -d "${issue_days} days ago" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date -u -v-"${issue_days}"d '+%Y-%m-%dT%H:%M:%SZ')"
+
+          pr_rows="$(gh pr list --repo "$REPO" --limit 100 --json number,title,updatedAt,mergeStateStatus \
+            --jq ".[] | select(.updatedAt < \"${pr_cutoff}\") | \"| #\(.number) | \(.mergeStateStatus) | \(.updatedAt) | \(.title) |\"")"
+          stale_issue_count="$(gh issue list --repo "$REPO" --limit 100 --json updatedAt \
+            --jq "[.[] | select(.updatedAt < \"${issue_cutoff}\")] | length")"
 
           {
-            echo "### Stale PR Audit (older than ${STALE_DAYS} days)"
-            if [ -n "$rows" ]; then
+            echo "### Repo Hygiene Audit"
+            echo "- Stale PR cutoff: ${STALE_DAYS}d (\`${pr_cutoff}\`)"
+            echo "- Stale open issues (>${issue_days}d): ${stale_issue_count}"
+            echo ""
+            if [ -n "$pr_rows" ]; then
               echo "| PR | State | Updated | Title |"
               echo "| :--- | :--- | :--- | :--- |"
-              printf '%s\n' "$rows"
+              printf '%s\n' "$pr_rows"
             else
               echo "No stale PRs."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          [ -n "$rows" ] && printf '%s\n' "$rows" || echo "No stale PRs."
+          [ -n "$pr_rows" ] && printf '%s\n' "$pr_rows" || echo "No stale PRs."
+          echo "Stale open issues (>${issue_days}d): ${stale_issue_count}"

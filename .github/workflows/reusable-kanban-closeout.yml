@@ -12,13 +12,14 @@ jobs:
     name: Close Linked Hermes Kanban Cards
     runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
     timeout-minutes: 5
-    if: github.event.pull_request.merged == true
+    if: github.event.pull_request.merged == true && (contains(github.event.pull_request.title, 't_') || contains(github.event.pull_request.body, 't_'))
     steps:
       - name: Comment merge SHA and close (t_xxxxxxxx) cards
         env:
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
           PR_URL: ${{ github.event.pull_request.html_url }}
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
@@ -27,13 +28,21 @@ jobs:
             echo "hermes CLI not installed on this runner; skipping."
             exit 0
           fi
-          ids="$(printf '%s\n' "$PR_TITLE" | grep -oE 't_[0-9a-f]{8}' | sort -u || true)"
+          ids="$(printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" | grep -oE 't_[0-9a-f]{8}' | sort -u || true)"
           if [ -z "$ids" ]; then
-            echo "No (t_xxxxxxxx) card IDs found in PR title."
+            echo "No (t_xxxxxxxx) card IDs found in PR title or body."
             exit 0
           fi
+          closed=0
           for id in $ids; do
             echo "Closing linked card $id from ${REPO}#${PR_NUMBER}..."
             hermes kanban --board foodshare comment "$id" "Merged via ${PR_URL} (${MERGE_SHA})." || true
-            hermes kanban --board foodshare complete "$id" || true
+            if hermes kanban --board foodshare complete "$id"; then
+              closed=$((closed + 1))
+            fi
           done
+          {
+            echo "### Kanban Closeout Summary"
+            echo "- PR: ${REPO}#${PR_NUMBER} (\`${MERGE_SHA}\`)"
+            echo "- Cards closed: ${closed}"
+          } >> "$GITHUB_STEP_SUMMARY"
