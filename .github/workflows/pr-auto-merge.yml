@@ -13,4 +13,6 @@ jobs:
   merge:
     uses: ./.github/workflows/reusable-pr-auto-merge.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
     with:
+      use_hosted: true
+      auto_handoff: false
       tier3_regex: '^(\.github/|Cargo\.lock$|package\.json$|bun\.lock$|migrations/)'

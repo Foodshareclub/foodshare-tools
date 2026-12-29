@@ -12,3 +12,5 @@ jobs:
   closeout:
     if: github.event.pull_request.merged == true && (contains(github.event.pull_request.title, 't_') || contains(github.event.pull_request.body, 't_'))
     uses: ./.github/workflows/reusable-kanban-closeout.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
+    with:
+      use_studio_runner: false

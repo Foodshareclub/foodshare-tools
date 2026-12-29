@@ -24,6 +24,11 @@ on:
         required: false
         type: string
         default: "http://127.0.0.1:8081/v1"
+      use_studio_runner:
+        description: Run on private foodshare-studio-build runner (set false for public repos)
+        required: false
+        type: boolean
+        default: true
       ai_timeout_seconds:
         description: Timeout in seconds for AI root-cause diagnosis
         required: false
@@ -41,7 +46,7 @@ concurrency:
 jobs:
   diagnose-and-escalate:
     name: Diagnose Red Main & Escalate to Hermes
-    runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
+    runs-on: ${{ inputs.use_studio_runner && fromJSON('["self-hosted","macOS","ARM64","foodshare-studio-build"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - name: Analyze failed logs (model-agnostic) and create P95 Kanban card

@@ -17,6 +17,11 @@ on:
         required: false
         type: string
         default: ""
+      use_studio_runner:
+        description: Run on private foodshare-studio-build runner (set false for public repos)
+        required: false
+        type: boolean
+        default: true
       ai_timeout_seconds:
         description: Curl timeout in seconds for the AI review call (covers inference queue wait)
         required: false
@@ -35,7 +40,7 @@ jobs:
   classify-and-review:
     name: Classify Tier & Model-Agnostic AI Review
     if: github.event.pull_request.draft == false
-    runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
+    runs-on: ${{ inputs.use_studio_runner && fromJSON('["self-hosted","macOS","ARM64","foodshare-studio-build"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - name: Classify PR files & run model-agnostic AI reasoning review
