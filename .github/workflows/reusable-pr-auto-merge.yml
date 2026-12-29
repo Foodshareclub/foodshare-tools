@@ -17,6 +17,11 @@ on:
         required: false
         type: number
         default: 5
+      max_probe:
+        description: Maximum UNKNOWN PRs to resolve via gh pr view per run
+        required: false
+        type: number
+        default: 30
       auto_handoff:
         description: Automatically open deduplicated Hermes Kanban tasks for DIRTY/UNSTABLE PRs
         required: false
@@ -51,22 +56,52 @@ jobs:
       has_handoff: ${{ steps.merge.outputs.has_handoff }}
     steps:
       - id: merge
-        name: Merge CLEAN Tier 1/2 PRs, update BEHIND branches, and collect stuck PRs
+        name: Resolve UNKNOWN states, merge CLEAN Tier 1/2 PRs, update BEHIND, collect stuck PRs
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           TIER3_REGEX: ${{ inputs.tier3_regex }}
           REQUIRE_AI_APPROVAL: ${{ inputs.require_ai_approval }}
           MAX_BRANCH_UPDATES: ${{ inputs.max_branch_updates }}
+          MAX_PROBE: ${{ inputs.max_probe }}
           AUTO_HANDOFF: ${{ inputs.auto_handoff }}
           MAX_HANDOFFS: ${{ inputs.max_handoffs }}
         run: |
           set -euo pipefail
-          all_prs="$(gh pr list --repo "$REPO" --limit 100 --json number,isDraft,mergeStateStatus,title)"
-          clean_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and .mergeStateStatus == "CLEAN") | .number')"
-          behind_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and .mergeStateStatus == "BEHIND") | .number')"
-          dirty_rows="$(printf '%s' "$all_prs" | jq -r '.[] | select(.isDraft == false and (.mergeStateStatus == "DIRTY" or .mergeStateStatus == "UNSTABLE")) | "| #\(.number) | \(.mergeStateStatus) | \(.title) |"')"
-          handoff_json="$(printf '%s' "$all_prs" | jq -c --argjson cap "$MAX_HANDOFFS" '[.[] | select(.isDraft == false and (.mergeStateStatus == "DIRTY" or .mergeStateStatus == "UNSTABLE")) | {number: (.number | tostring), state: .mergeStateStatus}] | .[:$cap]')"
+          # GitHub's GraphQL list returns mergeStateStatus="UNKNOWN" for idle PRs until
+          # individually viewed. Resolve UNKNOWN entries before classifying.
+          raw_prs="$(gh pr list --repo "$REPO" --limit 100 --json number,isDraft,mergeStateStatus,title)"
+          resolved_file="$(mktemp)"
+          trap 'rm -f "$resolved_file"' EXIT
+          probed=0
+          printf '%s' "$raw_prs" | jq -c '.[] | select(.isDraft == false)' | while IFS= read -r row; do
+            pr="$(printf '%s' "$row" | jq -r '.number')"
+            st="$(printf '%s' "$row" | jq -r '.mergeStateStatus')"
+            if [ "$st" = "UNKNOWN" ] && [ "$probed" -lt "$MAX_PROBE" ]; then
+              probed=$((probed + 1))
+              detail="$(gh pr view "$pr" --repo "$REPO" --json number,isDraft,mergeStateStatus,title 2>/dev/null || echo "$row")"
+              st2="$(printf '%s' "$detail" | jq -r '.mergeStateStatus')"
+              if [ "$st2" = "UNKNOWN" ]; then
+                sleep 1
+                detail="$(gh pr view "$pr" --repo "$REPO" --json number,isDraft,mergeStateStatus,title 2>/dev/null || echo "$detail")"
+              fi
+              printf '%s\n' "$detail" >> "$resolved_file"
+            else
+              printf '%s\n' "$row" >> "$resolved_file"
+            fi
+          done
+
+          if [ -s "$resolved_file" ]; then
+            all_prs="$(jq -s '.' "$resolved_file")"
+          else
+            all_prs="[]"
+          fi
+
+          clean_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.mergeStateStatus == "CLEAN") | .number')"
+          behind_prs="$(printf '%s' "$all_prs" | jq -r '.[] | select(.mergeStateStatus == "BEHIND") | .number')"
+          unknown_count="$(printf '%s' "$all_prs" | jq '[.[] | select(.mergeStateStatus == "UNKNOWN")] | length')"
+          dirty_rows="$(printf '%s' "$all_prs" | jq -r '.[] | select(.mergeStateStatus == "DIRTY" or .mergeStateStatus == "UNSTABLE") | "| #\(.number) | \(.mergeStateStatus) | \(.title) |"')"
+          handoff_json="$(printf '%s' "$all_prs" | jq -c --argjson cap "$MAX_HANDOFFS" '[.[] | select(.mergeStateStatus == "DIRTY" or .mergeStateStatus == "UNSTABLE") | {number: (.number | tostring), state: .mergeStateStatus}] | .[:$cap]')"
           has_handoff="false"
           if [ "$AUTO_HANDOFF" = "true" ] && [ "$handoff_json" != "[]" ]; then
             has_handoff="true"
@@ -132,6 +167,7 @@ jobs:
             echo "- Updated (BEHIND): ${updated} (cap: ${MAX_BRANCH_UPDATES})"
             echo "- Held for human review (Tier 3): ${held_tier3}"
             echo "- Held (AI REQUEST_CHANGES): ${held_ai}"
+            echo "- Remaining UNKNOWN (deferred): ${unknown_count}"
             echo "- Queued for Hermes auto-fix handoff: ${has_handoff} (\`${handoff_json}\`)"
             if [ -n "$dirty_rows" ]; then
               echo ""

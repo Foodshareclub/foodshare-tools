@@ -15,3 +15,6 @@ jobs:
       tier3_regex: '^(\.github/|Cargo\.lock$|package\.json$|bun\.lock$|migrations/)'
       use_studio_runner: false
       ai_review_url: ${{ vars.AI_REVIEW_URL || '' }}
+    secrets:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
