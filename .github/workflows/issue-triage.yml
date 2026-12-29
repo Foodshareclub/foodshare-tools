@@ -13,3 +13,6 @@ jobs:
     uses: ./.github/workflows/reusable-issue-triage.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
     with:
       use_studio_runner: false
+    secrets:
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
