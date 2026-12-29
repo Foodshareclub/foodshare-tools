@@ -90,7 +90,6 @@ pub async fn push_issues(
                 report
                     .skipped
                     .push((card.id.clone(), "done-unlinked".into()));
-                continue;
             }
             None => {
                 if dry_run {
