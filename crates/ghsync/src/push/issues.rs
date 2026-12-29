@@ -1,7 +1,7 @@
 //! Push (part 1): card → issue projection.
 //!
 //! Kanban is the single source of state. For each card in `triage..done`
-//! (archived is skipped):
+//! (archived and unlinked done cards are skipped):
 //!
 //! * **unlinked** → create the issue (card body + link footer, the ghsync
 //!   labels, the repo's default milestone) and post the stateless link
@@ -86,6 +86,11 @@ pub async fn push_issues(
         let footer = card_link_comment(&cfg.board, &card.id);
 
         match links.issue_for_card(&card.id).cloned() {
+            None if status == Status::Done => {
+                report
+                    .skipped
+                    .push((card.id.clone(), "done-unlinked".into()));
+            }
             None => {
                 if dry_run {
                     report.would_create.push(card.id.clone());
