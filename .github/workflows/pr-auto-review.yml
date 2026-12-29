@@ -13,4 +13,5 @@ jobs:
     uses: ./.github/workflows/reusable-pr-auto-review.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
     with:
       tier3_regex: '^(\.github/|Cargo\.lock$|package\.json$|bun\.lock$|migrations/)'
+      use_studio_runner: false
       ai_review_url: ${{ vars.AI_REVIEW_URL || '' }}

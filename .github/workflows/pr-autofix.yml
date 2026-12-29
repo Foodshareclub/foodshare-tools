@@ -17,6 +17,7 @@ jobs:
       github.event.workflow_run.pull_requests[0].number != null
     uses: ./.github/workflows/reusable-pr-autofix-handoff.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
     with:
+      use_studio_runner: false
       pr_number: "${{ github.event.workflow_run.pull_requests[0].number }}"
       failure_summary: "${{ github.event.workflow_run.name }} failed"
       mode: "ci_failure"

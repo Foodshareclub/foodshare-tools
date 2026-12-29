@@ -3,6 +3,11 @@ name: Reusable Repo Hygiene
 on:
   workflow_call:
     inputs:
+      use_hosted:
+        description: Run hygiene audit on free ubuntu-latest (recommended for public repos)
+        required: false
+        type: boolean
+        default: false
       stale_days:
         description: Age threshold in days for stale PR reporting
         required: false
@@ -21,7 +26,7 @@ concurrency:
 jobs:
   hygiene:
     name: Audit Stale PRs & Issues
-    runs-on: [self-hosted, foodshareclub]
+    runs-on: ${{ inputs.use_hosted && 'ubuntu-latest' || fromJSON('["self-hosted","foodshareclub"]') }}
     timeout-minutes: 10
     steps:
       - name: Audit stale PRs and open issues

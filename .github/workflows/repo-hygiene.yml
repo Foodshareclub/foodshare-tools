@@ -14,4 +14,5 @@ jobs:
   hygiene:
     uses: ./.github/workflows/reusable-repo-hygiene.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
     with:
+      use_hosted: true
       stale_days: 7

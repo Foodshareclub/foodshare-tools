@@ -18,6 +18,7 @@ jobs:
       github.event.workflow_run.conclusion == 'failure'
     uses: ./.github/workflows/reusable-red-main-triage.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
     with:
+      use_studio_runner: false
       run_id: "${{ github.event.workflow_run.id }}"
       workflow_name: "${{ github.event.workflow_run.name }}"
       head_sha: "${{ github.event.workflow_run.head_sha }}"

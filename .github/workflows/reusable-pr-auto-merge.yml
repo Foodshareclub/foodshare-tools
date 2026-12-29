@@ -22,6 +22,11 @@ on:
         required: false
         type: boolean
         default: true
+      use_hosted:
+        description: Run merge triage on free ubuntu-latest (recommended for public repos)
+        required: false
+        type: boolean
+        default: false
       max_handoffs:
         description: Maximum DIRTY/UNSTABLE PRs handed off to Hermes per run
         required: false
@@ -39,7 +44,7 @@ concurrency:
 jobs:
   auto-merge:
     name: Squash-Merge Clean PRs & Refresh Behind Branches
-    runs-on: [self-hosted, foodshareclub]
+    runs-on: ${{ inputs.use_hosted && 'ubuntu-latest' || fromJSON('["self-hosted","foodshareclub"]') }}
     timeout-minutes: 10
     outputs:
       handoff_prs: ${{ steps.merge.outputs.handoff_prs }}
@@ -140,7 +145,7 @@ jobs:
   handoff-stuck:
     name: Hand Off Stuck PRs to Hermes Kanban
     needs: auto-merge
-    if: needs.auto-merge.outputs.has_handoff == 'true'
+    if: needs.auto-merge.outputs.has_handoff == 'true' && inputs.auto_handoff == true
     runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
     timeout-minutes: 5
     steps:

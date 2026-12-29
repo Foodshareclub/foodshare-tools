@@ -17,6 +17,11 @@ on:
         required: false
         type: string
         default: "ci_failure"
+      use_studio_runner:
+        description: Run on private foodshare-studio-build runner (set false for public repos)
+        required: false
+        type: boolean
+        default: true
       failure_url:
         description: Link to the failing workflow run or PR
         required: false
@@ -34,7 +39,7 @@ concurrency:
 jobs:
   handoff:
     name: Route Failing PR to Hermes Kanban
-    runs-on: [self-hosted, macOS, ARM64, foodshare-studio-build]
+    runs-on: ${{ inputs.use_studio_runner && fromJSON('["self-hosted","macOS","ARM64","foodshare-studio-build"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - name: Create deduplicated Hermes Kanban auto-fix task
