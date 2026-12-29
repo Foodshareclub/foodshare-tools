@@ -5,13 +5,19 @@ use foodshare_device::{DeviceState, Emulator, Simulator};
 #[test]
 fn test_shutdown_simulator_returns_failure_for_invalid_input() {
     let res = foodshare_device::shutdown_simulator("invalid-id");
-    assert!(!matches!(res, Ok(ref r) if r.success), "expected failure, got {res:?}");
+    assert!(
+        !matches!(res, Ok(ref r) if r.success),
+        "expected failure, got {res:?}"
+    );
 }
 
 #[test]
 fn test_erase_simulator_returns_failure_for_invalid_input() {
     let res = foodshare_device::erase_simulator("invalid-id");
-    assert!(!matches!(res, Ok(ref r) if r.success), "expected failure, got {res:?}");
+    assert!(
+        !matches!(res, Ok(ref r) if r.success),
+        "expected failure, got {res:?}"
+    );
 }
 
 #[test]
