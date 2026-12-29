@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   triage:
-    uses: ./.github/workflows/reusable-issue-triage.yml
+    uses: ./.github/workflows/reusable-issue-triage.yml # zizmor: ignore[self-repository] -- actionlint 1.7.12 compatibility
