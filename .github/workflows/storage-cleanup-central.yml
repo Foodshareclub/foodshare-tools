@@ -2,12 +2,10 @@ name: Central storage cleanup
 
 # Runs in the public tools repo (free minutes) so it is not disabled by the
 # org's private-repo spending limit. Purges Actions caches and old artifacts
-# for every repository in the estate. Complements the per-repo storage-cleanup
-# workflows, which can be disabled on private repos.
+# for every repository in the estate (including foodshare-tools itself).
 
 on:
   schedule:
-    # Staggered 30 minutes from storage-cleanup.yml (:23) to avoid racing on foodshare-tools.
     - cron: "53 * * * *"
   workflow_dispatch:
 
