@@ -80,6 +80,8 @@ jobs:
               | $p.vulnerabilities[]? as $v
               | "\($r.source.path) | \($p.package.name)@\($p.package.version) | \($v.id) | \($v.summary // "")"
             ' osv-report.json || true
+          elif [ "$rc" -ne 0 ]; then
+            echo "::error::osv-scanner failed (exit ${rc}) without producing osv-report.json"
           fi
           exit "$rc"
 
