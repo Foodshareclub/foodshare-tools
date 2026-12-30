@@ -76,9 +76,9 @@ describe("reusable AI & runner contracts", () => {
 
   test("sync-reusable-pins.ts tracks both workflows/ and actions/ and fails loudly on push errors", () => {
     const src = readFileSync(join(ROOT, "scripts/sync-reusable-pins.ts"), "utf8");
-    const reMatch = src.match(/const PIN_RE = (\/.+\/g);/);
+    const reMatch = src.match(/const PIN_RE = \/(.+)\/g;/);
     expect(reMatch).not.toBeNull();
-    const pinRe = eval(reMatch![1]) as RegExp;
+    const pinRe = new RegExp(reMatch![1], "g");
     const sha = "a".repeat(40);
     expect([
       ...`uses: Foodshareclub/foodshare-tools/.github/workflows/reusable-pr-auto-merge.yml@${sha}`.matchAll(pinRe),
