@@ -115,7 +115,16 @@ jobs:
           updated=0
 
           for pr in $clean_prs; do
-            files="$(gh pr view "$pr" --repo "$REPO" --json files --jq '.files[].path')"
+            snapshot="$(gh pr view "$pr" --repo "$REPO" --json headRefOid,mergeStateStatus,isDraft,changedFiles,files)"
+            if ! head_sha="$(jq -er '
+              select(.mergeStateStatus == "CLEAN" and .isDraft == false)
+              | select(.changedFiles > 0 and .changedFiles == (.files | length))
+              | .headRefOid | select(test("^[0-9a-f]{40}$"))
+            ' <<< "$snapshot")"; then
+              echo "Holding PR #${pr}: current head is not clean or the file list is incomplete."
+              continue
+            fi
+            files="$(jq -r '.files[].path' <<< "$snapshot")"
             if printf '%s\n' "$files" | grep -qE "$TIER3_REGEX"; then
               echo "Holding CLEAN Tier 3 PR #${pr} for human review."
               held_tier3=$((held_tier3 + 1))
@@ -142,7 +151,7 @@ jobs:
             fi
 
             echo "Auto-merging Tier 1/2 PR #${pr}..."
-            if gh pr merge "$pr" --repo "$REPO" --squash --delete-branch; then
+            if gh pr merge "$pr" --repo "$REPO" --squash --delete-branch --match-head-commit "$head_sha"; then
               merged=$((merged + 1))
             else
               echo "Could not merge #${pr}"
