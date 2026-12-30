@@ -4,7 +4,7 @@ name: Supply chain
 #
 # 1. OSV scan of committed lockfiles — fail-closed. Known/accepted advisories
 #    live in osv-policy.toml (committed policy of record, supamigrate's
-#    audit.toml pattern), each entry time-boxed via ignoreUntil. Any advisory
+#    audit.toml pattern), each entry time-boxed via effectiveUntil. Any advisory
 #    not in the policy fails the gate. The pre-existing cargo-audit job in
 #    ci.yml stays as the Rust gate (it filters unmaintained-category
 #    advisories; the OSV policy records those explicitly — see the baseline
@@ -57,60 +57,88 @@ jobs:
           chmod +x osv-scanner
           ./osv-scanner --version | grep -q "${OSV_SCANNER_VERSION}"
 
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          no-cache: true
+          bun-version: "1.4.5"
+
       - name: OSV scan (fail-closed, policy-gated)
         run: |
           set -euo pipefail
+          rc=0
           ./osv-scanner scan source \
             --lockfile Cargo.lock \
             --lockfile bun.lock \
             --lockfile crates/web/bun.lock \
             --config osv-policy.toml \
-            --format json --output-file osv-report.json
+            --format json --output-file osv-report.json || rc=$?
+          if [ "$rc" -ne 0 ] && [ -s osv-report.json ]; then
+            echo "::error::Unignored OSV advisories (exit ${rc}):"
+            jq -r '
+              .results[]? as $r
+              | $r.packages[]? as $p
+              | $p.vulnerabilities[]? as $v
+              | "\($r.source.path) | \($p.package.name)@\($p.package.version) | \($v.id) | \($v.summary // "")"
+            ' osv-report.json || true
+          elif [ "$rc" -ne 0 ]; then
+            echo "::error::osv-scanner failed (exit ${rc}) without producing osv-report.json"
+          fi
+          exit "$rc"
 
       - name: SLSA-lite provenance record + verify
+        env:
+          OSV_SCANNER_VERSION: ${{ env.OSV_SCANNER_VERSION }}
         run: |
           set -euo pipefail
           OSV_SHA="$(sha256sum osv-scanner | cut -d' ' -f1)"
           export OSV_SHA
-          python3 - <<'PYEOF'
-          import datetime, hashlib, json, os
-          repo = os.environ["GITHUB_REPOSITORY"].split("/")[-1]
-          commit = os.environ["GITHUB_SHA"]
-          lockfiles = ["Cargo.lock", "bun.lock", "crates/web/bun.lock"]
+          bun - <<'EOF'
+          const repo = (Bun.env.GITHUB_REPOSITORY ?? "").split("/").pop() ?? "";
+          const commit = Bun.env.GITHUB_SHA ?? "";
+          const lockfiles = ["Cargo.lock", "bun.lock", "crates/web/bun.lock"];
+          const digest = async (p: string) => {
+            const hasher = new Bun.CryptoHasher("sha256");
+            hasher.update(await Bun.file(p).bytes());
+            return `sha256:${hasher.digest("hex")}`;
+          };
 
-          def digest(p):
-              return "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
-
-          inputs = {lf: digest(lf) for lf in lockfiles}
-          report = json.load(open("osv-report.json"))
-          reported = sum(
-              len(p.get("vulnerabilities", []))
-              for r in report.get("results", [])
-              for p in r.get("packages", [])
-          )
-          rec = {
-              "schema": "slsa-lite/v1",
-              "repo": repo,
-              "commit": commit,
-              "buildType": "https://foodshare.club/slsa-lite/ci-gate",
-              "invocation": {"configSource": "GitHub Actions", "environment": repo},
-              "resolvedDependencies": {"lockfiles": inputs},
-              "toolchain": {
-                  "osv-scanner": os.environ["OSV_SCANNER_VERSION"],
-                  "osv-scanner-sha256": os.environ["OSV_SHA"],
-              },
-              "scan": {"vulnerabilities-reported": reported},
-              "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+          const inputs = Object.fromEntries(
+            await Promise.all(lockfiles.map(async (lf) => [lf, await digest(lf)])),
+          );
+          const report = (await Bun.file("osv-report.json").json()) as {
+            results?: Array<{ packages?: Array<{ vulnerabilities?: unknown[] }> }>;
+          };
+          let reported = 0;
+          for (const r of report.results ?? []) {
+            for (const p of r.packages ?? []) {
+              reported += (p.vulnerabilities ?? []).length;
+            }
           }
-          # SLSA-lite invariants: commit binding + input digests must hold.
-          assert rec["commit"] == commit, "provenance: commit binding failed"
-          assert rec["repo"] == repo, "provenance: repo binding failed"
-          for lf, dig in inputs.items():
-              assert digest(lf) == dig, f"provenance: digest mismatch for {lf}"
-          with open("provenance.json", "w") as f:
-              json.dump(rec, f, indent=2)
-          print(json.dumps(rec, indent=2))
-          PYEOF
+
+          const rec = {
+            schema: "slsa-lite/v1",
+            repo,
+            commit,
+            buildType: "https://foodshare.club/slsa-lite/ci-gate",
+            invocation: { configSource: "GitHub Actions", environment: repo },
+            resolvedDependencies: { lockfiles: inputs },
+            toolchain: {
+              "osv-scanner": Bun.env.OSV_SCANNER_VERSION ?? "",
+              "osv-scanner-sha256": Bun.env.OSV_SHA ?? "",
+            },
+            scan: { "vulnerabilities-reported": reported },
+            generatedAt: new Date().toISOString(),
+          };
+
+          if (rec.commit !== commit) throw new Error("provenance: commit binding failed");
+          if (rec.repo !== repo) throw new Error("provenance: repo binding failed");
+          for (const [lf, dig] of Object.entries(inputs)) {
+            if ((await digest(lf)) !== dig) throw new Error(`provenance: digest mismatch for ${lf}`);
+          }
+          const out = JSON.stringify(rec, null, 2);
+          await Bun.write("provenance.json", out);
+          console.log(out);
+          EOF
 
       - name: Upload provenance + scan report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
