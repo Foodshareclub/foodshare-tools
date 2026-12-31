@@ -105,7 +105,7 @@ uuid = { version = "1.0", features = ["v4", "serde"] }
 # Shell expansion
 
 # Home directory
-dirs = "5.0"
+dirs = "7.0"
 
 # Safe command lookup (replaces shell-based which)
 which = "6.0"
