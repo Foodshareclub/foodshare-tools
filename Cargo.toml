@@ -161,7 +161,7 @@ getrandom = { version = "0.3", features = ["wasm_js"] }
 # Crypto (HMAC, constant-time)
 hmac = "0.12"
 subtle = "2.5"
-base64 = "0.22"
+base64 = "0.23"
 
 # ECDSA signing, for the Xcode Cloud token
 p256 = { version = "0.14", features = ["ecdsa"] }
