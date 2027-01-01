@@ -113,6 +113,11 @@ jobs:
         # A moving tag such as `@v4` can be repointed after review. Every
         # remote `uses:` must name a full 40-character commit SHA.
         run: bun run check:actions-pinned
+      - name: Every runner job is bounded by timeout-minutes
+        # A runner job without a bound can hold a runner until the platform
+        # default. Reusable-workflow caller jobs are exempt: GitHub rejects
+        # timeout-minutes there, and the bound belongs on the inner jobs.
+        run: bun run check:job-timeouts
       - name: Lint GitHub Actions workflows
         uses: ./.github/actions/actionlint
       - name: Audit GitHub Actions workflows with zizmor
