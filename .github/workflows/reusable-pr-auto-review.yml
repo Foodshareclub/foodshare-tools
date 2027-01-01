@@ -18,7 +18,7 @@ on:
         type: string
         default: ""
       use_studio_runner:
-        description: Run on private foodshare-studio-build runner (set false for public repos)
+        description: Run on private foodshare-studio-review runner (set false for public repos)
         required: false
         type: boolean
         default: true
@@ -55,7 +55,7 @@ jobs:
   classify-and-review:
     name: Classify Tier & Model-Agnostic AI Review
     if: github.event.pull_request.draft == false
-    runs-on: ${{ inputs.use_studio_runner && fromJSON('["self-hosted","macOS","ARM64","foodshare-studio-build"]') || 'ubuntu-latest' }}
+    runs-on: ${{ inputs.use_studio_runner && fromJSON('["self-hosted","macOS","ARM64","foodshare-studio-review"]') || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
       - name: Classify PR files & run model-agnostic AI reasoning review
