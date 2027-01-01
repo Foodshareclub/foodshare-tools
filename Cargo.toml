@@ -159,7 +159,7 @@ js-sys = "0.3"
 getrandom = { version = "0.3", features = ["wasm_js"] }
 
 # Crypto (HMAC, constant-time)
-hmac = "0.12"
+hmac = "0.13"
 subtle = "2.5"
 base64 = "0.22"
 
