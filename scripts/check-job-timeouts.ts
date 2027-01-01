@@ -55,7 +55,13 @@ for (const file of files) {
       failures.push(`${file}:${jobName}: job is not a YAML mapping`);
       continue;
     }
-    if (Object.hasOwn(job, "uses")) {
+    const hasUses = Object.hasOwn(job, "uses");
+    const hasRunsOn = Object.hasOwn(job, "runs-on");
+    if (hasUses && hasRunsOn) {
+      failures.push(`${file}:${jobName}: job must not set both uses: and runs-on:`);
+      continue;
+    }
+    if (hasUses) {
       if (Object.hasOwn(job, "timeout-minutes")) {
         failures.push(
           `${file}:${jobName}: caller job (uses:) must not set timeout-minutes; bound the called workflow's inner jobs instead`,
@@ -63,9 +69,12 @@ for (const file of files) {
       }
       continue;
     }
-    if (!Object.hasOwn(job, "runs-on")) continue;
+    if (!hasRunsOn) {
+      failures.push(`${file}:${jobName}: job must set runs-on or uses:`);
+      continue;
+    }
     const timeout = job["timeout-minutes"];
-    if (typeof timeout !== "number" || !Number.isFinite(timeout)) {
+    if (typeof timeout !== "number" || !Number.isInteger(timeout) || timeout < 1 || timeout > 360) {
       failures.push(`${file}:${jobName}: runs-on job must set a numeric timeout-minutes`);
     }
   }
